@@ -41,6 +41,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;t
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
 .keys button{font-size:13px;text-align:left}
 .hint{color:var(--mut);font-size:13px}
+.pips{color:var(--y);letter-spacing:1px;font-size:11px}.card.lk{opacity:.5}.slots{display:flex;align-items:center;gap:8px;margin:6px 0}.slots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--y)}.slots i.on{background:var(--y)}.fit{font-size:12px;color:var(--mut);margin-top:6px}
+#mt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1e26;border:1px solid var(--y);color:#eee;padding:8px 14px;border-radius:6px;font-size:14px;z-index:99;pointer-events:none;opacity:0;transition:opacity .25s}#mt.on{opacity:1}.unl{color:var(--y)}
 .hud{position:fixed;top:0;bottom:0;pointer-events:none;color:#fff;overflow:hidden}
 .hud .tl{position:absolute;left:12px;top:12px;background:rgba(20,22,27,.8);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;min-width:150px}
 .pos{font:700 38px/1 var(--d);color:var(--y)}.pos small{font-size:17px;color:var(--mut)}
@@ -98,7 +100,7 @@ body.touch .mm{width:110px;height:110px}body.touch .msg{font-size:34px}
 <div class="duo"><button data-go="garage">Garage</button><button data-go="shop">Shop</button></div>
 <button data-go="settings">Settings</button>
 </div>
-<p class="hint" id="money"></p>
+<p class="hint" id="money"></p><div id="mt" role="status" aria-live="polite"></div>
 <p class="hint" id="ctlHint">Drive W A S D · aim with mouse · fire click or Space · item E · camera C · pause Esc. Gamepads work too.</p>
 </div></div>
 <div class="ov" id="setup"><div class="box">
@@ -156,11 +158,11 @@ const fmt=t=>t==null||!isFinite(t)?'--':`${Math.floor(t/60)}:${(t%60).toFixed(2)
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const KEYDEF=[{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',item:'KeyE',tl:'KeyQ',tr:'KeyR',cam:'KeyC'},
 {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',fire:'Slash',item:'Period',tl:'KeyN',tr:'KeyM',cam:'Comma'}];
-const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:TOUCH?2:1,tsz:1};
+const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:TOUCH?2:1,tsz:1};
 let S;try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('ironCircuit1')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast'])S.tracks.includes(k)||S.tracks.push(k);
 const save=()=>{try{localStorage.setItem('ironCircuit1',JSON.stringify(S))}catch(e){}};
-const upB=l=>.35*(1-Math.pow(.68,l)); // diminishing returns
+for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};
 
 /* ---------- data ---------- */
 const TANKS=[
@@ -178,24 +180,47 @@ DECALS={none:'None',stripe:'Stripe',band:'Band',star:'Emblem',chev:'Chevrons',ch
 // shop cosmetics: k own-key, t loadout field, v value, $ price
 COS=[{k:'p:#4a4f55',n:'Gunmetal paint',t:'p',v:'#4a4f55',$:300},{k:'p:#1f6b5e',n:'Deep teal paint',t:'p',v:'#1f6b5e',$:300},{k:'p:#b0263a',n:'Crimson paint',t:'p',v:'#b0263a',$:350},{k:'p:#f0f0ec',n:'Arctic white paint',t:'p',v:'#f0f0ec',$:350},
  {k:'f:2',n:'Gloss finish',t:'fin',v:2,$:400},{k:'f:3',n:'Metallic finish',t:'fin',v:3,$:800},{k:'d:chev',n:'Chevron decal',t:'d',v:'chev',$:350},{k:'d:check',n:'Checker decal',t:'d',v:'check',$:450}],
-UPS=[['eng','Engine','Top speed and acceleration'],['arm','Armor','Hit points'],['trk','Tracks','Turning and grip'],['can','Cannon','Reload and damage']],
+// upgrades: g = gain added by each level (stacks, shrinking), $ = cost of each level, fx(st,v) applies the stacked total v, un = unlock condition
+UC=[400,700,1100,1600,2200],SLOTS=3,
+UPG=[{k:'eng',n:'Engine',d:'Top speed and acceleration',g:[.08,.06,.045,.03,.02],$:UC,fx:(s,v)=>{s.spd*=1+v;s.acc*=1+v*1.4}},
+ {k:'arm',n:'Armor',d:'Hit points',g:[.15,.11,.08,.055,.035],$:UC,fx:(s,v)=>{s.arm*=1+v}},
+ {k:'trk',n:'Tracks',d:'Turning and grip',g:[.1,.075,.055,.04,.025],$:UC,fx:(s,v)=>{s.turn*=1+v;s.grip=1+v}},
+ {k:'can',n:'Cannon',d:'Reload and damage',g:[.1,.075,.055,.04,.025],$:UC,fx:(s,v)=>{s.rel/=1+v;s.dmg*=1+v}},
+ {k:'rea',n:'Reactive Plating',d:'Damage taken cut, repairs after 4 s unhit',g:[.06,.05,.04,.03,.02],$:[600,900,1300,1800,2400],fx:(s,v)=>{s.dr=v;s.rgn=.01+v*.1},
+  un:{n:'Land 150 cannon hits on rivals',l:'Cannon hits',m:150,c:()=>S.stats.hits}},
+ {k:'slp',n:'Slipstream Kit',d:'Speed and accel while drafting a rival',g:[.05,.04,.03,.02,.015],$:[600,900,1300,1800,2400],fx:(s,v)=>{s.slp=v},
+  un:{n:'Win a race on 4 different circuits',l:'Circuits won',m:4,c:()=>Object.keys(S.stats.winsByTrack).length}}],
+UPK=Object.fromEntries(UPG.map(u=>[u.k,u])),
 // visible upgrade parts: fitted when upgrade k is at level >= lv and equipped; b(c) adds meshes (c = tkGeo build context)
 PARTS=[{k:'arm',lv:1,n:'side armor plates',b:c=>{for(const s of[-1,1])c.B.a(c.box(.07,c.h*.34,c.l*.56),'c',0xd0d0d0,s*(c.w*.5+.05),c.by+c.h*.78,-c.l*.04)}},
  {k:'arm',lv:3,n:'turret cheek armor',b:c=>{for(const s of[-1,1])c.T.a(tb(.2,c.th*.72,c.tl*.42,{ft:.14,sx:.7}),'c',0xe4e4e4,s*(c.tw*.5+.1),c.th*.42,c.tl*.22)}},
  {k:'can',lv:2,n:'heavy muzzle brake',b:c=>{c.BR.a(c.box(c.r*4.6,c.r*2.9,c.L*.1),'m',0x4e4e48,0,0,c.L*1.1);c.BR.a(c.C(c.r*1.6,c.r*1.6,c.L*.14),'m',0x3c3c38,0,0,c.L*.74,Math.PI/2)}},
  {k:'eng',lv:2,n:'nitro canisters',b:c=>{for(let i=0;i<2;i++)c.B.a(c.C(.13,.13,c.w*.55,8),'w',0xc8302a,0,c.top+.2,-c.l*.36-i*.3,0,0,Math.PI/2)}},
+ {k:'rea',lv:1,n:'hex plate panels',b:c=>{for(const s of[-1,1])for(let i=0;i<3;i++)c.B.a(c.C(.2,.2,.06,6),'c',0xb8bcc0,s*(c.w*.5+.12),c.by+c.h*.55,-c.l*.22+i*c.l*.2,0,0,Math.PI/2)}},
+ {k:'slp',lv:1,n:'rear-deck air fins',b:c=>{for(const s of[-1,1])c.B.a(c.box(.05,.45,.6),'c',0xdcdcdc,s*c.w*.3,c.top+.22,-c.l*.4,0,0,s*.12)}},
  {k:'trk',lv:1,n:'track skirts / hover vanes',b:c=>{for(const s of[-1,1]){if(c.HV)c.B.a(tb(.05,.6,.75,{ft:.45}),'c',0xf0f0f0,s*c.w*.4,c.top+.3,-c.l*.44);else if(!c.LK.sk)c.B.a(c.box(.07,.42,c.l*.92),'c',0xf0f0f0,s*(c.xs+.36),.78,0,0,0,s*.08)}}}],
 LOCKC={heavy:'Finish a championship to unlock',arty:'Reach a championship podium to unlock'},
-LOD={p:'#c9a227',p2:null,fin:0,d:'stripe',dm:0,dc:null,eq:{eng:1,arm:1,trk:1,can:1}};
-function LO(id){const l=S.lo[id]||(S.lo[id]={});for(const k in LOD)if(l[k]===undefined)l[k]=JSON.parse(JSON.stringify(LOD[k]));return l}
-const upOf=l=>{const u={};for(const k in S.up)u[k]=l.eq[k]?S.up[k]:0;return u};
-const mkOpt=(l,u=upOf(l))=>({p2:l.p2,fin:l.fin,dm:l.dm||DNAT[l.d]||0,dc:l.dc,pt:PARTS.map((p,i)=>u[p.k]>=p.lv?i:-1).filter(i=>i>=0)});
-function applyUp(st,u){st.spd*=1+upB(u.eng);st.acc*=1+upB(u.eng)*1.4;st.arm*=1+upB(u.arm)*1.5;st.turn*=1+upB(u.trk);st.grip=1+upB(u.trk);st.rel/=1+upB(u.can);st.dmg*=1+upB(u.can);return st}
-const SK=[['Speed',s=>s.spd],['Accel',s=>s.acc],['Armor',s=>s.arm],['Handling',s=>s.turn*(s.grip||1)],['Firepower',s=>s.dmg/s.rel]];let SMX=null;
-function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(applyUp({...t},{eng:5,arm:5,trk:5,can:5})))));const a=applyUp({...TANKS[ci]},u),b=g&&applyUp({...TANKS[ci]},g);
- return`<div class=stat>${SK.map(([n,f],i)=>{const x=100*f(a)/SMX[i],y=b?100*f(b)/SMX[i]:x;return`<span>${n}</span><div class=bar><b class=${y<x?'dn':''} style="width:${Math.max(x,y)}%"></b><i style="width:${Math.min(x,y)}%"></i></div>`}).join('')}</div>`}
+LOD={p:'#c9a227',p2:null,fin:0,d:'stripe',dm:0,dc:null};
+// eq: fitted upgrade keys (max SLOTS). Old saves fitted all four: keep the highest levels, ties by UPG order
+function normEq(l){const k=UPG.map(u=>u.k).filter(k=>(!l.eq||l.eq[k])&&S.up[k]>0).sort((a,b)=>S.up[b]-S.up[a]).slice(0,SLOTS);l.eq=Object.fromEntries(k.map(k=>[k,1]))}
+function LO(id){const l=S.lo[id]||(S.lo[id]={});for(const k in LOD)if(l[k]===undefined)l[k]=JSON.parse(JSON.stringify(LOD[k]));if(!l.eq)normEq(l);return l}
+const nEq=l=>UPG.filter(u=>l.eq[u.k]).length;
+const upVal=(k,lv)=>UPK[k].g.slice(0,lv).reduce((a,b)=>a+b,0);
+const upOk=k=>{const n=UPK[k].un;return!n||n.c()>=n.m};
+const upOf=l=>{const u={};for(const {k} of UPG)u[k]=l.eq[k]?S.up[k]:0;return u};
+const ptOf=u=>PARTS.map((p,i)=>u[p.k]>=p.lv?i:-1).filter(i=>i>=0);
+const mkOpt=(l,u=upOf(l))=>({p2:l.p2,fin:l.fin,dm:l.dm||DNAT[l.d]||0,dc:l.dc,pt:ptOf(u)});
+function applyUp(st,u){for(const x of UPG){const v=upVal(x.k,u[x.k]||0);if(v)x.fx(st,v)}return st}
+const pct=v=>'+'+Math.round(v*1000)/10+'%',pips=lv=>`<span class=pips>${'●'.repeat(lv)+'○'.repeat(5-lv)}</span>`,lvName=(k,lv)=>`${UPK[k].n} Lv ${lv}/5 ${pips(lv)}`;
+const fitHTML=u=>{const L=UPG.filter(x=>u[x.k]>0);return`<p class=fit>Fitted (${L.length}/${SLOTS}): ${L.length?L.map(x=>lvName(x.k,u[x.k])).join(' · '):'none'}</p>`};
+// random AI loadout: 3 distinct upgrades, levels by difficulty (Easy 1, Normal 1-2, Hard 2-4)
+function aiUp(di){const u={},k=UPG.map(x=>x.k).sort(()=>Math.random()-.5).slice(0,SLOTS),[a,b]=[[1,1],[1,2],[2,4]][di]||[1,2];for(const x of k)u[x]=a+Math.floor(Math.random()*(b-a+1));return u}
+let MT=0;function mToast(m){const e=$('#mt');e.textContent=m;e.classList.add('on');clearTimeout(MT);MT=setTimeout(()=>e.classList.remove('on'),2200)}
+const SK=[['Speed',s=>s.spd],['Accel',s=>s.acc],['Armor',s=>s.arm/(1-(s.dr||0))],['Handling',s=>s.turn*(s.grip||1)],['Firepower',s=>s.dmg/s.rel]];let SMX=null;
+function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(applyUp({...t},Object.fromEntries(UPG.map(x=>[x.k,5])))))));const a=applyUp({...TANKS[ci]},u),b=g&&applyUp({...TANKS[ci]},g);
+ return`<div class=stat>${SK.map(([n,f],i)=>{const x=100*f(a)/SMX[i],y=b?100*f(b)/SMX[i]:x;return`<span>${n}</span><div class=bar><b class=${y<x?'dn':''} style="width:${Math.max(x,y)}%"></b><i style="width:${Math.min(x,y)}%"></i></div>`}).join('')}</div>${fitHTML(u)}`}
 const tkIdx=id=>Math.max(0,TANKS.findIndex(t=>t.id==id));
-if(!S.lo){S.lo={};for(const t of TANKS)S.lo[t.id]={p:S.paint||LOD.p,d:S.decal||LOD.d}}delete S.paint;delete S.decal;S.own=S.own||[];
+if(!S.lo){S.lo={};for(const t of TANKS)S.lo[t.id]={p:S.paint||LOD.p,d:S.decal||LOD.d}}delete S.paint;delete S.decal;S.own=S.own||[];for(const id in S.lo)normEq(S.lo[id]);
 if(!S.lastTank||!S.tanks.includes(S.lastTank))S.lastTank=S.tanks[0];save();
 const SURF={asphalt:{g:1,s:1,c:0x48484b},dirt:{g:.8,s:.9,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236}};
 const HSC={},HSURF=k=>HSC[k]??={g:SURF[k].g<.3?.5:.85,s:Math.max(.95,SURF[k].s)};
@@ -960,9 +985,9 @@ function tkVis(t,dd,dh,rdt){const D=t.V,K=D.K,W=(t.st?.sz[0]??2.6)/2+.2,live=G&&
    if(w&&Math.random()<.35)emit(t.x,gy+.05,t.z,1,{c:0xcfe8f5,v:.01,up:.01,l:1.3,s:3,gr:3,a:.22})}}
   if(S.q&&!K.hov&&Math.random()<(t.nitro>0?.7:t.inp.th?.3:.06)){const nb=t.nitro>0;emit(t.x-fx*(L+.15),ey-.2,t.z-fz*(L+.15),nb?2:1,{c:nb?0x2a2a2a:0x6a6a66,v:.4,up:1.2,l:nb?1:.7,s:nb?1:.6,gr:2.5,a:nb?.6:.35})}}}
 function muzzleRing(x,y,z,dx,dz){for(let i=0;i<10;i++){const a=i/10*TAU;emit(x,y,z,1,{c:0x8a8a86,l:1.1,s:1,gr:2,a:.5});const p=P[pI],c=Math.cos(a)*3,s=Math.sin(a)*3;p.vx=dz*c+dx*2;p.vy=s+.4;p.vz=-dx*c+dz*2;p.g=0}}
-function newTank(ci,o){const st={...TANKS[ci]},v=makeTank(ci,o.col,o.decal,o.lo?mkOpt(o.lo):{});
- if(o.up)applyUp(st,upOf(o.lo||LO(TANKS[ci].id)));
- const t={ci,st,...v,name:o.name,ai:o.ai||null,pi:o.pi??-1,x:0,z:0,y:0,vy:0,h:0,vx:0,vz:0,tw:0,pitch:0,roll:0,hp:st.arm,zn:{trk:1,eng:1,tur:1},heat:0,over:0,rel:0,item:null,
+function newTank(ci,o){const st={...TANKS[ci]},v=makeTank(ci,o.col,o.decal,o.lo?mkOpt(o.lo):o.u?{pt:ptOf(o.u)}:{});
+ if(o.up)applyUp(st,upOf(o.lo||LO(TANKS[ci].id)));else if(o.u)applyUp(st,o.u);
+ const t={ci,st,...v,name:o.name,ai:o.ai||null,pi:o.pi??-1,x:0,z:0,y:0,vy:0,h:0,vx:0,vz:0,tw:0,pitch:0,roll:0,hp:st.arm,hitT:-99,draft:0,zn:{trk:1,eng:1,tur:1},heat:0,over:0,rel:0,item:null,
   nitro:0,shield:0,emp:0,dead:0,lap:0,cp:7,idx:0,score:0,fin:0,ft:0,lapS:0,best:Infinity,shots:0,hits:0,kills:0,last:null,inp:{th:0,st:0,aim:null,ar:0,fire:0,item:0},ww:0,air:0,md:0,surf:'asphalt',pts:0};
  scene.add(t.g);return t}
 
@@ -976,12 +1001,12 @@ function startRace(cfg){
  const tanks=[],hum=[];
  cfg.p.forEach((ci,k)=>{const l0=LO(TANKS[ci].id),lo=k?{...l0,p:'#3f8fd2',d:'band',dm:0,dc:null}:l0,t=newTank(ci,{col:lo.p,decal:lo.d,lo,name:k?'Player 2':'Player 1',pi:k,up:true});tanks.push(t);hum.push(t)});
  const nai=cfg.mode=='trial'?0:cfg.ai,used=new Set();
- for(let k=0;k<nai;k++){const ci=k%TANKS.length,d=DIFF[cfg.diff];tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],name:NAMES[(k+(cfg.seed||0))%NAMES.length],
+ for(let k=0;k<nai;k++){const ci=k%TANKS.length,d=DIFF[cfg.diff];tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u:aiUp(cfg.diff),name:NAMES[(k+(cfg.seed||0))%NAMES.length],
   ai:{pers:PERS[k%4],d,tm:0,lane:rnd(-3,3),wf:rnd(.2,.5),ph:rnd(0,6),useSc:Math.random()<(k%4==0?.6:.3),inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-1,1)}}))}
  // grid: player(s) start mid-pack
  const order=[...tanks.slice(hum.length)];order.splice(Math.min(order.length,Math.floor(order.length/2)),0,...hum);
  order.forEach((t,k)=>{const i=N-4-Math.floor(k/2)*5,s=SM[i];t.idx=i;t.x=s.x+s.nx*(k%2?-3.5:3.5);t.z=s.z+s.nz*(k%2?-3.5:3.5);t.h=s.a;t.tw=s.a;t.y=H(t.x,t.z)});
- G={shake,cfg,tanks,hum,t:-3.5,count:3.5,mines:[],smokes:[],fin:[],end:0,slow:0,ts:1,paused:0,ghost:null,rec:[],recT:0};
+ G={shake,cfg,tanks,hum,ul:UPG.filter(x=>upOk(x.k)).map(x=>x.k),t:-3.5,count:3.5,mines:[],smokes:[],fin:[],end:0,slow:0,ts:1,paused:0,ghost:null,rec:[],recT:0};
  G.ret=hum.map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.75,1.05,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf2a541,transparent:true,opacity:.85,depthWrite:false}));scene.add(m);return m});cams.length=0;hum.forEach(()=>cams.push({cam:new THREE.PerspectiveCamera(70,1,.5,900),mode:S.cam,sh:0,ch:0,px:0,py:0,pz:0,init:0}));resize();
  const bg=S.best[TR.id];if(cfg.mode=='trial'&&bg?.g){const gv=makeTank(cfg.p[0],0x88ccff,'none');gv.g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.35}});G.ghost=gv.g;G.gdat=bg.g;scene.add(G.ghost)}
  buildHud();show2('');if(TOUCH)document.documentElement.requestFullscreen?.().catch(()=>{});audioInit();ambStart(TR.env.sound);playSong(TR.id);
@@ -1053,11 +1078,13 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  if(t.fin&&t.pi>=0){t.ai||(t.ai={pers:'clean',d:DIFF[1],tm:0,lane:0,wf:.3,ph:0,useSc:0,stuck:0,rev:0,er:0})}
  const d=distAt(t.x,t.z),sf=surfAt(t.x,t.z,d),S0=st.hov?HSURF(sf):SURF[sf];if(sf=='water'&&t.surf!='water'&&Math.hypot(t.vx,t.vz)>6)sfx('splash',t.x,t.z);t.surf=sf;
  const rb=G.cfg.rb&&t.ai&&t.pi<0&&G.hum.length?(()=>{const p=G.hum[0].score-t.score;return p>60?1.08:p<-60?.93:1})():1;
- const vmax=st.spd*S0.s*(.55+.45*t.zn.eng)*(t.over>0?.6:1)*(t.nitro>0?1.45:1)*(t.ai&&t.pi<0?t.ai.d.sm:1)*rb;
+ if(st.rgn&&t.hp<st.arm&&G.t-t.hitT>4)t.hp=Math.min(st.arm,t.hp+st.arm*st.rgn*dt);
+ const sb=st.slp?st.slp*draft(t,dt):0;
+ const vmax=st.spd*(1+sb)*S0.s*(.55+.45*t.zn.eng)*(t.over>0?.6:1)*(t.nitro>0?1.45:1)*(t.ai&&t.pi<0?t.ai.d.sm:1)*rb;
  const fx=Math.sin(t.h),fz=Math.cos(t.h);let sF=t.vx*fx+t.vz*fz;
  if(!t.air){
   const tr=st.turn*(1-.42*Math.min(1,Math.abs(sF)/st.spd))*(.5+.5*t.zn.trk)*(t.pi>=0?S.sens:1);t.h+=I.st*tr*dt*(sF<-1?-1:1);
-  const acc=st.acc*(t.nitro>0?1.8:1)*(.6+.4*t.zn.eng)*S0.s;
+  const acc=st.acc*(1+sb)*(t.nitro>0?1.8:1)*(.6+.4*t.zn.eng)*S0.s;
   if(I.th>0)sF+=I.th*acc*dt*(sF<0?2:1);else if(I.th<0)sF+=I.th*acc*dt*(sF>0?2.2:.6);else sF-=Math.sign(sF)*Math.min(Math.abs(sF),6*dt);
   if(sF>vmax)sF=lerp(sF,vmax,2.5*dt);if(sF<-vmax*.45)sF=-vmax*.45;
   const nfx=Math.sin(t.h),nfz=Math.cos(t.h),lx=t.vx-fx*(t.vx*fx+t.vz*fz),lz=t.vz-fz*(t.vx*fx+t.vz*fz),gk=Math.min(1,S0.g*(st.grip||1)*(st.hg||1)*9*dt);
@@ -1098,6 +1125,13 @@ function lapDone(t){t.lap++;if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'f
  if(t.lap>G.cfg.laps&&!t.fin){t.fin=1;t.ft=G.t;G.fin.push(t);
   if(t.pi>=0){if(G.tanks.some(o=>o!=t&&!o.fin&&Math.abs(o.score-t.score)<8)){G.slow=2;toast(t,'Photo finish!')}
    if(G.hum.every(h=>h.fin))G.end=3.5}}}
+// slipstream: 0..1 drafting strength behind a rival within 12 m and a narrow cone; wind streaks + whoosh on entry
+function draft(t,dt){const fx=Math.sin(t.h),fz=Math.cos(t.h);let on=0;
+ if(!t.air&&Math.hypot(t.vx,t.vz)>8)for(const o of G.tanks){if(o==t||o.dead)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<12&&d>1&&(dx*fx+dz*fz)/d>.93){on=1;break}}
+ const was=t.draft>.5;t.draft=clamp(t.draft+(on?2.5:-1.5)*dt,0,1);
+ if(t.draft>.5&&!was&&t.pi>=0)sfx('whoosh',t.x,t.z);
+ if(t.draft>.3&&Math.random()<.5*t.draft){const s=Math.random()<.5?-1:1,L=t.st.sz[2]*.6,w=t.st.sz[0]*.7;emit(t.x+fx*L+fz*s*w,t.y+1+Math.random(),t.z+fz*L-fx*s*w,1,{c:0xeaf4ff,v:.2,up:.1,l:.35,s:.35,a:.3});const p=P[pI];p.vx=t.vx-fx*14;p.vz=t.vz-fz*14}
+ return t.draft}
 function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
 function fire(t,home){const st=t.st,s=shells.find(s=>!s.on);if(!s)return;s.fb=0;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;
  Object.assign(s,{on:1,x:t.x+dx*o,z:t.z+dz*o,vx:dx*st.sp,vz:dz*st.sp,o:t,life:st.rng/st.sp,dmg:st.dmg,trav:0,home,close:st.close,rail:!!st.chg});const my=t.y+st.sz[1]+1+(st.hov||0);s.m.visible=true;t.shots++;
@@ -1106,12 +1140,15 @@ function stepShells(dt){for(const s of shells){if(!s.on)continue;
  if(s.home&&!s.home.dead){const a=Math.atan2(s.home.x-s.x,s.home.z-s.z),c=Math.atan2(s.vx,s.vz),n=c+clamp(wrapA(a-c),-3*dt,3*dt),v=Math.hypot(s.vx,s.vz);s.vx=Math.sin(n)*v;s.vz=Math.cos(n)*v;emit(s.x,s.m.position.y,s.z,1,{c:0xff8844,v:.3,l:.4,s:.6})}
  s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;s.trav+=Math.hypot(s.vx,s.vz)*dt;const y=H(s.x,s.z)+1.5;s.m.position.set(s.x,y,s.z);s.m.rotation.y=Math.atan2(s.vx,s.vz);emit(s.x,y,s.z,1,{c:s.home?0xff6a3a:s.rail?0x8fefff:0xffc070,v:.3,up:.3,l:s.rail?1.4:.6,s:s.rail?1.6:2.2,gr:1.5,a:.95});
  let hit=s.life<=0,hk=null;if(!s.fb&&s.o.pi<0)for(const h of G.hum)if(!h.dead&&Math.hypot(h.x-s.x,h.z-s.z)<9){s.fb=1;sfx('whoosh',s.x,s.z)}
- for(const t of G.tanks){if(t==s.o||t.dead)continue;if(Math.hypot(t.x-s.x,t.z-s.z)<t.st.sz[2]*.55&&Math.abs(t.y-H(s.x,s.z))<3){damage(t,s.dmg*(s.close&&s.trav<25?s.close:1),s.o,s.vx,s.vz);s.o.hits++;hit=1;hk='armor';break}}
+ for(const t of G.tanks){if(t==s.o||t.dead)continue;if(Math.hypot(t.x-s.x,t.z-s.z)<t.st.sz[2]*.55&&Math.abs(t.y-H(s.x,s.z))<3){damage(t,s.dmg*(s.close&&s.trav<25?s.close:1),s.o,s.vx,s.vz);s.o.hits++;if(s.o.pi>=0)statHit(s.o);hit=1;hk='armor';break}}
  for(const b of obst)if(b.on&&Math.hypot(b.x-s.x,b.z-s.z)<b.r+.4){hitOb(b,s.dmg,s.o);hit=1;hk='woodhit'}
  for(const o of solids)if((o.x-s.x)**2+(o.z-s.z)**2<o.r*o.r){hit=1;hk='rico'}
  if(hit){s.on=0;s.m.visible=false;emit(s.x,y,s.z,8,{c:0xffaa44,v:4,l:.4,s:1.3});emit(s.x,y,s.z,5,{c:0x555555,v:2,l:1.2,s:2,gr:2,a:.5});sfx(hk||(surfAt(s.x,s.z,distAt(s.x,s.z))=='water'?'splashS':'thud'),s.x,s.z)}}}
+// lifetime stats; toast the moment an upgrade unlocks
+function unlockCheck(t){for(const x of UPG)if(!G.ul.includes(x.k)&&upOk(x.k)){G.ul.push(x.k);(G.nu||(G.nu=[])).push(x.n);if(t)toast(t,'Upgrade unlocked: '+x.n);else toastAll('Upgrade unlocked: '+x.n);save()}}
+function statHit(t){S.stats.hits++;unlockCheck(t)}
 function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}
- t.hp-=dmg;t.last=by;G.shake(t,.4);const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l,z=dot>.5?'eng':dot<-.5?'tur':'trk';
+ dmg*=1-(t.st.dr||0);t.hitT=G.t;t.hp-=dmg;t.last=by;G.shake(t,.4);const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l,z=dot>.5?'eng':dot<-.5?'tur':'trk';
  t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
@@ -1225,11 +1262,13 @@ function toastAll(m){for(const t of G.hum)toast(t,m)}
 function showResults(){const C=G.cfg,ord=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?a.ft-b.ft:b.fin-a.fin)||b.score-a.score);
  ord.forEach((t,i)=>t.pts=PTS[i]||0);if(C.mode=='combat'){ord.forEach(t=>t.pts+=t.kills*3);ord.sort((a,b)=>b.pts-a.pts)}
  const p=G.hum[0],pi=ord.indexOf(p);let earn=0;
+ if(C.mode!='trial'&&ord[0].pi>=0){const w=S.stats.winsByTrack;w[TR.id]=(w[TR.id]||0)+1;unlockCheck()}
  if(C.mode!='trial'){earn=(PRIZE[pi]||40)+p.kills*60;if(C.mode=='champ')earn=Math.round(earn*1.5);S.money+=earn}
  let html=`<table><tr><th>#</th><th>Tank</th><th>Time</th><th>Best lap</th><th>KOs</th>${C.mode=='combat'?'<th>Pts</th>':''}</tr>`+
  ord.map((t,i)=>`<tr class="${t.pi>=0?'me':''}"><td>${i+1}</td><td>${t.name} · ${t.st.name}</td><td>${t.fin?fmt(t.ft):'DNF'}</td><td>${fmt(t.best)}</td><td>${t.kills}</td>${C.mode=='combat'?`<td>${t.pts}</td>`:''}</tr>`).join('')+'</table>';
  html+=G.hum.map(h=>`<p><b>${h.name}:</b> accuracy ${h.shots?Math.round(100*h.hits/h.shots):0}% (${h.hits}/${h.shots}) · takedowns ${h.kills} · best lap ${fmt(h.best)}</p>`).join('');
  if(earn)html+=`<p>Prize money: <b>$${earn}</b> (bank $${S.money})</p>`;
+ if(G.nu)html+=G.nu.map(n=>`<p class=unl>🔓 New upgrade unlocked: <b>${n}</b> (now in the Shop)</p>`).join('');
  const btn=[];
  if(C.mode=='champ'){const ch=C.champ;ord.forEach(t=>ch.pts[t.name]=(ch.pts[t.name]||0)+(PTS[ord.indexOf(t)]||0));
   const st=Object.entries(ch.pts).sort((a,b)=>b[1]-a[1]);html+=`<h3>Championship standings after race ${ch.i+1}/4</h3><table>${st.map(([n,v],i)=>`<tr class="${n=='Player 1'?'me':''}"><td>${i+1}</td><td>${n}</td><td>${v}</td></tr>`).join('')}</table>`;
@@ -1239,7 +1278,7 @@ function showResults(){const C=G.cfg,ord=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?
  else btn.push(['Race again',()=>launch(C)],['Main menu',toMenu]);
  save();$('#rTitle').textContent=C.mode=='trial'?'Time trial':ord[0].pi>=0?`${ord[0].name} wins!`:'Race over';$('#rBody').innerHTML=html;
  const rb=$('#rBtns');rb.innerHTML='';btn.forEach(([l,f],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='pri';b.onclick=f;rb.appendChild(b)});
- showRes();G.paused=1;sfx(C.mode=='trial'?'lap':pi==0?'win':pi<3?'lap':'lose');playSong('menu')}
+ showRes();G.paused=1;if(G.nu)mToast('New upgrade unlocked: '+G.nu.join(', '));sfx(C.mode=='trial'?'lap':pi==0?'win':pi<3?'lap':'lose');playSong('menu')}
 const showRes=()=>show2('results');
 
 /* ---------- menus ---------- */
@@ -1255,7 +1294,7 @@ function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race
  opts('#trk',TRACKS.map((t,i)=>t.name+(tl(i)?' (locked)':'')+(S.best[t.id]?` · ${fmt(S.best[t.id].t)}`:'')),selTrack,i=>selTrack=i,tl);
  opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
- $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>`;
+ $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;
  opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;audioInit();sfx(g=='back'?'back':'sel');
  if(g=='back'){if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}show2('main');return}
@@ -1321,29 +1360,31 @@ function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),
  if(tb==1){const dm=l.dm||DNAT[l.d]||0;h=`<h3>Decal</h3><div class=row>${Object.entries(DECALS).map(([k,n])=>{const ok=!COS.some(c=>c.v==k&&c.t=='d')||own('d:'+k);return`<button class="opt ${k==l.d?'sel':''}" data-d=${k} ${ok?'':'disabled'}>${n}${ok?'':' (Shop)'}</button>`}).join('')}</div>
   <h3>Position</h3><div class=row>${['Hull','Turret','Both'].map((n,i)=>`<button class="opt ${dm==i+1?'sel':''}" data-dm=${i+1} ${l.d=='none'?'disabled':''}>${n}</button>`).join('')}</div>
   <h3>Decal color</h3><div class=row>${[null,...TRIMS].map(c=>sw(c,c==l.dc,`data-dc="${c||''}"`,c?'Decal color '+c:'Decal color auto')).join('')}</div>`}
- if(tb==2){const L=UPS.filter(([k])=>S.up[k]>0);h=L.length?`<p class=hint>Upgrades are bought once in the Shop and can be fitted to any tank.</p>${L.map(([k,n,d])=>{const pa=PARTS.filter(p=>p.k==k&&S.up[k]>=p.lv).map(p=>p.n).join(', ');
-   return`<button class="card ${l.eq[k]?'sel':''}" data-eq=${k}><span><b>${n} ${S.up[k]}/5</b><small>${d} +${Math.round(upB(S.up[k])*100)}%${pa?' · '+pa:''}</small></span><span class=pr>${l.eq[k]?'✓ Fitted':'Off'}</span></button>`}).join('')}`:'<p class=hint>No upgrades bought yet. Buy them in the Shop.</p>'}
+ if(tb==2){const L=UPG.filter(x=>S.up[x.k]>0),n=nEq(l);h=`<div class=slots><b>Slots ${n}/${SLOTS}</b>${[0,1,2].map(i=>`<i class=${i<n?'on':''}></i>`).join('')}</div>`+(L.length?`<p class=hint>Upgrades are bought once in the Shop and can be fitted to any tank, up to ${SLOTS} at a time.</p>${L.map(({k,d})=>{const lv=S.up[k],pa=PARTS.filter(p=>p.k==k&&lv>=p.lv).map(p=>p.n).join(', ');
+   return`<button class="card ${l.eq[k]?'sel':''}" data-eq=${k}><span><b>${lvName(k,lv)}</b><small>${d} ${pct(upVal(k,lv))}${pa?' · '+pa:''}</small></span><span class=pr>${l.eq[k]?'✓ Fitted':'Off'}</span></button>`}).join('')}`:'<p class=hint>No upgrades bought yet. Buy them in the Shop.</p>')}
  $('#gBody').innerHTML=h+(tb>=2?`<h3>Stats</h3><div id=gSt>${statsHTML(ST.ci,u,ST.gh)}</div>`:'')}
 function shopItems(tb){const ci=ST.ci;let L;
  if(tb==0)L=TANKS.map((t,i)=>{const o=S.tanks.includes(t.id);return{i,n:t.name,d:o?t.d:(LOCKC[t.id]||'Locked')+' (not sold)',own:o,lock:!o,$:0,ci:i}});
- else if(tb==1)L=UPS.map(([k,n,d],i)=>{const lv=S.up[k],p=PARTS.find(p=>p.k==k&&p.lv==lv+1);return{i,n:`${n} ${lv}/5`,d:lv>=5?'Maxed':`${d}: +${Math.round(upB(lv)*100)}% → +${Math.round(upB(lv+1)*100)}%${p?' · adds '+p.n:''}`,own:lv>=5,$:500*(lv+1),up:k}});
+ else if(tb==1)L=UPG.map(({k,d,g,$:cost,un},i)=>{const lv=S.up[k],p=PARTS.find(p=>p.k==k&&p.lv==lv+1),n=lvName(k,lv);
+  if(!upOk(k))return{i,n:'🔒 '+UPK[k].n,d:`${un.n} · ${un.l} ${Math.min(un.c(),un.m)}/${un.m}`,lock:1,lk:1,$:0,up:k};
+  return{i,n,d:lv>=5?`${d}: ${pct(upVal(k,5))} · MAX`:`${d}: ${pct(upVal(k,lv))} → ${pct(upVal(k,lv+1))} (${pct(g[lv])})${p?' · adds '+p.n:''}`,own:lv>=5,mx:lv>=5,$:cost[Math.min(lv,4)],up:k}});
  else L=COS.map((c,i)=>({i,n:c.n,d:{p:'Primary paint',fin:'Paint finish',d:'Decal'}[c.t],own:S.own.includes(c.k),$:c.$,c}));
  const r=it=>it.own?3:it.lock?2:S.money>=it.$?0:1;return L.sort((a,b)=>r(a)-r(b)||a.$-b.$)}
 function shopRender(){const tb=ST.tab.shop,v=stView();tabs('#sTabs',['Tanks','Upgrades','Cosmetics'],tb);
  $('#sStats').innerHTML=statsHTML(ST.ci,upOf(LO(TANKS[ST.ci].id)),ST.try?v.u:null);
  $('#sBody').innerHTML=shopItems(tb).map(it=>{const sel=tb?it.i==ST.sel:it.ci==ST.ci,can=S.money>=it.$;
-  return`<button class="card ${sel?'sel':''}" data-it=${it.i}><span><b>${it.n}</b><small>${it.d}</small></span><span class="pr ${it.own||it.lock||can?'':'no'}">${it.own?'✓ Owned':it.lock?'🔒':'$'+it.$}</span></button>`+
+  return`<button class="card ${sel?'sel':''} ${it.lk?'lk':''}" data-it=${it.i}><span><b>${it.n}</b><small>${it.d}</small></span><span class="pr ${it.own||it.lock||can?'':'no'}">${it.mx?'MAX':it.own?'✓ Owned':it.lock?'🔒':'$'+it.$}</span></button>`+
    (sel&&tb&&!it.own?`<button class="pri buy ${can?'':'dis'}" aria-disabled=${!can} data-buy=${it.i}>${can?'Buy':'Need'} $${it.$}</button>`:'')}).join('')}
 function shopBuy(i){const tb=ST.tab.shop,it=shopItems(tb).find(x=>x.i==i);if(!it||it.own)return;if(S.money<it.$){sfx('lock');return}
- const l=LO(TANKS[ST.ci].id);S.money-=it.$;if(it.up){S.up[it.up]++;l.eq[it.up]=1}else{S.own.push(it.c.k);l[it.c.t]=it.c.v;if(it.c.t=='d')l.dm=0}
+ const l=LO(TANKS[ST.ci].id);S.money-=it.$;if(it.up){S.up[it.up]++;if(!l.eq[it.up]){if(nEq(l)<SLOTS)l.eq[it.up]=1;else mToast(`${TANKS[ST.ci].name}: all ${SLOTS} slots full, fit it in the Garage`)}}else{S.own.push(it.c.k);l[it.c.t]=it.c.v;if(it.c.t=='d')l.dm=0}
  save();sfx('buy');ST.fl=1;ST.try=null;ST.sel=-1;stRender()}
 $('#stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tk)stTank(+b.dataset.tk);else if(b.dataset.ti)stTank(0,+b.dataset.ti)});
 for(const id of['garage','shop'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const D=b.dataset,l=LO(TANKS[ST.ci].id);
  if(D.tab){ST.tab[id]=+D.tab;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender();return}
  if(id=='shop'){if(D.buy)return shopBuy(+D.buy);if(D.it){const it=shopItems(ST.tab.shop).find(x=>x.i==+D.it);sfx('sel');if(ST.tab.shop==0){if(ST.ci!=it.ci)stTank(0,it.ci);return}
-   if(it.own||ST.sel==it.i){ST.sel=-1;ST.try=null}else{ST.sel=it.i;ST.try=it.up?{up:it.up}:{lo:{[it.c.t]:it.c.v,...(it.c.t=='d'?{dm:0}:{})}}}stRender()}return}
+   if(it.own||it.lock||ST.sel==it.i){ST.sel=-1;ST.try=null}else{ST.sel=it.i;ST.try=it.up?{up:it.up}:{lo:{[it.c.t]:it.c.v,...(it.c.t=='d'?{dm:0}:{})}}}stRender()}return}
  if(b.id=='gUse'){S.lastTank=TANKS[ST.ci].id;selTank[0]=ST.ci;save();sfx('sel');stRender();return}
- let ch=1;if(D.p)l.p=D.p;else if(D.p2!=null)l.p2=D.p2||null;else if(D.fin)l.fin=+D.fin;else if(D.d){l.d=D.d;l.dm=0}else if(D.dm)l.dm=+D.dm;else if(D.dc!=null)l.dc=D.dc||null;else if(D.eq){l.eq[D.eq]=l.eq[D.eq]?0:1;ST.gh=null}else ch=0;
+ let ch=1;if(D.p)l.p=D.p;else if(D.p2!=null)l.p2=D.p2||null;else if(D.fin)l.fin=+D.fin;else if(D.d){l.d=D.d;l.dm=0}else if(D.dm)l.dm=+D.dm;else if(D.dc!=null)l.dc=D.dc||null;else if(D.eq){if(l.eq[D.eq])delete l.eq[D.eq];else if(nEq(l)>=SLOTS){mToast(`All ${SLOTS} slots full, unequip one first`);sfx('lock');return}else l.eq[D.eq]=1;ST.gh=null}else ch=0;
  if(ch){save();sfx('sel');stRender()}});
 // ghost stat bars while hovering/focusing an upgrade toggle
 for(const ev of['pointerover','focusin'])$('#garage').addEventListener(ev,e=>{const b=e.target.closest('[data-eq]'),s=$('#gSt');if(!s)return;const l=LO(TANKS[ST.ci].id),u=upOf(l);
