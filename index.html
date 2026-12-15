@@ -1027,6 +1027,9 @@ const appr=(a,b,d)=>a<b?Math.min(b,a+d):Math.max(b,a-d),curve=x=>Math.sign(x)*Ma
 function assist(t,aim){if(!S.aa)return aim;const base=aim??t.h,cone=aim==null?1.05:[0,.1,.22][S.aa];let best=null,bd=1e9;
  for(const o of G.tanks){if(o==t||o.dead>0)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d>t.st.rng*.95)continue;const df=Math.abs(wrapA(Math.atan2(dx,dz)-base));if(df<cone&&df*40+d<bd){bd=df*40+d;best=o}}
  if(!best)return aim;t.lock=best;const l=Math.hypot(best.x-t.x,best.z-t.z)/t.st.sp;return Math.atan2(best.x+best.vx*l-t.x,best.z+best.vz*l-t.z)}
+/* hood view on touch: swipe turns the turret, it holds for a moment, then follows the hull again */
+function hoodAim(t){if(ta.id!=null){if(ta.new){look.a=t.tw;ta.new=0}look.a-=ta.dx*.005*S.sens;ta.dx=0;look.t=G.t}else if(tfire)look.t=G.t;
+ if(G.t-look.t>1.5)look.a=t.tw+wrapA(t.h-t.tw);return look.a}
 function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
  G.hum.forEach((t,k)=>{const b=S.keys[k],I=t.inp;let th=(keys[b.up]?1:0)-(keys[b.down]?1:0),st=(keys[b.left]?1:0)-(keys[b.right]?1:0),an=0,aim=null,free=0;
   I.ar=(keys[b.tl]?1:0)-(keys[b.tr]?1:0);if(I.ar&&k==0)mouse.use=0;I.fire=keys[b.fire]||(k==0&&mouse.dn);t.lock=null;
@@ -1037,7 +1040,8 @@ function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepa
    if(Math.abs(ax[0])>.12){st=-curve((Math.abs(ax[0])-.12)/.88*Math.sign(ax[0]));an=1}if(Math.hypot(ax[2],ax[3])>.35)aim=cams[k].ch-Math.atan2(ax[2],-ax[3]);else free=1;if(pr(0)||pr(5))I.fire=1;
    if(pr(2)&&!lp.x)I.item=1;if(pr(3)&&!lp.y)cams[k].mode^=1;if(pr(9)&&!lp.s)togglePause();lastPad[k]={x:pr(2),y:pr(3),s:pr(9)}}
   if(k==0&&TOUCH){free=1;if(tj.id!=null){const m=Math.hypot(tj.x,tj.y);if(m>.12){st=-curve(tj.x);th=Math.abs(tj.y)>.2?-Math.sign(tj.y)*Math.min(1,(Math.abs(tj.y)-.2)/.6):0;if(Math.abs(tj.y)<.4&&Math.abs(tj.x)>.55)th=0}an=1}
-   const m=Math.hypot(ta.x,ta.y);if(ta.id!=null&&m>.25){aim=cams[0].ch-Math.atan2(ta.x,-ta.y);free=0;if(m>.85)I.fire=1}if(tfire)I.fire=1}
+   if(hoodCam())aim=hoodAim(t),free=0;
+   else{const m=Math.hypot(ta.x,ta.y);if(ta.id!=null&&m>.25){aim=cams[0].ch-Math.atan2(ta.x,-ta.y);free=0;if(m>.85)I.fire=1}}if(tfire)I.fire=1}
   if(aim!=null)aim=assist(t,aim);else if(free&&!I.ar)aim=assist(t,null)??t.h;else if(!I.ar&&S.aa==2)aim=assist(t,null);
   I.aim=aim;
   const rs=an?14:st==0?10:I.st*st<0?14:5.5;I.st=appr(I.st,st,rs*dt);I.th=appr(I.th,th,(an?14:8)*dt)})}
@@ -1408,11 +1412,12 @@ $('#settings').addEventListener('click',e=>{const b=e.target.closest('[data-b]')
 $('#sens').oninput=e=>{S.sens=+e.target.value;save()};
 const applyTsz=()=>document.documentElement.style.setProperty('--js',[100,130,160][S.tsz]+'px');
 /* touch controls */
-const tj={id:null,x:0,y:0},ta={id:null,x:0,y:0};let tfire=0;
+const tj={id:null,x:0,y:0},ta={id:null,x:0,y:0,dx:0},look={a:0,t:-9};let tfire=0;
+const hoodCam=()=>cams[0]?.mode==1;
 function resetSticks(){for(const [st,el] of [[tj,'#tjoy'],[ta,'#taim']]){st.id=null;st.x=st.y=0;$(el).style.display='none'}tfire=0;$('#tfire').classList.remove('on')}
 function stick(zone,st,el){zone=$(zone);el=$(el);const kn=el.querySelector('i');
- zone.addEventListener('pointerdown',e=>{if(st.id!=null)return;audioInit();st.id=e.pointerId;st.ox=e.clientX;st.oy=e.clientY;st.x=st.y=0;el.style.display='block';el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';kn.style.transform='';try{zone.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
- zone.addEventListener('pointermove',e=>{if(e.pointerId!==st.id)return;let dx=e.clientX-st.ox,dy=e.clientY-st.oy;const r=el.offsetWidth/2,m=Math.hypot(dx,dy);if(m>r){dx*=r/m;dy*=r/m}st.x=dx/r;st.y=dy/r;kn.style.transform=`translate(${dx}px,${dy}px)`});
+ zone.addEventListener('pointerdown',e=>{if(st.id!=null)return;audioInit();st.id=e.pointerId;st.ox=st.px=e.clientX;st.oy=e.clientY;st.x=st.y=st.dx=0;st.new=1;el.style.display=st==ta&&hoodCam()?'none':'block';el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';kn.style.transform='';try{zone.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ zone.addEventListener('pointermove',e=>{if(e.pointerId!==st.id)return;st.dx+=e.clientX-st.px;st.px=e.clientX;let dx=e.clientX-st.ox,dy=e.clientY-st.oy;const r=el.offsetWidth/2,m=Math.hypot(dx,dy);if(m>r){dx*=r/m;dy*=r/m}st.x=dx/r;st.y=dy/r;kn.style.transform=`translate(${dx}px,${dy}px)`});
  const up=e=>{if(e.pointerId!==st.id)return;st.id=null;st.x=st.y=0;el.style.display='none'};zone.addEventListener('pointerup',up);zone.addEventListener('pointercancel',up)}
 stick('#tzl',tj,'#tjoy');stick('#tzr',ta,'#taim');
 const tbtn=(id,dn,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');dn()});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{b.classList.remove('on');up&&up()})};
@@ -1421,7 +1426,7 @@ $('#touch').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paused&&!G.end)togglePause()});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mouse.dn=0});
 addEventListener('orientationchange',()=>setTimeout(resize,250));
-if(TOUCH){document.body.classList.add('touch');$('#ctlHint').textContent='Left thumb: drag to drive and steer. Right thumb: tap Fire (aim assist picks the target) or drag to aim, and push to the edge to fire. Item, Cam and Pause are on screen.'}
+if(TOUCH){document.body.classList.add('touch');$('#ctlHint').textContent='Left thumb: drag to drive and steer. Right thumb: tap Fire (aim assist picks the target) or drag to aim, and push to the edge to fire. In Hood view, swipe the right thumb to look and aim. Item, Cam and Pause are on screen.'}
 applyTsz();
 $('#vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};$('#mus').oninput=e=>{S.mus=+e.target.value;setVol();save()};$('#mvol').oninput=e=>{S.mvol=+e.target.value;setVol();save()};
 document.addEventListener('pointerover',e=>{const b=e.target.closest?.('button');if(b&&e.pointerType=='mouse'&&!b.contains(e.relatedTarget))sfx('hov')});
