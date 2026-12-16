@@ -104,6 +104,15 @@ button.pri{background:var(--y);color:#15130a;border-color:#ffd25e;border-bottom-
 #mt{border-radius:2px;font-family:var(--b);text-transform:uppercase;letter-spacing:.06em}
 .cred h3:first-of-type{margin-top:4px}.cred p{margin:2px 0 4px}.cred a{color:var(--y)}.cred small{color:var(--mut)}
 .confirm{flex-basis:100%;margin:4px 0 0;color:var(--red);font-weight:500}
+.rank{display:grid;gap:4px;margin:10px 0;padding:8px 10px;border:1px solid var(--ln);background:rgba(0,0,0,.25)}.rank span{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.rank b{font-family:var(--d);color:var(--y);letter-spacing:.06em;text-transform:uppercase}.rank small,.ct small{color:var(--mut);font-size:12px}
+.xpb{height:8px;background:var(--rs);border:1px solid var(--ln)}.xpb i{display:block;height:100%;background:linear-gradient(90deg,var(--od),var(--y))}
+.md{display:inline-block;width:12px;height:12px;margin-left:6px;border-radius:50%;background:var(--c);border:2px solid rgba(0,0,0,.45);vertical-align:-1px;box-shadow:0 0 0 1px var(--c)}
+table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table.pay tr.tot td{font-weight:600;border-top:2px solid var(--y)}
+.ct{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--ln);background:rgba(0,0,0,.2)}.ct>span{flex:1;min-width:0;display:grid;gap:4px}.ct.cl{opacity:.6}.ct em{color:var(--t);font-style:normal;white-space:nowrap}.ct button{flex:none}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;background:var(--red);color:#fff;border-radius:9px;font-size:12px;line-height:18px;text-align:center}
+.tro{white-space:nowrap}.tro.on{color:var(--y)}.sw:disabled{opacity:.35;cursor:not-allowed;outline:1px dashed var(--mut);outline-offset:2px}
+#pause [hidden]{display:none}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="hudwrap"></div>
@@ -111,20 +120,24 @@ button.pri{background:var(--y);color:#15130a;border-color:#ffd25e;border-bottom-
 <button class="tb" id="tfire">Fire</button><button class="tb" id="titem">Item</button><button class="tb sm" id="tpause">Pause</button><button class="tb sm" id="tcam">Cam</button></div>
 <div class="ov on" id="main"><div class="box">
 <h1>The Iron <span>Circuit</span></h1><p class="sub">Armored racing. Out-drive them, or shell them off the line.</p>
+<div id="mRank"></div>
 <div class="menu">
 <button class="pri" data-go="quick">Quick race</button>
 <button data-go="champ">Championship</button>
 <button data-go="trial">Time trial</button>
 <button data-go="combat">Combat race</button>
+<button data-go="free">Free roam</button>
 <button data-go="split">Split screen (2 players)</button>
 <div class="duo"><button data-go="garage">Garage</button><button data-go="shop">Shop</button></div>
-<div class="duo"><button data-go="settings">Settings</button><button data-go="credits">Credits</button></div>
+<div class="duo"><button data-go="contracts" id="mCt">Contracts</button><button data-go="settings">Settings</button></div>
+<button data-go="credits">Credits</button>
 </div>
 <p class="hint" id="money"></p><div id="mt" role="status" aria-live="polite"></div>
 <p class="hint" id="ctlHint">Drive W A S D · aim with mouse · fire click or Space · item E · camera C · pause Esc. Gamepads work too.</p>
 </div></div>
 <div class="ov" id="setup"><div class="box">
 <h2 id="stTitle">Quick race</h2>
+<div id="stInfo"></div>
 <div id="stTrack"><label>Track</label><div class="row" id="trk"></div></div>
 <label>Tank (player 1)</label><div class="row" id="tk1"></div>
 <div id="p2w"><label>Tank (player 2)</label><div class="row" id="tk2"></div></div>
@@ -161,6 +174,8 @@ button.pri{background:var(--y);color:#15130a;border-color:#ffd25e;border-bottom-
 <p class="hint">Click a binding, then press the new key. Gamepad: RT drive, LT reverse, left stick steer, right stick aim, A/RB fire, X item, Y camera, Start pause.</p></div>
 <div class="row"><button data-go="back">Back</button><button id="rst">Reset progress</button></div>
 </div></div>
+<div class="ov" id="contracts"><div class="box"><h2>Contracts</h2><p class="sub">Three new orders every day. Complete them in any mode, then claim the pay here.</p>
+<div id="ctBody"></div><div class="row"><button data-go="back">Back</button></div></div></div>
 <div class="ov" id="credits"><div class="box cred"><h2>Credits</h2>
 <h3><b>Game Design &amp; Development</b></h3><p>Created by the developer of The Iron Circuit.</p>
 <h3><b>AI-Assisted Development</b></h3><p>Claude, by Anthropic</p>
@@ -170,7 +185,7 @@ button.pri{background:var(--y);color:#15130a;border-color:#ffd25e;border-bottom-
 <h3><b>Special Thanks</b></h3><p>Every tank commander who takes to the circuit.</p>
 <div class="row" style="margin-top:16px"><button data-go="back">Back</button></div></div></div>
 <div class="ov" id="pause"><div class="box"><h2>Paused</h2><div class="menu">
-<button class="pri" id="pRes">Resume</button><button id="pRst">Restart</button><button id="pQuit">Quit to menu</button></div></div></div>
+<button class="pri" id="pRes">Resume</button><button id="pRst">Restart</button><button id="pTrk" hidden>Change track</button><button id="pPos" hidden>Reset position</button><button id="pQuit">Quit to menu</button></div></div></div>
 <div class="ov" id="results"><div class="box"><h2 id="rTitle">Results</h2><div id="rBody"></div>
 <div class="row" id="rBtns"></div></div></div>
 
@@ -186,11 +201,11 @@ const fmt=t=>t==null||!isFinite(t)?'--':`${Math.floor(t/60)}:${(t%60).toFixed(2)
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const KEYDEF=[{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',item:'KeyE',tl:'KeyQ',tr:'KeyR',cam:'KeyC'},
 {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',fire:'Slash',item:'Period',tl:'KeyN',tr:'KeyM',cam:'Comma'}];
-const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1};
+const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1,xp:0,med:{},tro:{},ct:null};
 let S;try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('ironCircuit1')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast'])S.tracks.includes(k)||S.tracks.push(k);
 const save=()=>{try{localStorage.setItem('ironCircuit1',JSON.stringify(S))}catch(e){}};
-for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};
+for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};S.xp=+S.xp||0;for(const k of['med','tro'])if(typeof S[k]!='object'||!S[k])S[k]={};
 
 /* ---------- data ---------- */
 /* balance (spd · arm · dps = dmg/rel): top speeds sit within ~15%, so corners and handling decide most laps
@@ -209,7 +224,7 @@ const TANKS=[
 // per-tank loadout defaults; dm = decal mask (0 native, 1 hull, 2 turret, 3 both); dc/p2 null = native colors
 const PAINTS=['#c9a227','#5b6b3a','#8c2f1f','#2f4f6f','#d8d4c8','#222222','#d2691e','#6b3fa0'],TRIMS=['#e9e6dc','#222222','#c9a227','#8c2f1f','#3f8fd2','#5b6b3a','#7fe8ff'],
 FIN=[{n:'Standard',r:.78,m:.18},{n:'Matte',r:.95,m:.04},{n:'Gloss',r:.3,m:.12},{n:'Metallic',r:.38,m:.72}],
-DECALS={none:'None',stripe:'Stripe',band:'Band',star:'Emblem',chev:'Chevrons',check:'Checker'},DNAT={stripe:1,chev:1,band:2,star:2,check:2},
+DECALS={none:'None',stripe:'Stripe',band:'Band',star:'Emblem',chev:'Chevrons',check:'Checker',tiger:'Tiger stripes',laurel:'Laurel'},DNAT={stripe:1,chev:1,band:2,star:2,check:2,tiger:1,laurel:2},
 // shop cosmetics: k own-key, t loadout field, v value, $ price
 COS=[{k:'p:#4a4f55',n:'Gunmetal paint',t:'p',v:'#4a4f55',$:300},{k:'p:#1f6b5e',n:'Deep teal paint',t:'p',v:'#1f6b5e',$:300},{k:'p:#b0263a',n:'Crimson paint',t:'p',v:'#b0263a',$:350},{k:'p:#f0f0ec',n:'Arctic white paint',t:'p',v:'#f0f0ec',$:350},
  {k:'f:2',n:'Gloss finish',t:'fin',v:2,$:400},{k:'f:3',n:'Metallic finish',t:'fin',v:3,$:800},{k:'d:chev',n:'Chevron decal',t:'d',v:'chev',$:350},{k:'d:check',n:'Checker decal',t:'d',v:'check',$:450}],
@@ -284,6 +299,48 @@ const NAMES=['Rook','Havoc','Mira','Brick','Juno','Vex','Ox','Talon','Sable','Ki
 const PERS=['aggressive','defensive','opportunist','clean'];
 const DIFF=[{n:'Easy',re:.6,sp:.13,er:5,sm:.88},{n:'Normal',re:.35,sp:.065,er:3,sm:.96},{n:'Hard',re:.15,sp:.03,er:1.2,sm:1.02}];
 const N=400,RW=7,PTS=[10,8,6,5,4,3,2,1],PRIZE=[700,500,350,250,180,120,90,60];
+/* ---------- progression: payout bonuses, XP & ranks, medals, cup trophies, daily contracts ---------- */
+// cash on top of PRIZE (+60/kill, x1.5 in a cup): bonuses, contracts and rank bonuses add roughly a third to typical income
+const PAY={kill:60,dnf:40,champ:1.5,clean:120,flap:80,comeback:100,first:300,rec:100},
+XPV={place:[150,120,100,80,65,50,40,30],kill:25,m:50,lap:30},// m = metres driven per XP
+RANKS=[['Recruit',0],['Private',500],['Corporal',1200],['Sergeant',2200],['Lieutenant',3500],['Captain',5200],['Major',7500],['Colonel',10500],['General',14500]],
+rankBonus=i=>125+i*125,
+MEDAL=['','Bronze','Silver','Gold','Platinum'],MCOL=['','#c07a3e','#c9ccd0','#f2b31b','#9fe3ff'],MMODES={quick:'Quick race',combat:'Combat race',champ:'Championship',trial:'Time trial'},
+// time trial: platinum = about the best hard-AI lap; other tiers are this multiple of it
+TPAR={desert:71,snow:95,city:71,jungle:77,gale:101,coast:57},TTIER=[0,1.45,1.25,1.1,1],
+CUPS=[{n:'Recruit Cup',$:1500,u:'d:laurel'},{n:'Veteran Cup',$:2500,u:'p:#1f7a3a'},{n:'Iron Cup',$:4000,u:'p:#c8ccd0'}],
+// reward-only cosmetics (never sold): w = how it is earned; r = rank index; m(c) = medal milestone test
+UNL=[{k:'p:#b89b6a',n:'Desert tan paint',t:'p',v:'#b89b6a',r:1},{k:'d:tiger',n:'Tiger stripe decal',t:'d',v:'tiger',r:2},{k:'p:#2b2f3a',n:'Night ops paint',t:'p',v:'#2b2f3a',r:3},
+ {k:'p:#4b5320',n:'Olive drab paint',t:'p',v:'#4b5320',r:4},{k:'p:#e8720c',n:'Hazard orange paint',t:'p',v:'#e8720c',r:5},{k:'p:#1d2c4a',n:'Navy paint',t:'p',v:'#1d2c4a',r:6},
+ {k:'p:#b08d57',n:'Brass paint',t:'p',v:'#b08d57',r:7},{k:'p:#7a0f12',n:'Command crimson paint',t:'p',v:'#7a0f12',r:8},
+ {k:'p:#8c5a2b',n:'Bronze paint',t:'p',v:'#8c5a2b',w:'Earn 5 medals',m:c=>c.n>=5},{k:'p:#d4af37',n:'Gold leaf paint',t:'p',v:'#d4af37',w:'Earn 3 gold medals',m:c=>c.g>=3},
+ {k:'p:#a9d6e5',n:'Ice platinum paint',t:'p',v:'#a9d6e5',w:'Earn a platinum medal',m:c=>c.p>=1},
+ {k:'d:laurel',n:'Laurel decal',t:'d',v:'laurel',w:'Win the Recruit Cup'},{k:'p:#1f7a3a',n:'Victory green paint',t:'p',v:'#1f7a3a',w:'Win the Veteran Cup'},{k:'p:#c8ccd0',n:'Champion chrome paint',t:'p',v:'#c8ccd0',w:'Win the Iron Cup'}];
+for(const u of UNL)if(u.r)u.w='Reach the rank of '+RANKS[u.r][0];
+const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][1])i++;return i};
+const mdl=t=>t?`<i class=md style="--c:${MCOL[t]}" title="${MEDAL[t]} medal"></i>`:'';
+function rankHTML(){const i=rankOf(S.xp),a=RANKS[i][1],b=RANKS[i+1],f=b?(S.xp-a)/(b[1]-a):1;
+ return`<div class=rank><span><b>${RANKS[i][0]}</b><small>${b?`${S.xp-a} / ${b[1]-a} XP to ${b[0]}`:`${S.xp} XP · top rank`}</small></span><div class=xpb><i style="width:${f*100}%"></i></div></div>`}
+// grant a reward cosmetic once; returns its name when newly owned
+function grant(k){if(S.own.includes(k))return null;S.own.push(k);return UNL.find(u=>u.k==k)?.n||k}
+// news: lines collected for the results screen / toast
+function addXP(n,news){const r0=rankOf(S.xp);let tb=0;S.xp+=Math.round(n);for(let i=r0+1;i<=rankOf(S.xp);i++){const b=rankBonus(i),u=UNL.find(x=>x.r==i),g=u&&grant(u.k);S.money+=b;tb+=b;news.push(`Promoted to <b>${RANKS[i][0]}</b>: +$${b}${g?`, unlocked ${g}`:''}`)}return[tb]}
+function medalAward(md,tid,tier,news){if(!tier)return;const m=S.med[md]??={};if(tier<=(m[tid]||0))return;m[tid]=tier;
+ news.push(`${mdl(tier)} <b>${MEDAL[tier]} medal</b>: ${TRACKS.find(t=>t.id==tid).name}, ${MMODES[md]}`);
+ const c={n:0,g:0,p:0};for(const a in S.med)for(const v of Object.values(S.med[a])){c.n++;c.g+=v>=3;c.p+=v>=4}
+ for(const u of UNL)if(u.m&&u.m(c)){const g=grant(u.k);if(g)news.push(`Unlocked <b>${g}</b>`)}}
+const ttTier=(tid,t)=>{const p=TPAR[tid];if(!p||!isFinite(t))return 0;for(let i=4;i>0;i--)if(t<=p*TTIER[i])return i;return 0};
+// daily contracts: 3 picked from CT by a date seed; progress and claims live in S.ct
+const CT=[{k:'win',n:'Win a race',g:1,$:250,x:120},{k:'winC',n:'Win a Combat race',g:1,$:300,x:150},{k:'kills',n:'Score 5 takedowns',g:5,$:220,x:110},
+ {k:'fin',n:'Finish 3 races',g:3,$:180,x:100},{k:'pod',n:'Reach the podium twice',g:2,$:220,x:110},{k:'clean',n:'Finish a race without taking hull damage',g:1,$:260,x:130},
+ {k:'flap',n:'Set the fastest lap of a race',g:1,$:200,x:100},{k:'hits',n:'Land 30 cannon hits on rivals',g:30,$:200,x:100},{k:'tt',n:'Complete 3 Time trial laps',g:3,$:150,x:90},
+ {k:'scrap',n:'Collect 8 scrap in Free roam',g:8,$:120,x:60}],CTK=Object.fromEntries(CT.map(c=>[c.k,c]));
+const today=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function ctSync(){const d=today();if(S.ct?.d==d&&S.ct.L?.length==3&&S.ct.L.every(c=>CTK[c.k]))return;
+ const r=rng([...d].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt(0)|0,7)),pool=CT.map(c=>c.k),L=[];while(L.length<3)L.push({k:pool.splice(r()*pool.length|0,1)[0],p:0,c:0});S.ct={d,L};save()}
+// returns the contract name when this call completes it
+function ctAdd(k,n=1){if(n<=0)return null;ctSync();let done=null;for(const c of S.ct.L)if(c.k==k&&!c.c){const D=CTK[k],was=c.p<D.g;c.p=Math.min(D.g,c.p+n);if(was&&c.p>=D.g)done=D.n}return done}
+const ctReady=()=>{ctSync();return S.ct.L.filter(c=>!c.c&&c.p>=CTK[c.k].g).length};
 
 /* ---------- renderer ---------- */
 const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true});R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
@@ -449,6 +506,7 @@ const SFX={
  splash:{l:[['n',.9,1300,'lowpass',.6,380],['n',.5,5200,'highpass',.25,2000]]},
  rumble:{l:[['n',3,190,'lowpass',.9,80],['t',45,30,3,.3,'triangle']],far:360},
  hov:{l:[['t',1500,1500,.03,.05]],ui:1},sel:{l:[['t',700,1050,.08,.13,'square']],ui:1},back:{l:[['t',700,440,.09,.12,'square']],ui:1},
+ rank:{l:[['t',659,659,.1,.16,'square'],['t',880,880,.1,.16,'square',.1],['t',1319,1319,.5,.18,'triangle',.2],['t',659,659,.5,.12,'triangle',.2]],ui:1,rv:.3},
  buy:{l:[['t',880,880,.08,.14,'square'],['t',1320,1320,.16,.14,'square',.08],['n',.25,7000,'highpass',.1,0,1,.08]],ui:1},
  lock:{l:[['t',165,150,.16,.2,'square'],['t',150,135,.18,.2,'square',.12]],ui:1},
  beep:{l:[['t',440,440,.18,.28,'square']],ui:1,duck:.5},go:{l:[['t',880,880,.45,.28,'square'],['t',1320,1320,.45,.14,'square']],ui:1,duck:.8},
@@ -927,6 +985,8 @@ function tkBelt(cir,w){const pts=[];for(const c of cir)for(let i=0;i<20;i++){con
  for(let i=0;i<n;i++){const r0=ring(i,i),r1=ring(i+1,i+1),m=nm[i];quad(r0[0],r1[0],r1[1],r0[1],0,m[1],m[0]);quad(r0[3],r0[2],r1[2],r1[3],0,-m[1],-m[0]);quad(r0[1],r1[1],r1[2],r0[2],1,0,0);quad(r0[0],r0[3],r1[3],r1[0],-1,0,0)}
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
  return G}
+// laurel wreath: two open arcs and a center bar, flat on a deck at height y
+const laurel=(B,c,y,z,k)=>{for(const a of[.6,-.4])B.a(new THREE.RingGeometry(.2*k,.27*k,10,1,a*Math.PI,.8*Math.PI),'w',c,0,y,z,-Math.PI/2);B.a(box(.05*k,.02,.2*k),'w',c,0,y,z)};
 function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc,o.pt].join();if(TKC[k])return TKC[k];
  const st=TANKS[ci],LK=TKLOOK[st.id],HV=LK.hov,[w,h,l]=st.sz,by=HV?.08:.55,q=S.q,sg=[6,8,12][q],xs=w/2+.2,top=by+h*1.03,C=(a,b,hh,n=sg)=>new THREE.CylinderGeometry(a,b,hh,n),D=q>0,B=tkPL(),T=tkPL(),BR=tkPL(),dk=0x3a3b36,W=0xe9e6dc,tcol=o.p2?new THREE.Color(o.p2):new THREE.Color(tc).offsetHSL(0,.1,.18),dm=o.dm??(DNAT[decal]||0),dH=dm&1,dT=dm&2,DC=o.dc?new THREE.Color(o.dc).getHex():0;
  // hull
@@ -966,7 +1026,9 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   if(decal=='band')for(const s of [-1,1])B.a(box(.02,.12,l*.62),'w',dB,s*(w*.5+.015),by+h*.74,-l*.03);
   if(decal=='star'){B.a(new THREE.RingGeometry(.2,.28,sg+4),'w',dc,0,top+.012,l*.08,-Math.PI/2);for(const d of[-1,1])B.a(box(.24,.02,.06),'w',dc,0,top+.012,l*.08+d*.06,0,d*.6,0)}
   if(decal=='chev')for(let i=0;i<3;i++)for(const s of[-1,1])B.a(box(.1,.02,.5),'w',dc,s*.17,top+.012,-l*.05+i*.3,0,s*.75,0);
-  if(decal=='check')for(const s of[-1,1])for(let i=0;i<8;i++)for(let j=0;j<2;j++)B.a(box(.015,.09,.09),'w',(i+j)%2?dc:0x151515,s*(w*.5+.015),by+h*.56+j*.09,-l*.32+i*.09)}
+  if(decal=='check')for(const s of[-1,1])for(let i=0;i<8;i++)for(let j=0;j<2;j++)B.a(box(.015,.09,.09),'w',(i+j)%2?dc:0x151515,s*(w*.5+.015),by+h*.56+j*.09,-l*.32+i*.09);
+  if(decal=='tiger')for(const s of[-1,1])for(let i=0;i<5;i++)B.a(box(.02,h*.42,.09),'w',dB,s*(w*.5+.015),by+h*.6,-l*.3+i*l*.15,.55);
+  if(decal=='laurel')laurel(B,dc,top+.012,l*.08,1)}
  // turret
  const tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=th*.55,bz=tl/2+.25;let sx=.9;
  if(LK.tur=='wedge'){T.a(tb(tw,th,tl,{ft:tl*.32,bt:tl*.05,sx:.7}),'c',0xffffff,0,th/2,0);T.a(tb(tw*.7,th*.75,tl*.35,{sx:.8,bt:.05}),'c',0xf0f0f0,0,th*.4,-tl*.62);sx=.85}
@@ -986,7 +1048,9 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   tkNum(T,num,s,x,th*.5,decal=='star'&&dT?tl*.2:0,W);if(dT&&decal=='check')for(let i=0;i<6;i++)for(let j=0;j<2;j++)T.a(box(.012,.08,.08),'w',(i+j)%2?dc:0x151515,x,th*.82+j*.08,-tl*.36+i*.08)}
  if(dT){if(decal=='band')for(const s of [-1,1])T.a(box(.02,.12,tl*.75),DC?'w':'m',dB,s*sideX,th*.78,0);
   if(decal=='stripe')for(const s of[-1,1])T.a(box(.14,.02,tl*.8),'w',dc,s*tw*.08,th+.012,0);
-  if(decal=='chev')for(let i=0;i<2;i++)for(const s of[-1,1])T.a(box(.08,.02,.36),'w',dc,s*.12,th+.012,tl*.05+i*.22,0,s*.75,0)}
+  if(decal=='chev')for(let i=0;i<2;i++)for(const s of[-1,1])T.a(box(.08,.02,.36),'w',dc,s*.12,th+.012,tl*.05+i*.22,0,s*.75,0);
+  if(decal=='tiger')for(const s of[-1,1])for(let i=0;i<3;i++)T.a(box(.02,th*.5,.07),'w',dB,s*sideX,th*.55,-tl*.25+i*tl*.25,.55);
+  if(decal=='laurel')laurel(T,dc,th+.012,-tl*.1,.8)}
  // barrel along +z from the mantlet
  const L=st.bl,r=st.br;BR.a(C(r*2.3,r*2.6,.26),'c',0xdddddd,0,0,.13,Math.PI/2);BR.a(C(r*1.3,r*1.4,L*.4),'c',0xf0f0f0,0,0,L*.2,Math.PI/2);BR.a(C(r*1.12,r*1.25,L*.34),'c',0xf0f0f0,0,0,L*.57,Math.PI/2);BR.a(C(r,r*1.08,L*.28),'c',0xe8e8e8,0,0,L*.88,Math.PI/2);
  if(LK.fume)BR.a(C(r*1.75,r*1.75,L*.13),'c',0xe0e0e0,0,0,L*.5,Math.PI/2);
@@ -1049,19 +1113,20 @@ let G=null;const cams=[];
 function fitCam(c){const sp=G&&G.hum.length>1,a=innerWidth/(sp?2:1)/innerHeight;c.cam.aspect=a;c.port=a<1;c.base=clamp(2*Math.atan(Math.tan(.89)/a)*180/Math.PI,62,92);c.cam.fov=c.base;c.cam.updateProjectionMatrix()}
 function startRace(cfg){
  if(G)for(const t of G.tanks)scene.remove(t.g);for(const s of shells){s.on=0;s.m.visible=false}for(const p of P)p.l=0;mkA.fill(99);
- if(G?.ghost)scene.remove(G.ghost);G?.ret?.forEach(m=>scene.remove(m));
+ if(G?.ghost)scene.remove(G.ghost);G?.ret?.forEach(m=>scene.remove(m));if(G?.fr)scene.remove(G.fr.g);
  buildWorld(cfg.track);
  const tanks=[],hum=[];
  cfg.p.forEach((ci,k)=>{const l0=LO(TANKS[ci].id),lo=k?{...l0,p:'#3f8fd2',d:'band',dm:0,dc:null}:l0,t=newTank(ci,{col:lo.p,decal:lo.d,lo,name:k?'Player 2':'Player 1',pi:k,up:true});tanks.push(t);hum.push(t)});
- const nai=cfg.mode=='trial'?0:cfg.ai,used=new Set();
+ const nai=cfg.mode=='trial'||cfg.mode=='free'?0:cfg.ai,used=new Set();
  for(let k=0;k<nai;k++){const ci=k%TANKS.length,d=DIFF[cfg.diff];tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u:aiUp(cfg.diff),name:NAMES[(k+(cfg.seed||0))%NAMES.length],
   ai:{pers:PERS[k%4],d,tm:0,lane:rnd(-3,3),wf:rnd(.2,.5),ph:rnd(0,6),useSc:Math.random()<(k%4==0?.6:.3),inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-1,1)}}))}
  // grid: player(s) start mid-pack
  const order=[...tanks.slice(hum.length)];order.splice(Math.min(order.length,Math.floor(order.length/2)),0,...hum);
- order.forEach((t,k)=>{const i=N-4-Math.floor(k/2)*5,s=SM[i];t.idx=i;t.x=s.x+s.nx*(k%2?-3.5:3.5);t.z=s.z+s.nz*(k%2?-3.5:3.5);t.h=s.a;t.tw=s.a;t.y=H(t.x,t.z)});
+ order.forEach((t,k)=>{const i=N-4-Math.floor(k/2)*5,s=SM[i];t.idx=i;t.grid=k+1;t.odo=0;t.dmgT=0;t.x=s.x+s.nx*(k%2?-3.5:3.5);t.z=s.z+s.nz*(k%2?-3.5:3.5);t.h=s.a;t.tw=s.a;t.y=H(t.x,t.z)});
  G={shake,cfg,tanks,hum,ul:UPG.filter(x=>upOk(x.k)).map(x=>x.k),t:-3.5,count:3.5,mines:[],bettys:[],hooks:[],smokes:[],fin:[],end:0,slow:0,ts:1,paused:0,ghost:null,rec:[],recT:0};
  G.ret=hum.map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.75,1.05,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf2a541,transparent:true,opacity:.85,depthWrite:false}));scene.add(m);return m});cams.length=0;hum.forEach(()=>cams.push({cam:new THREE.PerspectiveCamera(70,1,.5,900),mode:S.cam,sh:0,ch:0,px:0,py:0,pz:0,init:0}));resize();
  const bg=S.best[TR.id];if(cfg.mode=='trial'&&bg?.g){const gv=makeTank(cfg.p[0],0x88ccff,'none');gv.g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.35}});G.ghost=gv.g;G.gdat=bg.g;scene.add(G.ghost)}
+ if(cfg.mode=='free')frStart();
  buildHud();show2('');if(TOUCH)document.documentElement.requestFullscreen?.().catch(()=>{});audioInit();ambStart(TR.env.sound);playSong(TR.id);
  for(const e of eng)e.g.gain.value=0}
 
@@ -1188,8 +1253,8 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  t.score=t.lap*N+bi+(t.cp==7&&bi<50?N:0)-(t.cp==0&&bi>350?N:0);
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
 const dustC=s=>({asphalt:0x999999,snow:0xffffff,ice:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,wetsand:0xa89070,wood:0x9b7a52})[s];
-function lapDone(t){t.lap++;if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
-  if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.id];if(!b||lt<b.t){S.best[TR.id]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=100;save()}}}
+function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
+  if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.id];if(!b||lt<b.t){S.best[TR.id]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
  if(t.lap>G.cfg.laps&&!t.fin){t.fin=1;t.ft=G.t;G.fin.push(t);
   if(t.pi>=0){if(G.tanks.some(o=>o!=t&&!o.fin&&Math.abs(o.score-t.score)<8)){G.slow=2;toast(t,'Photo finish!')}
@@ -1213,13 +1278,14 @@ function stepShells(dt){for(const s of shells){if(!s.on)continue;
  let hit=s.life<=0,hk=null;if(!s.fb&&s.o.pi<0)for(const h of G.hum)if(!h.dead&&Math.hypot(h.x-s.x,h.z-s.z)<9){s.fb=1;sfx('whoosh',s.x,s.z)}
  for(const t of G.tanks){if(t==s.o||t.dead)continue;if(Math.hypot(t.x-s.x,t.z-s.z)<t.st.sz[2]*.55&&Math.abs(t.y-H(s.x,s.z))<3){damage(t,s.dmg*(s.close&&s.trav<25?s.close:1),s.o,s.vx,s.vz);s.o.hits++;if(s.o.pi>=0)statHit(s.o);hit=1;hk='armor';break}}
  for(const b of obst)if(b.on&&Math.hypot(b.x-s.x,b.z-s.z)<b.r+.4){hitOb(b,s.dmg,s.o);hit=1;hk='woodhit'}
+ if(G.fr&&!hit&&frHit(s)){hit=1;hk='armor'}
  for(const o of solids)if((o.x-s.x)**2+(o.z-s.z)**2<o.r*o.r){hit=1;hk='rico'}
  if(hit){s.on=0;s.m.visible=false;emit(s.x,y,s.z,8,{c:0xffaa44,v:4,l:.4,s:1.3});emit(s.x,y,s.z,5,{c:0x555555,v:2,l:1.2,s:2,gr:2,a:.5});sfx(hk||(surfAt(s.x,s.z,distAt(s.x,s.z))=='water'?'splashS':'thud'),s.x,s.z)}}}
 // lifetime stats; toast the moment an upgrade unlocks
 function unlockCheck(t){for(const x of UPG)if(!G.ul.includes(x.k)&&upOk(x.k)){G.ul.push(x.k);(G.nu||(G.nu=[])).push(x.n);if(t)toast(t,'Upgrade unlocked: '+x.n);else toastAll('Upgrade unlocked: '+x.n);save()}}
-function statHit(t){S.stats.hits++;unlockCheck(t)}
+function statHit(t){S.stats.hits++;unlockCheck(t);const c=ctAdd('hits');if(c)toast(t,'Contract complete: '+c)}
 function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}
- dmg*=1-(t.st.dr||0);t.hitT=G.t;t.hp-=dmg;t.last=by;G.shake(t,.4);const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l,z=dot>.5?'eng':dot<-.5?'tur':'trk';
+ dmg*=1-(t.st.dr||0);t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,.4);const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l,z=dot>.5?'eng':dot<-.5?'tur':'trk';
  t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
@@ -1312,6 +1378,24 @@ function stepHooks(dt){for(const k of G.hooks){const t=k.o;if(t.dead>0){killHook
  G.hooks=G.hooks.filter(k=>!k.dead)}
 
 /* ---------- loop ---------- */
+/* ---------- free roam: no rivals or laps; scrap tokens pay cash (capped per page session), target dummies to shoot ---------- */
+const FR={tok:14,val:15,cd:25,cap:20,r:2.6,dum:6,dhp:60,dre:6},frBank={n:0};let FRG=null;
+const frGeo=()=>FRG??={tok:new THREE.CylinderGeometry(.55,.55,.16,8).rotateX(Math.PI/2),hub:new THREE.CylinderGeometry(.24,.24,.22,12).rotateX(Math.PI/2),
+ tm:new THREE.MeshStandardMaterial({color:0xd8a840,emissive:0x6a4400,metalness:.7,roughness:.35,flatShading:true}),
+ post:new THREE.BoxGeometry(.22,2.2,.22),plate:new THREE.BoxGeometry(1.8,1.8,.14),eye:new THREE.BoxGeometry(.8,.8,.18),pm:mL(0xd8d4c8),em:mL(0xc0392b),wm:mL(0x5a4a3a)};
+function frStart(){const F=G.fr={g:new THREE.Group(),tok:[],dum:[],kd:0},M=frGeo();scene.add(F.g);G.count=0;G.t=0;
+ for(let k=0;k<FR.tok;k++){const i=Math.floor((k+rnd(.2,.8))*N/FR.tok),s=SM[i],o=rnd(-.6,.6)*RW,x=s.x+s.nx*o,z=s.z+s.nz*o,y=H(x,z)+1.1,m=new THREE.Group();
+  m.add(new THREE.Mesh(M.tok,M.tm),new THREE.Mesh(M.hub,M.tm));m.position.set(x,y,z);F.g.add(m);F.tok.push({x,y,z,m,t:0,ph:rnd(0,TAU)})}
+ for(let k=0;k<FR.dum;k++){const s=SM[Math.floor((k+.5)*N/FR.dum)],sd=k%2?1:-1,x=s.x+s.nx*sd*(RW+4),z=s.z+s.nz*sd*(RW+4),m=new THREE.Group(),pv=new THREE.Group();
+  const post=new THREE.Mesh(M.post,M.wm),pl=new THREE.Mesh(M.plate,M.pm),eye=new THREE.Mesh(M.eye,M.em);post.position.y=1.1;pl.position.y=eye.position.y=2.4;eye.position.z=.04;pv.add(post,pl,eye);
+  m.add(pv);m.position.set(x,H(x,z),z);m.rotation.y=Math.atan2(-s.nx*sd,-s.nz*sd);F.g.add(m);F.dum.push({x,z,m,pv,hp:FR.dhp,t:0})}}
+function frStep(dt){const F=G.fr,p=G.hum[0],full=frBank.n>=FR.cap;
+ for(const k of F.tok){k.m.rotation.y+=dt*2.5;k.m.position.y=k.y+Math.sin(G.t*2+k.ph)*.15;if(k.t>0)k.t-=dt;k.m.visible=k.t<=0&&!full;
+  if(k.m.visible&&p.dead<=0&&Math.hypot(p.x-k.x,p.z-k.z)<FR.r){k.t=FR.cd;k.m.visible=false;frBank.n++;S.money+=FR.val;sfx('pick',k.x,k.z);emit(k.x,k.y,k.z,14,{c:0xffd070,v:4,up:3,l:.5,s:.7});
+   const c=ctAdd('scrap');toast(p,c?'Contract complete: '+c:frBank.n>=FR.cap?'Scrap limit reached for this session':`Scrap +$${FR.val}`);save()}}
+ for(const d of F.dum){if(d.t>0){d.t-=dt;if(d.t<=0)d.hp=FR.dhp}d.pv.rotation.x=lerp(d.pv.rotation.x,d.t>0?-1.45:0,Math.min(1,dt*(d.t>0?9:4)))}}
+function frHit(s){for(const d of G.fr.dum)if(d.t<=0&&Math.hypot(d.x-s.x,d.z-s.z)<1.5){d.hp-=s.dmg;s.o.hits++;emit(s.x,H(d.x,d.z)+2.4,s.z,10,{c:0xffd27a,v:5,l:.3,s:.6});
+  if(d.hp<=0){d.t=FR.dre;G.fr.kd++;sfx('woodhit',d.x,d.z);toast(s.o,'Target down');emit(d.x,H(d.x,d.z)+1.5,d.z,16,{c:0x9b7440,v:5,up:4,l:.8,s:1})}return 1}return 0}
 let lastT=performance.now(),acc=0,hudT=0;
 function frame(now){requestAnimationFrame(frame);let rdt=Math.min(.1,(now-lastT)/1000);lastT=now;
  if(ST.on){stageFrame(rdt);return}
@@ -1319,7 +1403,8 @@ function frame(now){requestAnimationFrame(frame);let rdt=Math.min(.1,(now-lastT)
  if(!G.paused){G.ts=G.slow>0?.25:1;if(G.slow>0)G.slow-=rdt;acc+=rdt*G.ts;readInputs(rdt);const dt=1/60;let n=0;
   while(acc>=dt&&n++<6){acc-=dt;
    if(G.count>0){const c=Math.ceil(G.count);G.count-=dt;if(Math.ceil(G.count)!=c){sfx(G.count>0?'beep':'go')}}
-   G.t+=dt;for(const t of G.tanks){if(t.ai&&!t.dead)aiThink(t,dt);stepTank(t,dt)}collide(dt);stepShells(dt);stepWorld(dt);
+   G.t+=dt;for(const t of G.tanks){if(t.ai&&!t.dead)aiThink(t,dt);stepTank(t,dt)}collide(dt);stepShells(dt);stepWorld(dt);if(G.fr)frStep(dt);
+   if(G.count<=0)for(const h of G.hum)if(!h.fin)h.odo+=Math.hypot(h.vx,h.vz)*dt;
    if(G.cfg.mode=='trial'){G.recT+=dt;if(G.recT>=.1){G.recT=0;const p=G.hum[0];G.rec.push([+p.x.toFixed(1),+p.z.toFixed(1),+p.h.toFixed(2)])}}}
   if(acc>.2)acc=0;
   if(G.end>0){G.end-=rdt;if(G.end<=0)showResults()}
@@ -1362,8 +1447,8 @@ function buildHud(){const w=$('#hudwrap');w.innerHTML='';const sp=G.hum.length>1
 const zc=v=>`hsl(${v*120},70%,45%)`;
 function updHud(){const order=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?a.ft-b.ft:b.fin-a.fin)||b.score-a.score);
  G.hum.forEach(t=>{const h=t.hud,q=s=>h.querySelector(s),pos=order.indexOf(t)+1,L=G.cfg.laps;if(t.lpos&&pos!=t.lpos&&G.t>2&&!t.fin)sfx(pos<t.lpos?'posUp':'posDn');t.lpos=pos;
-  q('.pos').innerHTML=G.cfg.mode=='trial'?'TT':`${pos}<small>/${G.tanks.length}</small>`;q('.lap').textContent=`Lap ${clamp(t.lap,1,L)}/${L}`;
-  q('.tm').textContent=fmt(Math.max(0,t.fin?t.ft:G.t));const bb=S.best[TR.id];q('.bl').textContent=`Best ${fmt(t.best)}`+(G.cfg.mode=='trial'&&bb?` · Record ${fmt(bb.t)}`:'');
+  q('.pos').innerHTML=G.cfg.mode=='trial'?'TT':G.fr?'<small>FREE ROAM</small>':`${pos}<small>/${G.tanks.length}</small>`;q('.lap').textContent=G.fr?`Scrap ${frBank.n}/${FR.cap}`:`Lap ${clamp(t.lap,1,L)}/${L}`;
+  q('.tm').textContent=fmt(Math.max(0,t.fin?t.ft:G.t));const bb=S.best[TR.id];q('.bl').textContent=G.fr?`Targets down ${G.fr.kd}`:`Best ${fmt(t.best)}`+(G.cfg.mode=='trial'&&bb?` · Record ${fmt(bb.t)}`:'');
   q('.spd').textContent=Math.round(Math.hypot(t.vx,t.vz)*3.6);q('.gauge').style.setProperty('--p',Math.min(1,Math.hypot(t.vx,t.vz)/40));
   q('.hp i').style.width=100*t.hp/t.st.arm+'%';q('.heat i').style.width=100*t.heat/t.st.heat+'%';q('.rl i').style.width=100*clamp(1-t.rel/t.st.rel,0,1)+'%';
   const wn=q('.wnd');if(wn){const f=WND.f/TR.wind.f;wn.querySelector('svg').style.transform=`rotate(${-(WND.a-cams[G.hum.indexOf(t)].ch)}rad) scale(${.75+f*.45})`;wn.querySelector('div').textContent=f>.45?(inCover(t.idx)?'SHELTERED':'GUST'):'WIND';wn.style.opacity=.55+.45*f}
@@ -1384,24 +1469,41 @@ function toastAll(m){for(const t of G.hum)toast(t,m)}
 /* ---------- results ---------- */
 function showResults(){const C=G.cfg,ord=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?a.ft-b.ft:b.fin-a.fin)||b.score-a.score);
  ord.forEach((t,i)=>t.pts=PTS[i]||0);if(C.mode=='combat'){ord.forEach(t=>t.pts+=t.kills*3);ord.sort((a,b)=>b.pts-a.pts)}
- const p=G.hum[0],pi=ord.indexOf(p);let earn=0;
+ const p=G.hum[0],pi=ord.indexOf(p),rw=raceRewards(C,ord,p,pi);
  if(C.mode!='trial'&&ord[0].pi>=0){const w=S.stats.winsByTrack;w[TR.id]=(w[TR.id]||0)+1;unlockCheck()}
- if(C.mode!='trial'){earn=(PRIZE[pi]||40)+p.kills*60;if(C.mode=='champ')earn=Math.round(earn*1.5);S.money+=earn}
  let html=`<table><tr><th>#</th><th>Tank</th><th>Time</th><th>Best lap</th><th>KOs</th>${C.mode=='combat'?'<th>Pts</th>':''}</tr>`+
  ord.map((t,i)=>`<tr class="${t.pi>=0?'me':''}"><td>${i+1}</td><td>${t.name} · ${t.st.name}</td><td>${t.fin?fmt(t.ft):'DNF'}</td><td>${fmt(t.best)}</td><td>${t.kills}</td>${C.mode=='combat'?`<td>${t.pts}</td>`:''}</tr>`).join('')+'</table>';
  html+=G.hum.map(h=>`<p><b>${h.name}:</b> accuracy ${h.shots?Math.round(100*h.hits/h.shots):0}% (${h.hits}/${h.shots}) · takedowns ${h.kills} · best lap ${fmt(h.best)}</p>`).join('');
- if(earn)html+=`<p>Prize money: <b>$${earn}</b> (bank $${S.money})</p>`;
- if(G.nu)html+=G.nu.map(n=>`<p class=unl>🔓 New upgrade unlocked: <b>${n}</b> (now in the Shop)</p>`).join('');
- const btn=[];
+ const btn=[];let chH='';
  if(C.mode=='champ'){const ch=C.champ;ord.forEach(t=>ch.pts[t.name]=(ch.pts[t.name]||0)+(PTS[ord.indexOf(t)]||0));
-  const st=Object.entries(ch.pts).sort((a,b)=>b[1]-a[1]);html+=`<h3>Championship standings after race ${ch.i+1}/4</h3><table>${st.map(([n,v],i)=>`<tr class="${n=='Player 1'?'me':''}"><td>${i+1}</td><td>${n}</td><td>${v}</td></tr>`).join('')}</table>`;
+  const st=Object.entries(ch.pts).sort((a,b)=>b[1]-a[1]);chH=`<h3>${CUPS[C.diff].n} standings after race ${ch.i+1}/4</h3><table>${st.map(([n,v],i)=>`<tr class="${n=='Player 1'?'me':''}"><td>${i+1}</td><td>${n}</td><td>${v}</td></tr>`).join('')}</table>`;
   if(ch.i<3)btn.push(['Next race',()=>{ch.i++;launch({...C,track:ch.i})}],['Garage',()=>{garageBack=()=>{showRes()};openGarage()}],['Quit championship',champQuit]);
   else{const pl=st.findIndex(e=>e[0]=='Player 1');const un=[];const add=(a,v)=>{if(!S[a].includes(v)){S[a].push(v);un.push(v)}};add('tracks','city');add('tanks','heavy');if(pl<3){add('tracks','jungle');add('tanks','arty')}
-   html+=`<p><b>Championship over: you placed ${pl+1}.</b>${un.length?' Unlocked: '+un.join(', ')+'.':''}${pl>=3?' Finish on the podium to unlock more.':''}</p>`;btn.push(['Main menu',toMenu])}}
+   cupEnd(C.diff,pl,rw);chH+=`<p><b>Championship over: you placed ${pl+1}.</b>${un.length?' Unlocked: '+un.join(', ')+'.':''}${pl>=3?' Finish on the podium to unlock more.':''}</p>`;btn.push(['Main menu',toMenu])}}
  else btn.push(['Race again',()=>launch(C)],['Main menu',toMenu]);
+ html+=payHTML(rw)+chH;
+ if(G.nu)html+=G.nu.map(n=>`<p class=unl>🔓 New upgrade unlocked: <b>${n}</b> (now in the Shop)</p>`).join('');
  save();$('#rTitle').textContent=C.mode=='trial'?'Time trial':ord[0].pi>=0?`${ord[0].name} wins!`:'Race over';$('#rBody').innerHTML=html;
  const rb=$('#rBtns');rb.innerHTML='';btn.forEach(([l,f],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='pri';b.onclick=f;rb.appendChild(b)});
- showRes();G.paused=1;if(G.nu)mToast('New upgrade unlocked: '+G.nu.join(', '));sfx(C.mode=='trial'?'lap':pi==0?'win':pi<3?'lap':'lose');playSong('menu')}
+ showRes();G.paused=1;sfx(C.mode=='trial'?'lap':pi==0?'win':pi<3?'lap':'lose');playSong('menu');
+ const hl=[G.nu&&'New upgrade unlocked: '+G.nu.join(', '),...rw.news.filter(n=>/Promoted|Unlocked|trophy/.test(n)).map(n=>n.replace(/<[^>]+>/g,''))].filter(Boolean);
+ if(hl.length){mToast(hl.join(' · '));setTimeout(()=>sfx('rank'),700)}}
+// cash, XP, medals and contracts for player 1; returns {L: payout lines [name,$], news, xp}
+function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.champ:1,add=(n,v)=>{if(v>0){L.push([n,v]);S.money+=v}};let xp=Math.round(p.odo/XPV.m);
+ if(C.mode=='trial'){if(G.recB)L.push(['New lap record (paid on the lap)',G.recB]);xp+=(G.ttL||0)*XPV.lap;medalAward('trial',TR.id,ttTier(TR.id,p.best),news)}
+ else{const fin=!!p.fin,won=pi==0,clean=fin&&p.dmgT<=0,cb=fin&&p.grid-(pi+1)>=3,fl=isFinite(p.best)&&G.tanks.every(o=>o==p||!(o.best<=p.best));
+  add(`Placing: P${pi+1}${ch?' (cup x1.5)':''}`,Math.round((PRIZE[pi]||PAY.dnf)*m));add(`Takedowns x${p.kills}${ch?' (cup x1.5)':''}`,Math.round(p.kills*PAY.kill*m));
+  if(clean)add('Clean race: no hull damage',PAY.clean);if(fl)add('Fastest lap of the race',PAY.flap);if(cb)add(`Comeback: P${p.grid} to P${pi+1}`,PAY.comeback);
+  if(won&&!S.stats.winsByTrack[TR.id])add('First win on this circuit',PAY.first);
+  xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode])medalAward(C.mode,TR.id,pi<3?3-pi:0,news);
+  for(const [k,n] of[['fin',+fin],['win',+won],['winC',+(won&&C.mode=='combat')],['kills',p.kills],['pod',+(pi<3)],['clean',+clean],['flap',+fl]]){const c=ctAdd(k,n);if(c)news.push(`Contract complete: <b>${c}</b> (claim it from the main menu)`)}}
+ const [rb]=addXP(xp,news);if(rb)L.push(['Promotion bonus',rb]);return{L,news,xp}}
+// end of a cup: trophy (best placing per cup); first win pays a bonus and unlocks the cup's exclusive cosmetic
+const placeName=i=>['Champion','Runner-up','Third place'][i]||`Finished ${i+1}th`;
+function cupEnd(d,pl,rw){const c=CUPS[d],prev=S.tro[d];if(prev==null||pl+1<prev){S.tro[d]=pl+1;rw.news.push(`🏆 <b>${c.n}</b> trophy: ${placeName(pl)}`)}
+ if(pl==0&&prev!==1){S.money+=c.$;rw.L.push([`${c.n} first win`,c.$]);const g=grant(c.u);if(g)rw.news.push(`Unlocked <b>${g}</b>`)}}
+const payHTML=r=>`<h3>Payout</h3><table class=pay>${r.L.map(([n,v])=>`<tr><td>${n}</td><td>$${v}</td></tr>`).join('')}<tr class=tot><td>Total</td><td>$${r.L.reduce((a,l)=>a+l[1],0)}</td></tr></table>
+ <p class=hint>Bank $${S.money} · +${r.xp} XP</p>${rankHTML()}${r.news.map(n=>`<p class=unl>${n}</p>`).join('')}`;
 const showRes=()=>show2('results');
 function champQuit(){const rb=$('#rBtns'),old=[...rb.children];rb.innerHTML='<p class="confirm">Abandon championship? Progress in this cup will be lost.</p>';
  const mk=(l,f,c)=>{const b=document.createElement('button');b.textContent=l;if(c)b.className=c;b.onclick=f;rb.appendChild(b);return b};
@@ -1409,28 +1511,40 @@ function champQuit(){const rb=$('#rBtns'),old=[...rb.children];rb.innerHTML='<p 
 
 /* ---------- menus ---------- */
 let mode='quick',selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,aiN=6,rbOn=true,garageBack=null;
-function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: $${S.money}`}
-function toMenu(){if(G){G.bettys.forEach(killBetty);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
+function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: $${S.money}`;if(id=='main')mainRender()}
+function toMenu(){if(G){G.bettys.forEach(killBetty);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);if(G.fr)scene.remove(G.fr.g);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
  buildWorld(0);show2('main')}
 function launch(cfg){startRace(cfg)}
+function mainRender(){$('#mRank').innerHTML=rankHTML();const n=ctReady();$('#mCt').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
+function ctRender(){ctSync();$('#ctBody').innerHTML=S.ct.L.map((c,i)=>{const D=CTK[c.k],done=c.p>=D.g;
+ return`<div class="ct ${c.c?'cl':''}"><span><b>${D.n}</b><small>Pay $${D.$} · ${D.x} XP · ${c.p}/${D.g}</small><div class=xpb><i style="width:${100*c.p/D.g}%"></i></div></span>${c.c?'<em>✓ Claimed</em>':`<button data-cl=${i} ${done?'class=pri':'disabled'}>${done?'Claim':'In progress'}</button>`}</div>`}).join('')+rankHTML()}
+$('#contracts').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const c=S.ct.L[+b.dataset.cl],D=CTK[c.k];if(c.c||c.p<D.g)return;
+ c.c=1;S.money+=D.$;const news=[];addXP(D.x,news);save();sfx(news.length?'rank':'buy');mToast([`Contract paid: +$${D.$}, +${D.x} XP`,...news.map(n=>n.replace(/<[^>]+>/g,''))].join(' · '));ctRender();$('#money').textContent=`Bank: $${S.money}`;$('#contracts [data-go=back]').focus()});
 function opts(el,items,cur,cb,dis){const e=$(el);e.innerHTML=items.map((l,i)=>`<button class="opt ${i==cur?'sel':''}" ${dis&&dis(i)?'disabled':''} data-i=${i}>${l}</button>`).join('');e.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;sfx('sel');cb(+b.dataset.i);renderSetup()}}
-function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race',champ:'Championship',trial:'Time trial',combat:'Combat race',split:'Split screen'}[m];
- $('#stTrack').style.display=m=='champ'?'none':'';$('#p2w').style.display=m=='split'?'':'none';$('#aiOpts').style.display=m=='trial'?'none':'';$('#stOpts').style.display=m=='champ'?'':'';
+// mode notes on the setup screen: cup trophies, time-trial medal targets, free-roam rules
+function setupInfo(m){if(m=='champ')return`<p class=hint>Difficulty picks the cup: ${CUPS.map((c,i)=>`<span class="tro ${i==diff?'on':''}">🏆 ${c.n}: ${S.tro[i]?placeName(S.tro[i]-1):'not won'}</span>`).join(' ')}. First cup win pays $${CUPS[diff].$} and an exclusive reward.</p>`;
+ if(m=='trial'){const p=TPAR[TRACKS[selTrack].id];return`<p class=hint>Lap targets: ${[1,2,3,4].map(i=>`${mdl(i)} ${MEDAL[i]} ${fmt(p*TTIER[i])}`).join(' · ')}</p>`}
+ if(m=='free')return`<p class=hint>No rivals, no laps, no clock. Collect scrap ($${FR.val} each, up to $${FR.val*FR.cap} per session), try items and shoot the target dummies. No medals or records here.</p>`;
+ return MMODES[m]?`<p class=hint>Top 3 earn a medal for this circuit (bronze, silver, gold).</p>`:''}
+function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race',champ:'Championship',trial:'Time trial',combat:'Combat race',split:'Split screen',free:'Free roam'}[m];$('#stInfo').innerHTML=setupInfo(m);
+ $('#stTrack').style.display=m=='champ'?'none':'';$('#p2w').style.display=m=='split'?'':'none';$('#aiOpts').style.display=m=='trial'?'none':'';$('#stOpts').style.display=m=='free'?'none':'';
  const tl=i=>!S.tracks.includes(TRACKS[i].id),kl=i=>!S.tanks.includes(TANKS[i].id);
- opts('#trk',TRACKS.map((t,i)=>t.name+(tl(i)?' (locked)':'')+(S.best[t.id]?` · ${fmt(S.best[t.id].t)}`:'')),selTrack,i=>selTrack=i,tl);
+ opts('#trk',TRACKS.map((t,i)=>t.name+(tl(i)?' (locked)':'')+(m=='trial'&&S.best[t.id]?` · ${fmt(S.best[t.id].t)}`:'')+mdl(S.med[m]?.[t.id])),selTrack,i=>selTrack=i,tl);
  opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
  $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;
  opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;audioInit();sfx(g=='back'?'back':'sel');
  if(g=='back'){if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}show2('main');return}
- if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){renderSettings();show2('settings');return}if(g=='credits'){show2('credits');return}
+ if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){renderSettings();show2('settings');return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}
  mode=g;if(!S.tracks.includes(TRACKS[selTrack].id))selTrack=0;selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
 $('#goRace').onclick=()=>{S.lastTank=TANKS[selTank[0]].id;save();const p=mode=='split'?[selTank[0],selTank[1]]:[selTank[0]];
- const cfg={mode,track:mode=='champ'?0:selTrack,p,laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
+ const cfg={mode,track:mode=='champ'?0:selTrack,p,laps:mode=='free'?1e9:laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
  if(mode=='champ')cfg.champ={i:0,pts:{}};launch(cfg)};
-function togglePause(){if(!G||G.end>0||$('#results').classList.contains('on'))return;G.paused^=1;show2(G.paused?'pause':'');musPause(G.paused)}
+function togglePause(){if(!G||G.end>0||$('#results').classList.contains('on'))return;G.paused^=1;const f=!!G.fr;$('#pRst').hidden=f;$('#pTrk').hidden=$('#pPos').hidden=!f;show2(G.paused?'pause':'');musPause(G.paused)}
 $('#pRes').onclick=togglePause;$('#pRst').onclick=()=>{const c=G.cfg;launch(c)};$('#pQuit').onclick=toMenu;
+$('#pTrk').onclick=()=>{toMenu();mode='free';renderSetup();show2('setup')};
+$('#pPos').onclick=()=>{const t=G.hum[0],i=t.idx,s=SM[i];t.cp=Math.floor(i/50);respawn(t);Object.assign(t,{idx:i,x:s.x,z:s.z,y:H(s.x,s.z),h:s.a,tw:s.a});togglePause()};
 
 function openGarage(){stOpen('garage')}
 /* ---------- garage & shop: shared 3D stage (own scene, same renderer) ---------- */
@@ -1480,10 +1594,11 @@ const sw=(c,on,a,lab)=>`<button class="sw ${on?'sel':''}" style="background:${c|
 function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),tb=ST.tab.garage;tabs('#gTabs',['Paint','Decals','Upgrades','Stats'],tb);$('#gUse').disabled=lk||id==S.lastTank;
  $('#gUse').textContent=id==S.lastTank?'✓ In use':'Use this tank';$('#gBack').textContent=garageBack?'Back to results':'Back';
  if(lk){$('#gBody').innerHTML=`<p class=hint>🔒 ${TANKS[ST.ci].name} is locked. ${LOCKC[id]||''}.</p>`;return}const own=k=>S.own.includes(k),u=upOf(l);let h='';
- if(tb==0)h=`<h3>Primary</h3><div class=row>${[...PAINTS,...COS.filter(c=>c.t=='p'&&own(c.k)).map(c=>c.v)].map(c=>sw(c,c==l.p,`data-p="${c}"`,'Paint '+c)).join('')}</div>
+ if(tb==0)h=`<h3>Primary</h3><div class=row>${[...PAINTS,...[...COS,...UNL].filter(c=>c.t=='p'&&own(c.k)).map(c=>c.v)].map(c=>sw(c,c==l.p,`data-p="${c}"`,'Paint '+c)).join('')}</div>
+  ${UNL.some(c=>c.t=='p'&&!own(c.k))?`<h3>Reward paints</h3><div class=row>${UNL.filter(c=>c.t=='p'&&!own(c.k)).map(c=>sw(c.v,0,`disabled title="${c.n}: ${c.w}"`,`Locked: ${c.n}. ${c.w}`)).join('')}</div><p class=hint>Locked: earn these through ranks, medals and cup wins.</p>`:''}
   <h3>Trim</h3><div class=row>${[null,...TRIMS].map(c=>sw(c,c==l.p2,`data-p2="${c||''}"`,c?'Trim '+c:'Trim auto')).join('')}</div>
   <h3>Finish</h3><div class=row>${FIN.map((f,i)=>`<button class="opt ${i==l.fin?'sel':''}" data-fin=${i} ${i<2||own('f:'+i)?'':'disabled'}>${f.n}${i<2||own('f:'+i)?'':' (Shop)'}</button>`).join('')}</div>`;
- if(tb==1){const dm=l.dm||DNAT[l.d]||0;h=`<h3>Decal</h3><div class=row>${Object.entries(DECALS).map(([k,n])=>{const ok=!COS.some(c=>c.v==k&&c.t=='d')||own('d:'+k);return`<button class="opt ${k==l.d?'sel':''}" data-d=${k} ${ok?'':'disabled'}>${n}${ok?'':' (Shop)'}</button>`}).join('')}</div>
+ if(tb==1){const dm=l.dm||DNAT[l.d]||0;h=`<h3>Decal</h3><div class=row>${Object.entries(DECALS).map(([k,n])=>{const sh=COS.some(c=>c.v==k&&c.t=='d'),rw=UNL.find(c=>c.v==k&&c.t=='d'),ok=!(sh||rw)||own('d:'+k);return`<button class="opt ${k==l.d?'sel':''}" data-d=${k} ${ok?'':`disabled title="${rw?rw.w:'Sold in the Shop'}"`}>${n}${ok?'':sh?' (Shop)':' 🔒'}</button>`}).join('')}</div>
   <h3>Position</h3><div class=row>${['Hull','Turret','Both'].map((n,i)=>`<button class="opt ${dm==i+1?'sel':''}" data-dm=${i+1} ${l.d=='none'?'disabled':''}>${n}</button>`).join('')}</div>
   <h3>Decal color</h3><div class=row>${[null,...TRIMS].map(c=>sw(c,c==l.dc,`data-dc="${c||''}"`,c?'Decal color '+c:'Decal color auto')).join('')}</div>`}
  if(tb==2){const L=UPG.filter(x=>S.up[x.k]>0),n=nEq(l);h=`<div class=slots><b>Slots ${n}/${SLOTS}</b>${[0,1,2].map(i=>`<i class=${i<n?'on':''}></i>`).join('')}</div>`+(L.length?`<p class=hint>Upgrades are bought once in the Shop and can be fitted to any tank, up to ${SLOTS} at a time.</p>${L.map(({k,d})=>{const lv=S.up[k],pa=PARTS.filter(p=>p.k==k&&lv>=p.lv).map(p=>p.n).join(', ');
