@@ -158,20 +158,25 @@ const fmt=t=>t==null||!isFinite(t)?'--':`${Math.floor(t/60)}:${(t%60).toFixed(2)
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const KEYDEF=[{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',item:'KeyE',tl:'KeyQ',tr:'KeyR',cam:'KeyC'},
 {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',fire:'Slash',item:'Period',tl:'KeyN',tr:'KeyM',cam:'Comma'}];
-const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:TOUCH?2:1,tsz:1};
+const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1};
 let S;try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('ironCircuit1')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast'])S.tracks.includes(k)||S.tracks.push(k);
 const save=()=>{try{localStorage.setItem('ironCircuit1',JSON.stringify(S))}catch(e){}};
 for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};
 
 /* ---------- data ---------- */
+/* balance (spd · arm · dps = dmg/rel): top speeds sit within ~15%, so corners and handling decide most laps
+   Viper 34·75·15 fragile, best accel | Bastion 31.5·115·16.4 no weakness, no edge | Goliath 29.5·185·16 slow, rams hard
+   Longbow 31·85·17 (8.5 under 25 m) | Wisp 33·65·16.7 drifts, skims water | Tempest 30·140·15 slow charged rail
+   upgrade Lv5 totals: Engine +16.8% spd/+23.5% acc · Armor +42% · Tracks +28% · Cannon +22% dmg, x1.36 dps
+   · Reactive 19.8% dmg cut · Slipstream +14% while drafting. Gains per level run ~100/70/50/35/25% of Lv1. */
 const TANKS=[
-{id:'light',name:'Viper',d:'Fast and fragile scout',spd:36,acc:24,turn:2.7,arm:70,mass:1,trav:4.2,rel:.8,heat:90,hps:22,dmg:12,sp:130,rng:80,sz:[2.2,.8,3.4],bl:2.2,br:.12,tw:.55},
-{id:'medium',name:'Bastion',d:'Balanced all-rounder',spd:31,acc:18,turn:2.2,arm:110,mass:1.6,trav:3.2,rel:1.1,heat:100,hps:22,dmg:18,sp:120,rng:90,sz:[2.6,1,4],bl:2.8,br:.15,tw:.6},
-{id:'heavy',name:'Goliath',d:'Slow fortress, brutal rams',spd:26,acc:13,turn:1.7,arm:180,mass:2.6,trav:2.2,rel:1.5,heat:120,hps:24,dmg:24,sp:115,rng:90,sz:[3.1,1.2,4.8],bl:3,br:.2,tw:.68},
-{id:'arty',name:'Longbow',d:'Long-range gun, half damage under 25 m',spd:29,acc:16,turn:2,arm:80,mass:1.4,trav:2.4,rel:2,heat:80,hps:30,dmg:34,sp:175,rng:160,sz:[2.5,.9,4],bl:4.4,br:.13,tw:.5,close:.5},
-{id:'wisp',name:'Wisp',d:'Hover scout: rapid-fire, drifts, skims water at full speed',spd:35,acc:23,turn:2.6,arm:65,mass:.9,trav:4.6,rel:.3,heat:90,hps:10,dmg:6,sp:150,rng:75,sz:[2.3,.75,3.5],bl:1.7,br:.09,tw:.5,hov:.6,hg:.36,wind:2},
-{id:'tempest',name:'Tempest',d:'Heavy hover gunship: charged rail shot',spd:28,acc:15,turn:1.9,arm:155,mass:2.2,trav:2.4,rel:2.2,heat:100,hps:34,dmg:36,sp:230,rng:140,sz:[3,1.05,4.6],bl:3.6,br:.14,tw:.62,hov:.5,hg:.48,wind:2,chg:.6}];
+{id:'light',name:'Viper',d:'Fast and fragile scout',spd:33.5,acc:23,turn:2.6,arm:75,mass:1,trav:4.2,rel:.8,heat:90,hps:22,dmg:12,sp:130,rng:80,sz:[2.2,.8,3.4],bl:2.2,br:.12,tw:.55},
+{id:'medium',name:'Bastion',d:'Balanced all-rounder',spd:31.5,acc:19,turn:2.3,arm:115,mass:1.6,trav:3.2,rel:1.1,heat:100,hps:22,dmg:18,sp:120,rng:90,sz:[2.6,1,4],bl:2.8,br:.15,tw:.6},
+{id:'heavy',name:'Goliath',d:'Slow fortress, brutal rams',spd:31,acc:16.5,turn:2,arm:185,mass:2.6,trav:2.2,rel:1.5,heat:120,hps:24,dmg:24,sp:115,rng:90,sz:[3.1,1.2,4.8],bl:3,br:.2,tw:.68},
+{id:'arty',name:'Longbow',d:'Long-range gun, half damage under 25 m',spd:32,acc:18,turn:2.2,arm:85,mass:1.4,trav:2.4,rel:2,heat:80,hps:30,dmg:34,sp:175,rng:160,sz:[2.5,.9,4],bl:4.4,br:.13,tw:.5,close:.5},
+{id:'wisp',name:'Wisp',d:'Hover scout: rapid-fire, drifts, skims water at full speed',spd:33,acc:22,turn:2.6,arm:65,mass:.9,trav:4.6,rel:.3,heat:90,hps:10,dmg:5,sp:150,rng:75,sz:[2.3,.75,3.5],bl:1.7,br:.09,tw:.5,hov:.6,hg:.36,wind:2},
+{id:'tempest',name:'Tempest',d:'Heavy hover gunship: charged rail shot',spd:31.5,acc:17,turn:2,arm:140,mass:2.2,trav:2.4,rel:2.4,heat:100,hps:34,dmg:36,sp:230,rng:140,sz:[3,1.05,4.6],bl:3.6,br:.14,tw:.62,hov:.5,hg:.48,wind:2,chg:.6}];
 /* ---------- loadouts, garage & shop ---------- */
 // per-tank loadout defaults; dm = decal mask (0 native, 1 hull, 2 turret, 3 both); dc/p2 null = native colors
 const PAINTS=['#c9a227','#5b6b3a','#8c2f1f','#2f4f6f','#d8d4c8','#222222','#d2691e','#6b3fa0'],TRIMS=['#e9e6dc','#222222','#c9a227','#8c2f1f','#3f8fd2','#5b6b3a','#7fe8ff'],
@@ -181,14 +186,14 @@ DECALS={none:'None',stripe:'Stripe',band:'Band',star:'Emblem',chev:'Chevrons',ch
 COS=[{k:'p:#4a4f55',n:'Gunmetal paint',t:'p',v:'#4a4f55',$:300},{k:'p:#1f6b5e',n:'Deep teal paint',t:'p',v:'#1f6b5e',$:300},{k:'p:#b0263a',n:'Crimson paint',t:'p',v:'#b0263a',$:350},{k:'p:#f0f0ec',n:'Arctic white paint',t:'p',v:'#f0f0ec',$:350},
  {k:'f:2',n:'Gloss finish',t:'fin',v:2,$:400},{k:'f:3',n:'Metallic finish',t:'fin',v:3,$:800},{k:'d:chev',n:'Chevron decal',t:'d',v:'chev',$:350},{k:'d:check',n:'Checker decal',t:'d',v:'check',$:450}],
 // upgrades: g = gain added by each level (stacks, shrinking), $ = cost of each level, fx(st,v) applies the stacked total v, un = unlock condition
-UC=[400,700,1100,1600,2200],SLOTS=3,
-UPG=[{k:'eng',n:'Engine',d:'Top speed and acceleration',g:[.08,.06,.045,.03,.02],$:UC,fx:(s,v)=>{s.spd*=1+v;s.acc*=1+v*1.4}},
- {k:'arm',n:'Armor',d:'Hit points',g:[.15,.11,.08,.055,.035],$:UC,fx:(s,v)=>{s.arm*=1+v}},
- {k:'trk',n:'Tracks',d:'Turning and grip',g:[.1,.075,.055,.04,.025],$:UC,fx:(s,v)=>{s.turn*=1+v;s.grip=1+v}},
- {k:'can',n:'Cannon',d:'Reload and damage',g:[.1,.075,.055,.04,.025],$:UC,fx:(s,v)=>{s.rel/=1+v;s.dmg*=1+v}},
- {k:'rea',n:'Reactive Plating',d:'Damage taken cut, repairs after 4 s unhit',g:[.06,.05,.04,.03,.02],$:[600,900,1300,1800,2400],fx:(s,v)=>{s.dr=v;s.rgn=.01+v*.1},
+UC=[350,600,950,1400,2000],SLOTS=3,
+UPG=[{k:'eng',n:'Engine',d:'Top speed and acceleration',g:[.06,.042,.03,.021,.015],$:UC,fx:(s,v)=>{s.spd*=1+v;s.acc*=1+v*1.4}},
+ {k:'arm',n:'Armor',d:'Hit points',g:[.15,.105,.075,.053,.038],$:UC,fx:(s,v)=>{s.arm*=1+v}},
+ {k:'trk',n:'Tracks',d:'Turning and grip',g:[.1,.07,.05,.035,.025],$:UC,fx:(s,v)=>{s.turn*=1+v;s.grip=1+v}},
+ {k:'can',n:'Cannon',d:'Damage, plus half as much reload',g:[.08,.056,.04,.028,.02],$:UC,fx:(s,v)=>{s.dmg*=1+v;s.rel/=1+v*.5}},
+ {k:'rea',n:'Reactive Plating',d:'Damage taken cut, repairs after 4 s unhit',g:[.07,.05,.035,.025,.018],$:[550,850,1250,1750,2350],fx:(s,v)=>{s.dr=v;s.rgn=.01+v*.1},
   un:{n:'Land 150 cannon hits on rivals',l:'Cannon hits',m:150,c:()=>S.stats.hits}},
- {k:'slp',n:'Slipstream Kit',d:'Speed and accel while drafting a rival',g:[.05,.04,.03,.02,.015],$:[600,900,1300,1800,2400],fx:(s,v)=>{s.slp=v},
+ {k:'slp',n:'Slipstream Kit',d:'Speed and accel while drafting a rival',g:[.05,.035,.025,.018,.012],$:[550,850,1250,1750,2350],fx:(s,v)=>{s.slp=v},
   un:{n:'Win a race on 4 different circuits',l:'Circuits won',m:4,c:()=>Object.keys(S.stats.winsByTrack).length}}],
 UPK=Object.fromEntries(UPG.map(u=>[u.k,u])),
 // visible upgrade parts: fitted when upgrade k is at level >= lv and equipped; b(c) adds meshes (c = tkGeo build context)
@@ -1044,9 +1049,20 @@ $('#gl').addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mo
 $('#gl').addEventListener('mousedown',e=>{mouse.dn=1;audioInit()});addEventListener('mouseup',()=>mouse.dn=0);
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(UP,0),hitV=new THREE.Vector3();
 const appr=(a,b,d)=>a<b?Math.min(b,a+d):Math.max(b,a-d),curve=x=>Math.sign(x)*Math.pow(Math.abs(x),1.4);
-function assist(t,aim){if(!S.aa)return aim;const base=aim??t.h,cone=aim==null?1.05:[0,.1,.22][S.aa];let best=null,bd=1e9;
- for(const o of G.tanks){if(o==t||o.dead>0)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d>t.st.rng*.95)continue;const df=Math.abs(wrapA(Math.atan2(dx,dz)-base));if(df<cone&&df*40+d<bd){bd=df*40+d;best=o}}
- if(!best)return aim;t.lock=best;const l=Math.hypot(best.x-t.x,best.z-t.z)/t.st.sp;return Math.atan2(best.x+best.vx*l-t.x,best.z+best.vz*l-t.z)}
+// soft aim assist (Halo/Destiny style): bends aim toward the rival nearest the crosshair inside a small cone.
+// Player input wins: aiming away drops the target, fast aim movement weakens the pull, and a wider keep-cone (hysteresis) stops flicker.
+const AA={cone:[0,.14,.2],str:[0,.4,.75],free:.35,keep:1.5,move:1.2,rate:6};
+function assist(t,aim,dt){const a=t.asst??={o:0,p:null,l:null};
+ if(!S.aa){a.o=0;a.l=null;return aim}
+ const fr=aim==null,base=aim??t.h,cone=fr?AA.free:AA.cone[S.aa],mv=fr||a.p==null?0:wrapA(aim-a.p)/Math.max(dt,1e-3);a.p=aim;
+ let best=null,bs=1e9,bdf=0,bc=cone;
+ for(const o of G.tanks){if(o==t||o.dead>0)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d>t.st.rng*.95)continue;
+  const df=wrapA(Math.atan2(dx,dz)-base),c=o==a.l?cone*AA.keep:cone;if(Math.abs(df)>c)continue;const sc=Math.abs(df)/c+d/t.st.rng*.3;if(sc<bs){bs=sc;best=o;bdf=df;bc=c}}
+ const fast=Math.abs(mv)>AA.move;if(best&&fast&&Math.sign(mv)!=Math.sign(bdf))best=null;
+ let want=0;if(best){const d=Math.hypot(best.x-t.x,best.z-t.z),l=d/t.st.sp,lead=wrapA(Math.atan2(best.x+best.vx*l-t.x,best.z+best.vz*l-t.z)-base);
+  want=lead*(fr?1:AA.str[S.aa]*(1-Math.abs(bdf)/bc*.5)*(1-d/t.st.rng*.4)*(fast?.3:1))}
+ a.l=best;t.lock=best;a.o+=(want-a.o)*Math.min(1,AA.rate*dt);
+ return best||Math.abs(a.o)>.005?wrapA(base+a.o):aim}
 /* hood view on touch: swipe turns the turret, it holds for a moment, then follows the hull again */
 function hoodAim(t){if(ta.id!=null){if(ta.new){look.a=t.tw;ta.new=0}look.a-=ta.dx*.005*S.sens;ta.dx=0;look.t=G.t}else if(tfire)look.t=G.t;
  if(G.t-look.t>1.5)look.a=t.tw+wrapA(t.h-t.tw);return look.a}
@@ -1062,7 +1078,7 @@ function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepa
   if(k==0&&TOUCH){free=1;if(tj.id!=null){const m=Math.hypot(tj.x,tj.y);if(m>.12){st=-curve(tj.x);th=Math.abs(tj.y)>.2?-Math.sign(tj.y)*Math.min(1,(Math.abs(tj.y)-.2)/.6):0;if(Math.abs(tj.y)<.4&&Math.abs(tj.x)>.55)th=0}an=1}
    if(hoodCam())aim=hoodAim(t),free=0;
    else{const m=Math.hypot(ta.x,ta.y);if(ta.id!=null&&m>.25){aim=cams[0].ch-Math.atan2(ta.x,-ta.y);free=0;if(m>.85)I.fire=1}}if(tfire)I.fire=1}
-  if(aim!=null)aim=assist(t,aim);else if(free&&!I.ar)aim=assist(t,null)??t.h;else if(!I.ar&&S.aa==2)aim=assist(t,null);
+  if(aim!=null)aim=assist(t,aim,dt);else if(free&&!I.ar)aim=assist(t,null,dt)??t.h;else if(!I.ar&&S.aa==2)aim=assist(t,null,dt);else if(t.asst)t.asst.o=0,t.asst.p=null;
   I.aim=aim;
   const rs=an?14:st==0?10:I.st*st<0?14:5.5;I.st=appr(I.st,st,rs*dt);I.th=appr(I.th,th,(an?14:8)*dt)})}
 
@@ -1148,7 +1164,9 @@ function lapDone(t){t.lap++;if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'f
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
  if(t.lap>G.cfg.laps&&!t.fin){t.fin=1;t.ft=G.t;G.fin.push(t);
   if(t.pi>=0){if(G.tanks.some(o=>o!=t&&!o.fin&&Math.abs(o.score-t.score)<8)){G.slow=2;toast(t,'Photo finish!')}
-   if(G.hum.every(h=>h.fin))G.end=3.5}}}
+  }
+  // race ends once the top 4 (or every tank, if fewer) are home; the rest are ranked by progress as DNF
+  if(!G.end&&G.fin.length>=Math.min(4,G.tanks.length)){G.end=2.5}}}
 // slipstream: 0..1 drafting strength behind a rival within 12 m and a narrow cone; wind streaks + whoosh on entry
 function draft(t,dt){const fx=Math.sin(t.h),fz=Math.cos(t.h);let on=0;
  if(!t.air&&Math.hypot(t.vx,t.vz)>8)for(const o of G.tanks){if(o==t||o.dead)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<12&&d>1&&(dx*fx+dz*fz)/d>.93){on=1;break}}
@@ -1187,12 +1205,20 @@ function useItem(t){const it=t.item;t.item=null;sfx('pick',t.x,t.z);const fx=Mat
  else if(it=='emp'){sfx('emp',t.x,t.z);for(let a=0;a<TAU;a+=.2)emit(t.x+Math.sin(a)*3,t.y+1,t.z+Math.cos(a)*3,1,{c:0x88aaff,v:.1,l:.6,s:1.5});for(const o of G.tanks)if(o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<40){o.emp=4;emit(o.x,o.y+2,o.z,8,{c:0x88aaff,v:2,l:.6})}}
  else if(it=='betty')dropBetty(t);else if(it=='harpoon')fireHook(t);
  else if(it=='homing'){let b=null,bd=200;for(const o of G.tanks){if(o==t||o.dead)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.2){bd=d;b=o}}const tw=t.tw;if(b)t.tw=Math.atan2(b.x-t.x,b.z-t.z);fire(t,b);t.tw=tw}}
-function collide(dt){const T=G.tanks;
+// tank bumps: e = restitution, dv = max speed change per hit, cd = per-pair cooldown (no stacked bounces), fr = scrape friction
+const BMP={e:.25,dv:6,cd:.25,fr:.35};
+function collide(dt){const T=G.tanks;G.bump??={};
  for(let i=0;i<T.length;i++){const a=T[i];if(a.dead>0)continue;const ra=a.st.sz[2]*.5;
   for(let j=i+1;j<T.length;j++){const b=T[j];if(b.dead>0)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),rr=ra+b.st.sz[2]*.5;if(d>=rr||d<.01)continue;
-   const nx=dx/d,nz=dz/d,ma=a.st.mass,mb=b.st.mass,pen=rr-d;a.x-=nx*pen*mb/(ma+mb);a.z-=nz*pen*mb/(ma+mb);b.x+=nx*pen*ma/(ma+mb);b.z+=nz*pen*ma/(ma+mb);
-   const rv=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(rv>0){const j2=(1.3*rv)/(1/ma+1/mb);a.vx-=j2/ma*nx;a.vz-=j2/ma*nz;b.vx+=j2/mb*nx;b.vz+=j2/mb*nz;
-    if(rv>6&&G.t>2&&G.t-(a.rc||-9)>.6&&G.t-(b.rc||-9)>.6){a.rc=b.rc=G.t;damage(b,rv*1.1*ma/mb,a,nx,nz);damage(a,rv*1.1*mb/ma,b,-nx,-nz);sfx('crash',a.x,a.z);emit(a.x+nx*ra,a.y+1,a.z+nz*ra,8,{c:0xffdd88,v:4,l:.3,s:.8})}}}
+   const nx=dx/d,nz=dz/d,ma=a.st.mass,mb=b.st.mass,pen=rr-d,wa=mb/(ma+mb),wb=ma/(ma+mb);a.x-=nx*pen*wa;a.z-=nz*pen*wa;b.x+=nx*pen*wb;b.z+=nz*pen*wb;
+   const rv=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz,key=i*32+j,fresh=G.t-(G.bump[key]??-9)>BMP.cd;
+   if(rv>0){G.bump[key]=G.t;const jn=(fresh?1+BMP.e:1)*rv/(1/ma+1/mb),da=Math.min(jn/ma,BMP.dv),db=Math.min(jn/mb,BMP.dv);
+    a.vx-=da*nx;a.vz-=da*nz;b.vx+=db*nx;b.vz+=db*nz;
+    if(fresh&&rv>3)for(const t of[a,b])if(t.pi>=0)G.shake(t,clamp(rv/30,.05,.5));
+    if(rv>6&&G.t>2&&G.t-(a.rc||-9)>.6&&G.t-(b.rc||-9)>.6){a.rc=b.rc=G.t;damage(b,rv*1.1*ma/mb,a,nx,nz);damage(a,rv*1.1*mb/ma,b,-nx,-nz);sfx('crash',a.x,a.z);emit(a.x+nx*ra,a.y+1,a.z+nz*ra,8,{c:0xffdd88,v:4,l:.3,s:.8})}}
+   // side-by-side scraping: shared tangential friction slows both a little and throws sparks
+   const tv=(a.vx-b.vx)*-nz+(a.vz-b.vz)*nx;if(Math.abs(tv)>2){const k=1-BMP.fr*dt;a.vx*=k;a.vz*=k;b.vx*=k;b.vz*=k;
+    if(Math.random()<dt*12)emit(a.x+nx*ra,a.y+.8,a.z+nz*ra,2,{c:0xffcc66,v:3,l:.25,s:.5})}}
   for(const o of solids){const dx=a.x-o.x,dz=a.z-o.z,rr=o.r+ra*.8;if(Math.abs(dx)>rr||Math.abs(dz)>rr)continue;const d=Math.hypot(dx,dz);if(d<rr&&d>.01){const nx=dx/d,nz=dz/d;a.x=o.x+nx*rr;a.z=o.z+nz*rr;const vn=a.vx*nx+a.vz*nz;if(vn<0){if(vn<-4)sfx('scrape',a.x,a.z);a.vx-=nx*vn*1.3;a.vz-=nz*vn*1.3;if(vn<-8){damage(a,-vn*.6,null,-nx,-nz);sfx('crash',a.x,a.z)}}}}
   for(const b of obst){if(!b.on)continue;const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz),rr=b.r+ra*.7;if(d>=rr)continue;const sp=Math.hypot(a.vx,a.vz);
    if(sp*a.st.mass>9||b.t=='fence'){hitOb(b,999,a);a.vx*=.82;a.vz*=.82}else{const nx=dx/d,nz=dz/d;a.x=b.x+nx*rr;a.z=b.z+nz*rr}}
@@ -1315,7 +1341,7 @@ function updHud(){const order=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?a.ft-b.ft:b
   q('.it').textContent=t.item?`${ITEM[t.item].i} ${ITEM[t.item].n}`:'No item';
   const dm=h.querySelectorAll('.dm i');dm[0].style.background=dm[2].style.background=zc(t.zn.trk);dm[1].style.background=zc(t.zn.tur);dm[3].style.background=zc(t.zn.eng);
   let m='';if(G.count>0)m=Math.ceil(G.count);else if(G.t<.8)m='GO!';else if(t.dead>0)m=`Destroyed<small>Respawning in ${t.dead.toFixed(1)}</small>`;else if(t.ww>1)m='Wrong way';
-  else if(t.over>0)m='<small>Overheated!</small>';else if(t.emp>0)m='<small>Turret jammed by EMP</small>';else if(t.fin)m=`Finished P${G.fin.indexOf(t)+1}`;else if(t.toast>0)m=`<small>${t.tmsg}</small>`;
+  else if(G.end&&!t.fin)m='Race Over';else if(t.over>0)m='<small>Overheated!</small>';else if(t.emp>0)m='<small>Turret jammed by EMP</small>';else if(t.fin)m=`Finished P${G.fin.indexOf(t)+1}`;else if(t.toast>0)m=`<small>${t.tmsg}</small>`;
   t.toast-=.05;q('.msg').innerHTML=m;
   const c=q('.mm'),x=c.getContext('2d'),mm=G.mm,X=s=>20+(s.x-mm.mx)*mm.s,Z=s=>20+(s.z-mm.mz)*mm.s;x.clearRect(0,0,280,280);x.lineWidth=10;x.strokeStyle='rgba(0,0,0,.5)';x.beginPath();SM.forEach((s,i)=>i?x.lineTo(X(s),Z(s)):x.moveTo(X(s),Z(s)));x.closePath();x.stroke();
   x.lineWidth=4;x.strokeStyle='#e8e5de';x.stroke();for(const o of G.tanks){x.fillStyle=o==t?'#f2a541':o.pi>=0?'#5ec2b7':'#e7766a';x.beginPath();x.arc(X(o),Z(o),o==t?8:5,0,TAU);x.fill()}})}
