@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>The Iron Circuit</title>
 <meta name="claude:search" content="The Iron Circuit is a 3D tank racing game played in the browser. Race one of four armored tank classes around desert, snow, city and jungle circuits, shoot rivals, grab pickups and upgrade your tank in the garage. Modes include quick race, championship, time trial with a ghost, combat race and two-player split screen, like a kart racer with tanks.">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#14161b;--pn:#1c1f26;--rs:#242832;--ln:#2f3440;--ink:#e8e5de;--mut:#9a9da7;--y:#f2a541;--t:#5ec2b7;--red:#e7766a;--d:'Unbounded',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+:root{--bg:#15171a;--pn:#1e2124;--rs:#2a2e31;--ln:#3c4246;--ink:#e6e2d6;--mut:#a3a69a;--y:#f2b31b;--t:#8fae5a;--red:#e7766a;--od:#4b5320;--rv:#5b6266;--d:'Black Ops One','Impact',system-ui,sans-serif;--b:'Oswald','Arial Narrow',system-ui,sans-serif;--m:'Oswald','Arial Narrow',ui-monospace,monospace;--hz:repeating-linear-gradient(-45deg,var(--y) 0 10px,#15171a 10px 20px)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 var(--b)}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .ov{position:fixed;inset:0;display:none;overflow:auto;padding:28px 20px;background:linear-gradient(90deg,rgba(20,22,27,.88),rgba(20,22,27,.4) 55%,rgba(20,22,27,0) 80%)}
 .ov.on{display:block}
@@ -15,7 +15,7 @@ h1{font:700 42px/1.05 var(--d);margin:0 0 8px}h1 span{color:var(--y)}
 h2{font:700 26px/1.1 var(--d);margin:0 0 14px}
 h3{font:500 14px var(--d);margin:18px 0 6px}
 .sub{color:var(--mut);margin:0 0 20px}
-button{font:500 15px 'IBM Plex Sans',sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ln);background:var(--rs);color:var(--ink);cursor:pointer;border-radius:8px}
+button{font:500 15px var(--b);min-height:44px;padding:8px 14px;border:1px solid var(--ln);background:var(--rs);color:var(--ink);cursor:pointer;border-radius:8px}
 button:hover{border-color:var(--mut)}button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 button.pri{background:var(--y);color:#1a1408;border-color:var(--y);font-weight:600}
 button:disabled{opacity:.4;cursor:not-allowed}
@@ -23,7 +23,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .sel{border-color:var(--y)!important;background:#3a2f1c!important;color:var(--y)!important}
 label{display:block;font:400 12px var(--m);color:var(--mut);margin-top:10px}
-select{font:16px 'IBM Plex Sans';min-height:44px;background:var(--rs);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:4px 8px}
+select{font:16px var(--b);min-height:44px;background:var(--rs);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:4px 8px}
 input[type=range]{width:240px;accent-color:var(--y)}
 .stat{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px;max-width:440px}
 .bar{height:6px;background:#2a2e38;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
@@ -54,7 +54,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;t
 .side{width:150px}.hud .bar{margin:3px 0 7px}.heat i{background:var(--red)}.rl i{background:var(--t)}
 .mm{position:absolute;right:12px;top:12px;width:150px;height:150px;background:rgba(20,22,27,.72);border:1px solid var(--ln);border-radius:14px}
 .msg{position:absolute;left:0;right:0;top:30%;text-align:center;font:700 46px var(--d);color:var(--y);text-shadow:0 2px 14px rgba(0,0,0,.6)}
-.msg small{display:block;font:500 18px 'IBM Plex Sans',sans-serif;color:#fff}
+.msg small{display:block;font:500 18px var(--b);color:#fff}
 .dm{display:grid;grid-template-columns:7px 20px 7px;grid-template-rows:12px 16px 9px;gap:2px;float:right}
 .dm i{background:#5c5;border-radius:2px}.dm .t{grid-row:1/4}.dm .u{grid-column:2;grid-row:1/3}.dm .e{grid-column:2;grid-row:3}
 .it{display:block;margin-top:6px;padding:4px 8px;border:1px solid var(--y);border-radius:6px;color:var(--y);text-align:center}
@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;t
 .joy{position:fixed;width:var(--js);height:var(--js);margin:calc(var(--js)/-2) 0 0 calc(var(--js)/-2);border-radius:50%;border:2px solid rgba(232,229,222,.4);background:rgba(20,22,27,.35);display:none;pointer-events:none}
 .joy i{position:absolute;left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:rgba(242,165,65,.85)}
 #taim i{background:rgba(94,194,183,.85)}
-.tb{position:absolute;z-index:2;width:64px;height:64px;padding:0;border-radius:50%;background:rgba(20,22,27,.6);border:2px solid rgba(232,229,222,.45);color:#fff;font:600 14px 'IBM Plex Sans',sans-serif;touch-action:none}
+.tb{position:absolute;z-index:2;width:64px;height:64px;padding:0;border-radius:50%;background:rgba(20,22,27,.6);border:2px solid rgba(232,229,222,.45);color:#fff;font:600 14px var(--b);touch-action:none}
 .tb.on{background:rgba(242,165,65,.8)}
 #tfire{right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:92px;height:92px;background:rgba(231,118,106,.7);border-color:#e7766a;font-size:16px}
 #titem{right:calc(124px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
@@ -84,6 +84,26 @@ body.touch .hud .br{right:auto;left:50%;bottom:calc(6px + env(safe-area-inset-bo
 body.touch .mm{width:110px;height:110px}body.touch .msg{font-size:34px}
 @media(orientation:portrait){body.touch .hud .br{bottom:auto;top:calc(150px + env(safe-area-inset-top));transform:translateX(-50%) scale(.6);transform-origin:top center}#touch .zone{top:40%}}
 @media(max-width:700px){.hud .br{transform:scale(.78);transform-origin:bottom right}.mm{width:104px;height:104px}.box{padding:16px}h1{font-size:32px}}
+/* ---------- industrial skin (menus) ---------- */
+.ov{background:linear-gradient(90deg,rgba(21,23,26,.9),rgba(21,23,26,.45) 55%,rgba(21,23,26,0) 80%)}
+.box{position:relative}.box,.pan{border-radius:2px;border:2px solid var(--rv);background:linear-gradient(180deg,rgba(42,46,40,.94),rgba(28,31,30,.94));box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 8px 24px rgba(0,0,0,.45)}
+.box{padding-top:30px}.box::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;background:var(--hz);opacity:.85}
+.box::after{content:'';position:absolute;inset:6px;pointer-events:none;background:radial-gradient(circle at 6px 12px,#7b8286 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 6px) 12px,#7b8286 2px,transparent 2.5px),radial-gradient(circle at 6px calc(100% - 6px),#7b8286 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),#7b8286 2px,transparent 2.5px)}
+.pan{border-width:0 0 0 2px;border-radius:0}
+h1,h2,#stTag b{font-family:var(--d);font-weight:400;text-transform:uppercase;letter-spacing:.02em}h2{color:var(--y)}
+h3{font:600 14px var(--b);text-transform:uppercase;letter-spacing:.12em;color:var(--y);border-bottom:1px solid var(--ln);padding-bottom:4px}
+.sub{text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+label,th{font-family:var(--b);text-transform:uppercase;letter-spacing:.1em}td,.pips,.card .pr{font-variant-numeric:tabular-nums}
+button,select{border-radius:2px;border:1px solid var(--rv);border-bottom-width:3px;border-bottom-color:#0d0f10;text-transform:uppercase;letter-spacing:.08em;background:linear-gradient(180deg,#363b3e,#2a2e31);transition:transform .06s,background .1s,border-color .1s}
+select{text-transform:none;letter-spacing:0}
+button:hover:not(:disabled){border-color:var(--y);border-bottom-color:#0d0f10;background:linear-gradient(180deg,#41473a,#30352a)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;margin-bottom:2px}
+button.pri{background:var(--y);color:#15130a;border-color:#ffd25e;border-bottom-color:#8a6406}button.pri:hover:not(:disabled){background:#ffc23a;border-color:#ffd25e;border-bottom-color:#8a6406}
+.menu button{position:relative;padding-left:22px}.menu button::before{content:'';position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;background:var(--y);transform:rotate(45deg);opacity:.7}.menu button.pri::before{background:#15130a}
+.sel{background:#3a3416!important}.bar{border-radius:0}.card{text-transform:none;letter-spacing:0}
+#mt{border-radius:2px;font-family:var(--b);text-transform:uppercase;letter-spacing:.06em}
+.cred h3:first-of-type{margin-top:4px}.cred p{margin:2px 0 4px}.cred a{color:var(--y)}.cred small{color:var(--mut)}
+.confirm{flex-basis:100%;margin:4px 0 0;color:var(--red);font-weight:500}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="hudwrap"></div>
@@ -98,7 +118,7 @@ body.touch .mm{width:110px;height:110px}body.touch .msg{font-size:34px}
 <button data-go="combat">Combat race</button>
 <button data-go="split">Split screen (2 players)</button>
 <div class="duo"><button data-go="garage">Garage</button><button data-go="shop">Shop</button></div>
-<button data-go="settings">Settings</button>
+<div class="duo"><button data-go="settings">Settings</button><button data-go="credits">Credits</button></div>
 </div>
 <p class="hint" id="money"></p><div id="mt" role="status" aria-live="polite"></div>
 <p class="hint" id="ctlHint">Drive W A S D · aim with mouse · fire click or Space · item E · camera C · pause Esc. Gamepads work too.</p>
@@ -141,6 +161,14 @@ body.touch .mm{width:110px;height:110px}body.touch .msg{font-size:34px}
 <p class="hint">Click a binding, then press the new key. Gamepad: RT drive, LT reverse, left stick steer, right stick aim, A/RB fire, X item, Y camera, Start pause.</p></div>
 <div class="row"><button data-go="back">Back</button><button id="rst">Reset progress</button></div>
 </div></div>
+<div class="ov" id="credits"><div class="box cred"><h2>Credits</h2>
+<h3><b>Game Design &amp; Development</b></h3><p>Created by the developer of The Iron Circuit.</p>
+<h3><b>AI-Assisted Development</b></h3><p>Claude, by Anthropic</p>
+<h3><b>Engine &amp; Libraries</b></h3><p><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r128 by Ricardo Cabello (mrdoob) and contributors <small>· MIT License</small></p>
+<h3><b>Fonts</b></h3><p>Black Ops One by James Grieshaber, Eben Sorkin <small>· Google Fonts · SIL Open Font License 1.1</small></p><p>Oswald by Vernon Adams, Kalapi Gajjar, Cyreal <small>· Google Fonts · SIL Open Font License 1.1</small></p>
+<h3><b>Audio</b></h3><p>All music and sound effects are synthesized live in the browser with the Web Audio API. No recorded samples.</p>
+<h3><b>Special Thanks</b></h3><p>Every tank commander who takes to the circuit.</p>
+<div class="row" style="margin-top:16px"><button data-go="back">Back</button></div></div></div>
 <div class="ov" id="pause"><div class="box"><h2>Paused</h2><div class="menu">
 <button class="pri" id="pRes">Resume</button><button id="pRst">Restart</button><button id="pQuit">Quit to menu</button></div></div></div>
 <div class="ov" id="results"><div class="box"><h2 id="rTitle">Results</h2><div id="rBody"></div>
@@ -1041,6 +1069,7 @@ function startRace(cfg){
 const keys={};let mouse={x:0,y:0,on:0,dn:0},lastPad=[{},{}];
 addEventListener('keydown',e=>{audioInit();if(bindTarget){setBind(e.code);e.preventDefault();return}keys[e.code]=1;
  if(ST.on&&e.target.tagName!='INPUT'&&stKey(e.code,e.shiftKey)){e.preventDefault();return}
+ if(e.code=='Escape'&&!G){const b=$('.ov.on [data-go=back]');if(b){b.click();return}}
  if(e.code=='Escape'&&G&&!G.end)togglePause();
  if(G&&!G.paused){for(const [k,t] of G.hum.entries()){const b=S.keys[k];if(e.code==b.cam)cams[k].mode^=1;if(e.code==b.item)t.inp.item=1}}
  if(G&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Slash'].includes(e.code))e.preventDefault()});
@@ -1366,7 +1395,7 @@ function showResults(){const C=G.cfg,ord=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?
  const btn=[];
  if(C.mode=='champ'){const ch=C.champ;ord.forEach(t=>ch.pts[t.name]=(ch.pts[t.name]||0)+(PTS[ord.indexOf(t)]||0));
   const st=Object.entries(ch.pts).sort((a,b)=>b[1]-a[1]);html+=`<h3>Championship standings after race ${ch.i+1}/4</h3><table>${st.map(([n,v],i)=>`<tr class="${n=='Player 1'?'me':''}"><td>${i+1}</td><td>${n}</td><td>${v}</td></tr>`).join('')}</table>`;
-  if(ch.i<3)btn.push(['Next race',()=>{ch.i++;launch({...C,track:ch.i})}],['Garage',()=>{garageBack=()=>{showRes()};openGarage()}]);
+  if(ch.i<3)btn.push(['Next race',()=>{ch.i++;launch({...C,track:ch.i})}],['Garage',()=>{garageBack=()=>{showRes()};openGarage()}],['Quit championship',champQuit]);
   else{const pl=st.findIndex(e=>e[0]=='Player 1');const un=[];const add=(a,v)=>{if(!S[a].includes(v)){S[a].push(v);un.push(v)}};add('tracks','city');add('tanks','heavy');if(pl<3){add('tracks','jungle');add('tanks','arty')}
    html+=`<p><b>Championship over: you placed ${pl+1}.</b>${un.length?' Unlocked: '+un.join(', ')+'.':''}${pl>=3?' Finish on the podium to unlock more.':''}</p>`;btn.push(['Main menu',toMenu])}}
  else btn.push(['Race again',()=>launch(C)],['Main menu',toMenu]);
@@ -1374,6 +1403,9 @@ function showResults(){const C=G.cfg,ord=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?
  const rb=$('#rBtns');rb.innerHTML='';btn.forEach(([l,f],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='pri';b.onclick=f;rb.appendChild(b)});
  showRes();G.paused=1;if(G.nu)mToast('New upgrade unlocked: '+G.nu.join(', '));sfx(C.mode=='trial'?'lap':pi==0?'win':pi<3?'lap':'lose');playSong('menu')}
 const showRes=()=>show2('results');
+function champQuit(){const rb=$('#rBtns'),old=[...rb.children];rb.innerHTML='<p class="confirm">Abandon championship? Progress in this cup will be lost.</p>';
+ const mk=(l,f,c)=>{const b=document.createElement('button');b.textContent=l;if(c)b.className=c;b.onclick=f;rb.appendChild(b);return b};
+ mk('Abandon',()=>{sfx('back');toMenu()},'pri');mk('Cancel',()=>{sfx('back');rb.replaceChildren(...old);old[0].focus()}).focus()}
 
 /* ---------- menus ---------- */
 let mode='quick',selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,aiN=6,rbOn=true,garageBack=null;
@@ -1392,7 +1424,7 @@ function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race
  opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;audioInit();sfx(g=='back'?'back':'sel');
  if(g=='back'){if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}show2('main');return}
- if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){renderSettings();show2('settings');return}
+ if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){renderSettings();show2('settings');return}if(g=='credits'){show2('credits');return}
  mode=g;if(!S.tracks.includes(TRACKS[selTrack].id))selTrack=0;selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
 $('#goRace').onclick=()=>{S.lastTank=TANKS[selTank[0]].id;save();const p=mode=='split'?[selTank[0],selTank[1]]:[selTank[0]];
  const cfg={mode,track:mode=='champ'?0:selTrack,p,laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
