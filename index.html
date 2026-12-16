@@ -1155,25 +1155,28 @@ function assist(t,aim,dt){const a=t.asst??={o:0,p:null,l:null};
  const fast=Math.abs(mv)>AA.move;if(best&&fast&&Math.sign(mv)!=Math.sign(bdf))best=null;
  let want=0;if(best){const d=Math.hypot(best.x-t.x,best.z-t.z),l=d/t.st.sp,lead=wrapA(Math.atan2(best.x+best.vx*l-t.x,best.z+best.vz*l-t.z)-base);
   want=lead*(fr?1:AA.str[S.aa]*(1-Math.abs(bdf)/bc*.5)*(1-d/t.st.rng*.4)*(fast?.3:1))}
- a.l=best;t.lock=best;a.o+=(want-a.o)*Math.min(1,AA.rate*dt);
+ a.l=best;t.lock=best;if(fr&&!best){a.o=0;return null}a.o+=(want-a.o)*Math.min(1,AA.rate*dt);
  return best||Math.abs(a.o)>.005?wrapA(base+a.o):aim}
-/* hood view on touch: swipe turns the turret, it holds for a moment, then follows the hull again */
-function hoodAim(t){if(ta.id!=null){if(ta.new){look.a=t.tw;ta.new=0}look.a-=ta.dx*.005*S.sens;ta.dx=0;look.t=G.t}else if(tfire)look.t=G.t;
- if(G.t-look.t>1.5)look.a=t.tw+wrapA(t.h-t.tw);return look.a}
+/* turret auto-center: after `delay` s with no turret input (and no lock, no fire held) the turret eases back to the hull
+   at up to `sp` rad/s; `ease` = 1/s approach rate near center so it settles without overshoot */
+const TC={delay:.5,sp:1.7,ease:3};
+/* hood view on touch: swipe turns the turret; once the thumb lifts it holds, then auto-centers */
+function hoodAim(t){if(ta.id==null)return null;if(ta.new){look.a=t.tw;ta.new=0}look.a-=ta.dx*.005*S.sens;ta.dx=0;return look.a}
 function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
  G.hum.forEach((t,k)=>{const b=S.keys[k],I=t.inp;let th=(keys[b.up]?1:0)-(keys[b.down]?1:0),st=(keys[b.left]?1:0)-(keys[b.right]?1:0),an=0,aim=null,free=0;
   I.ar=(keys[b.tl]?1:0)-(keys[b.tr]?1:0);if(I.ar&&k==0)mouse.use=0;I.fire=keys[b.fire]||(k==0&&mouse.dn);t.lock=null;
-  if(k==0&&!I.ar&&mouse.use&&!TOUCH){const sp=G.hum.length>1,w=innerWidth/(sp?2:1);ray.setFromCamera({x:(mouse.x/w)*2-1,y:-(mouse.y/innerHeight)*2+1},cams[0].cam);pl.constant=-(t.y+1.5);
+  const mAct=k==0&&mouse.use&&!TOUCH&&(performance.now()-mouse.on<TC.delay*1000||mouse.dn);let tin=!!I.ar||mAct;
+  if(k==0&&!I.ar&&mAct){const sp=G.hum.length>1,w=innerWidth/(sp?2:1);ray.setFromCamera({x:(mouse.x/w)*2-1,y:-(mouse.y/innerHeight)*2+1},cams[0].cam);pl.constant=-(t.y+1.5);
    if(mouse.x<w&&ray.ray.intersectPlane(pl,hitV))aim=Math.atan2(hitV.x-t.x,hitV.z-t.z)}
   const gp=G.hum.length>1?pads[k==1?0:1]:(k==0?pads[0]:null);
   if(gp){const ax=gp.axes,bt=gp.buttons,lp=lastPad[k],pr=i=>bt[i]?.pressed;const g=(bt[7]?.value||0)-(bt[6]?.value||0);if(Math.abs(g)>.08){th=g;an=1}
-   if(Math.abs(ax[0])>.12){st=-curve((Math.abs(ax[0])-.12)/.88*Math.sign(ax[0]));an=1}if(Math.hypot(ax[2],ax[3])>.35)aim=cams[k].ch-Math.atan2(ax[2],-ax[3]);else free=1;if(pr(0)||pr(5))I.fire=1;
+   if(Math.abs(ax[0])>.12){st=-curve((Math.abs(ax[0])-.12)/.88*Math.sign(ax[0]));an=1}if(Math.hypot(ax[2],ax[3])>.35){aim=cams[k].ch-Math.atan2(ax[2],-ax[3]);tin=1}else free=1;if(pr(0)||pr(5))I.fire=1;
    if(pr(2)&&!lp.x)I.item=1;if(pr(3)&&!lp.y)cams[k].mode^=1;if(pr(9)&&!lp.s)togglePause();lastPad[k]={x:pr(2),y:pr(3),s:pr(9)}}
-  if(k==0&&TOUCH){free=1;if(tj.id!=null){const m=Math.hypot(tj.x,tj.y);if(m>.12){st=-curve(tj.x);th=Math.abs(tj.y)>.2?-Math.sign(tj.y)*Math.min(1,(Math.abs(tj.y)-.2)/.6):0;if(Math.abs(tj.y)<.4&&Math.abs(tj.x)>.55)th=0}an=1}
+  if(k==0&&TOUCH){free=1;if(ta.id!=null)tin=1;if(tj.id!=null){const m=Math.hypot(tj.x,tj.y);if(m>.12){st=-curve(tj.x);th=Math.abs(tj.y)>.2?-Math.sign(tj.y)*Math.min(1,(Math.abs(tj.y)-.2)/.6):0;if(Math.abs(tj.y)<.4&&Math.abs(tj.x)>.55)th=0}an=1}
    if(hoodCam())aim=hoodAim(t),free=0;
    else{const m=Math.hypot(ta.x,ta.y);if(ta.id!=null&&m>.25){aim=cams[0].ch-Math.atan2(ta.x,-ta.y);free=0;if(m>.85)I.fire=1}}if(tfire)I.fire=1}
-  if(aim!=null)aim=assist(t,aim,dt);else if(free&&!I.ar)aim=assist(t,null,dt)??t.h;else if(!I.ar&&S.aa==2)aim=assist(t,null,dt);else if(t.asst)t.asst.o=0,t.asst.p=null;
-  I.aim=aim;
+  if(aim!=null)aim=assist(t,aim,dt);else if((free||S.aa==2)&&!I.ar)aim=assist(t,null,dt);else if(t.asst)t.asst.o=0,t.asst.p=null;
+  t.tIdle=tin?0:(t.tIdle||0)+dt;I.aim=aim;I.cen=aim==null&&!I.ar&&!I.fire&&!t.lock&&!(t.dead>0)&&t.tIdle>=TC.delay;
   const rs=an?14:st==0?10:I.st*st<0?14:5.5;I.st=appr(I.st,st,rs*dt);I.th=appr(I.th,th,(an?14:8)*dt)})}
 
 /* AI */
@@ -1232,6 +1235,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  // turret
  const tt=t.emp>0?0:st.trav*(.4+.6*t.zn.tur);
  if(I.ar)t.tw+=I.ar*tt*dt;else if(I.aim!=null){const df=wrapA(I.aim-t.tw);t.tw+=clamp(df,-tt*dt,tt*dt)}
+ else if(I.cen){const df=wrapA(t.h-t.tw),m=Math.min(TC.sp,tt)*dt;t.tw+=clamp(df*Math.min(1,TC.ease*dt*4),-m,m)}
  t.tw=wrapA(t.tw);
  // weapons
  if(t.pi>=0&&t.rel>0&&t.rel<=dt&&st.rel>=1)sfx('click');t.rel-=dt;t.heat=Math.max(0,t.heat-st.heat*.22*dt);if(t.over>0)t.over-=dt;
@@ -1259,8 +1263,8 @@ function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.pi>=0&
  if(t.lap>G.cfg.laps&&!t.fin){t.fin=1;t.ft=G.t;G.fin.push(t);
   if(t.pi>=0){if(G.tanks.some(o=>o!=t&&!o.fin&&Math.abs(o.score-t.score)<8)){G.slow=2;toast(t,'Photo finish!')}
   }
-  // race ends once the top 4 (or every tank, if fewer) are home; the rest are ranked by progress as DNF
-  if(!G.end&&G.fin.length>=Math.min(4,G.tanks.length)){G.end=2.5}}}
+  // race ends once the top 4 (or every tank, if fewer) are home, or every human is; the rest are ranked by progress as DNF
+  if(!G.end&&(G.fin.length>=Math.min(4,G.tanks.length)||G.hum.every(h=>h.fin))){G.end=2.5}}}
 // slipstream: 0..1 drafting strength behind a rival within 12 m and a narrow cone; wind streaks + whoosh on entry
 function draft(t,dt){const fx=Math.sin(t.h),fz=Math.cos(t.h);let on=0;
  if(!t.air&&Math.hypot(t.vx,t.vz)>8)for(const o of G.tanks){if(o==t||o.dead)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<12&&d>1&&(dx*fx+dz*fz)/d>.93){on=1;break}}
@@ -1445,7 +1449,11 @@ function buildHud(){const w=$('#hudwrap');w.innerHTML='';const sp=G.hum.length>1
  // minimap base path
  let mx=1e9,Mx=-1e9,mz=1e9,Mz=-1e9;for(const s of SM){mx=Math.min(mx,s.x);Mx=Math.max(Mx,s.x);mz=Math.min(mz,s.z);Mz=Math.max(Mz,s.z)}G.mm={mx,mz,s:240/Math.max(Mx-mx,Mz-mz)}}
 const zc=v=>`hsl(${v*120},70%,45%)`;
-function updHud(){const order=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?a.ft-b.ft:b.fin-a.fin)||b.score-a.score);
+// finishers by time, then everyone else by progress (laps done, then distance along the lap)
+const raceOrder=()=>[...G.tanks].sort((a,b)=>(b.fin&&a.fin?a.ft-b.ft:b.fin-a.fin)||b.score-a.score);
+// laps still to go for an unfinished tank
+const lapsLeft=t=>Math.max(0,((G.cfg.laps+1)*N-t.score)/N);
+function updHud(){const order=raceOrder();
  G.hum.forEach(t=>{const h=t.hud,q=s=>h.querySelector(s),pos=order.indexOf(t)+1,L=G.cfg.laps;if(t.lpos&&pos!=t.lpos&&G.t>2&&!t.fin)sfx(pos<t.lpos?'posUp':'posDn');t.lpos=pos;
   q('.pos').innerHTML=G.cfg.mode=='trial'?'TT':G.fr?'<small>FREE ROAM</small>':`${pos}<small>/${G.tanks.length}</small>`;q('.lap').textContent=G.fr?`Scrap ${frBank.n}/${FR.cap}`:`Lap ${clamp(t.lap,1,L)}/${L}`;
   q('.tm').textContent=fmt(Math.max(0,t.fin?t.ft:G.t));const bb=S.best[TR.id];q('.bl').textContent=G.fr?`Targets down ${G.fr.kd}`:`Best ${fmt(t.best)}`+(G.cfg.mode=='trial'&&bb?` · Record ${fmt(bb.t)}`:'');
@@ -1467,12 +1475,12 @@ function toast(t,m){t.toast=2.5;t.tmsg=m}
 function toastAll(m){for(const t of G.hum)toast(t,m)}
 
 /* ---------- results ---------- */
-function showResults(){const C=G.cfg,ord=[...G.tanks].sort((a,b)=>(b.fin&&a.fin?a.ft-b.ft:b.fin-a.fin)||b.score-a.score);
+function showResults(){const C=G.cfg,ord=raceOrder();
  ord.forEach((t,i)=>t.pts=PTS[i]||0);if(C.mode=='combat'){ord.forEach(t=>t.pts+=t.kills*3);ord.sort((a,b)=>b.pts-a.pts)}
  const p=G.hum[0],pi=ord.indexOf(p),rw=raceRewards(C,ord,p,pi);
  if(C.mode!='trial'&&ord[0].pi>=0){const w=S.stats.winsByTrack;w[TR.id]=(w[TR.id]||0)+1;unlockCheck()}
  let html=`<table><tr><th>#</th><th>Tank</th><th>Time</th><th>Best lap</th><th>KOs</th>${C.mode=='combat'?'<th>Pts</th>':''}</tr>`+
- ord.map((t,i)=>`<tr class="${t.pi>=0?'me':''}"><td>${i+1}</td><td>${t.name} · ${t.st.name}</td><td>${t.fin?fmt(t.ft):'DNF'}</td><td>${fmt(t.best)}</td><td>${t.kills}</td>${C.mode=='combat'?`<td>${t.pts}</td>`:''}</tr>`).join('')+'</table>';
+ ord.map((t,i)=>`<tr class="${t.pi>=0?'me':''}"><td>${i+1}</td><td>${t.name} · ${t.st.name}</td><td>${t.fin?fmt(t.ft):`DNF <small>+${lapsLeft(t).toFixed(1)} lap</small>`}</td><td>${fmt(t.best)}</td><td>${t.kills}</td>${C.mode=='combat'?`<td>${t.pts}</td>`:''}</tr>`).join('')+'</table>';
  html+=G.hum.map(h=>`<p><b>${h.name}:</b> accuracy ${h.shots?Math.round(100*h.hits/h.shots):0}% (${h.hits}/${h.shots}) · takedowns ${h.kills} · best lap ${fmt(h.best)}</p>`).join('');
  const btn=[];let chH='';
  if(C.mode=='champ'){const ch=C.champ;ord.forEach(t=>ch.pts[t.name]=(ch.pts[t.name]||0)+(PTS[ord.indexOf(t)]||0));
@@ -1649,7 +1657,7 @@ $('#settings').addEventListener('click',e=>{const b=e.target.closest('[data-b]')
 $('#sens').oninput=e=>{S.sens=+e.target.value;save()};
 const applyTsz=()=>document.documentElement.style.setProperty('--js',[100,130,160][S.tsz]+'px');
 /* touch controls */
-const tj={id:null,x:0,y:0},ta={id:null,x:0,y:0,dx:0},look={a:0,t:-9};let tfire=0;
+const tj={id:null,x:0,y:0},ta={id:null,x:0,y:0,dx:0},look={a:0};let tfire=0;
 const hoodCam=()=>cams[0]?.mode==1;
 function resetSticks(){for(const [st,el] of [[tj,'#tjoy'],[ta,'#taim']]){st.id=null;st.x=st.y=0;$(el).style.display='none'}tfire=0;$('#tfire').classList.remove('on')}
 function stick(zone,st,el){zone=$(zone);el=$(el);const kn=el.querySelector('i');
