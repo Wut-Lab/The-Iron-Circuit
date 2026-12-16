@@ -41,6 +41,10 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;t
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
 .keys button{font-size:13px;text-align:left}
 .hint{color:var(--mut);font-size:13px}
+#tut{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;width:min(440px,calc(100% - 340px));min-width:240px;background:rgba(20,22,27,.88);border:2px solid var(--y);border-radius:4px;padding:8px 14px;text-align:center;color:#fff}
+#tut[hidden]{display:none}#tut small{display:block;color:var(--y);font:700 11px var(--d);letter-spacing:.1em}#tut p{margin:4px 0 6px;font-size:16px}#tut p.ok{color:#8fe08f}#tut button{padding:4px 12px;font-size:12px}
+@media(max-width:700px){#tut{top:calc(118px + env(safe-area-inset-top));width:calc(100% - 32px)}}
+#tutOffer{margin:12px 0;padding:10px 14px;border:1px solid var(--y);border-radius:4px;background:rgba(242,165,65,.08)}#tutOffer[hidden]{display:none}#tutOffer p{margin:0 0 8px}
 .pips{color:var(--y);letter-spacing:1px;font-size:11px}.card.lk{opacity:.5}.slots{display:flex;align-items:center;gap:8px;margin:6px 0}.slots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--y)}.slots i.on{background:var(--y)}.fit{font-size:12px;color:var(--mut);margin-top:6px}
 #mt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1e26;border:1px solid var(--y);color:#eee;padding:8px 14px;border-radius:6px;font-size:14px;z-index:99;pointer-events:none;opacity:0;transition:opacity .25s}#mt.on{opacity:1}.unl{color:var(--y)}
 .hud{position:fixed;top:0;bottom:0;pointer-events:none;color:#fff;overflow:hidden}
@@ -116,11 +120,13 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="hudwrap"></div>
+<div id="tut" hidden role="status" aria-live="polite"><small>TUTORIAL · <span id="tutN"></span></small><p id="tutP"></p><button id="tutSkip">Skip tutorial</button></div>
 <div id="touch" hidden><div class="zone" id="tzl"></div><div class="zone" id="tzr"></div><div class="joy" id="tjoy"><i></i></div><div class="joy" id="taim"><i></i></div>
 <button class="tb" id="tfire">Fire</button><button class="tb" id="titem">Item</button><button class="tb sm" id="tpause">Pause</button><button class="tb sm" id="tcam">Cam</button></div>
 <div class="ov on" id="main"><div class="box">
 <h1>The Iron <span>Circuit</span></h1><p class="sub">Armored racing. Out-drive them, or shell them off the line.</p>
 <div id="mRank"></div>
+<div id="tutOffer" hidden><p>New to the Circuit? Learn the controls in one short guided lap.</p><div class="row"><button class="pri" data-go="tut">Start tutorial</button><button id="tutNo">No thanks</button></div></div>
 <div class="menu">
 <button class="pri" data-go="quick">Quick race</button>
 <button data-go="champ">Championship</button>
@@ -130,7 +136,7 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 <button data-go="split">Split screen (2 players)</button>
 <div class="duo"><button data-go="garage">Garage</button><button data-go="shop">Shop</button></div>
 <div class="duo"><button data-go="contracts" id="mCt">Contracts</button><button data-go="settings">Settings</button></div>
-<button data-go="credits">Credits</button>
+<div class="duo"><button data-go="tut">Tutorial</button><button data-go="credits">Credits</button></div>
 </div>
 <p class="hint" id="money"></p><div id="mt" role="status" aria-live="polite"></div>
 <p class="hint" id="ctlHint">Drive W A S D · aim with mouse · fire click or Space · item E · camera C · pause Esc. Gamepads work too.</p>
@@ -139,6 +145,7 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 <h2 id="stTitle">Quick race</h2>
 <div id="stInfo"></div>
 <div id="stTrack"><label>Track</label><div class="row" id="trk"></div></div>
+<label>Mirror mode</label><div class="row" id="mir"></div>
 <label>Tank (player 1)</label><div class="row" id="tk1"></div>
 <div id="p2w"><label>Tank (player 2)</label><div class="row" id="tk2"></div></div>
 <div id="tkStats"></div>
@@ -201,7 +208,7 @@ const fmt=t=>t==null||!isFinite(t)?'--':`${Math.floor(t/60)}:${(t%60).toFixed(2)
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const KEYDEF=[{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',item:'KeyE',tl:'KeyQ',tr:'KeyR',cam:'KeyC'},
 {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',fire:'Slash',item:'Period',tl:'KeyN',tr:'KeyM',cam:'Comma'}];
-const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1,xp:0,med:{},tro:{},ct:null};
+const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1,xp:0,med:{},tro:{},ct:null,tutDone:0,tutPaid:0};
 let S;try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('ironCircuit1')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast'])S.tracks.includes(k)||S.tracks.push(k);
 const save=()=>{try{localStorage.setItem('ironCircuit1',JSON.stringify(S))}catch(e){}};
@@ -293,6 +300,11 @@ const TRACKS=[
  env:{horizon:{type:'isles',c:0x5e6e7c,h:40},scatter:[{k:'palm',n:120,min:10,max:160,cl:12,t:[0xffffff,0xe0f0c0]},{k:'dgrass',n:260,min:9,max:200,cl:22,sp:14,t:[0xffffff,0xd8d0a0]},{k:'dwood',n:40,min:9,max:60,cl:0,z:'shore',t:[0xffffff,0xd8d0c8]},{k:'tiderock',n:40,min:12,max:120,cl:8,z:'shore',t:[0xffffff,0xd0c8c0]},{k:'hut',n:16,min:14,max:40,cl:0,z:'land',t:[0xf4a8a0,0xa8d0f0,0xf4e0a0,0xb0e8c8]},{k:'buoy',n:24,min:30,max:200,cl:4,z:'sea',t:[0xffffff,0xffd0c0]}],trackside:{bar:'logs',stands:0xd86a4a,signs:1},decals:[{k:'sand',n:60},{k:'puddle',n:24}],landmarks:[{k:'lighthouse',i:16.6,s:0,d:24,c:0xf2f0ea},{k:'bunkers',i:13.2,s:-1,d:30,c:0x9a978e},{k:'boat',i:5.5,s:-1,d:34,c:0x3a6a8a}],ambient:[{fx:'birds',n:14,c:0xf4f4f4},{fx:'dust',r:2,c:0xe8d0a0}],weather:null,sound:{type:'surf',vol:.08},rut:[0x5a4630,.2]},
  pts:[[205,-60,10],[215,20,8],[195,100,4],[130,150,1.2],[40,165,.8],[-30,175,.7],[-100,180,.7],[-170,165,.8],[-235,120,1.2],[-245,40,1.4],[-200,-20,.6],[-120,-60,-.55],[-40,-70,-.5],[30,-110,3],[60,-170,5],[140,-200,8],[200,-150,10]],
  ramps:[13.8],patch:[],rocks:[],span:[[5.15,5.95,'pier']],cl:[[0.2,2.5,-1],[2.6,8.7,-.13],[10.3,12.4,-.035,1]]}];
+/* mirror mode: each layout flipped on x, built once from the pristine data. Lateral offsets (patches), landmark sides and wind
+   are flipped too, so every feature lands at its mirror-image spot; index-based features (ramps, shortcut, spans) need no change.
+   Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;return m});
+const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'}},PICK=Object.keys(ITEM);
 const NAMES=['Rook','Havoc','Mira','Brick','Juno','Vex','Ox','Talon','Sable','Kite'];
@@ -326,7 +338,7 @@ function grant(k){if(S.own.includes(k))return null;S.own.push(k);return UNL.find
 // news: lines collected for the results screen / toast
 function addXP(n,news){const r0=rankOf(S.xp);let tb=0;S.xp+=Math.round(n);for(let i=r0+1;i<=rankOf(S.xp);i++){const b=rankBonus(i),u=UNL.find(x=>x.r==i),g=u&&grant(u.k);S.money+=b;tb+=b;news.push(`Promoted to <b>${RANKS[i][0]}</b>: +$${b}${g?`, unlocked ${g}`:''}`)}return[tb]}
 function medalAward(md,tid,tier,news){if(!tier)return;const m=S.med[md]??={};if(tier<=(m[tid]||0))return;m[tid]=tier;
- news.push(`${mdl(tier)} <b>${MEDAL[tier]} medal</b>: ${TRACKS.find(t=>t.id==tid).name}, ${MMODES[md]}`);
+ news.push(`${mdl(tier)} <b>${MEDAL[tier]} medal</b>: ${trName(tid)}, ${MMODES[md]}`);
  const c={n:0,g:0,p:0};for(const a in S.med)for(const v of Object.values(S.med[a])){c.n++;c.g+=v>=3;c.p+=v>=4}
  for(const u of UNL)if(u.m&&u.m(c)){const g=grant(u.k);if(g)news.push(`Unlocked <b>${g}</b>`)}}
 const ttTier=(tid,t)=>{const p=TPAR[tid];if(!p||!isFinite(t))return 0;for(let i=4;i>0;i--)if(t<=p*TTIER[i])return i;return 0};
@@ -339,7 +351,7 @@ const today=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}
 function ctSync(){const d=today();if(S.ct?.d==d&&S.ct.L?.length==3&&S.ct.L.every(c=>CTK[c.k]))return;
  const r=rng([...d].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt(0)|0,7)),pool=CT.map(c=>c.k),L=[];while(L.length<3)L.push({k:pool.splice(r()*pool.length|0,1)[0],p:0,c:0});S.ct={d,L};save()}
 // returns the contract name when this call completes it
-function ctAdd(k,n=1){if(n<=0)return null;ctSync();let done=null;for(const c of S.ct.L)if(c.k==k&&!c.c){const D=CTK[k],was=c.p<D.g;c.p=Math.min(D.g,c.p+n);if(was&&c.p>=D.g)done=D.n}return done}
+function ctAdd(k,n=1){if(n<=0||G?.tut)return null;ctSync();let done=null;for(const c of S.ct.L)if(c.k==k&&!c.c){const D=CTK[k],was=c.p<D.g;c.p=Math.min(D.g,c.p+n);if(was&&c.p>=D.g)done=D.n}return done}
 const ctReady=()=>{ctSync();return S.ct.L.filter(c=>!c.c&&c.p>=CTK[c.k].g).length};
 
 /* ---------- renderer ---------- */
@@ -620,7 +632,7 @@ function distAt(x,z){const fx=clamp((x-GO)/GS,0,GW-1.001),fz=clamp((z-GO)/GS,0,G
  return lerp(lerp(GD[i],GD[i+1],tx),lerp(GD[i+GW],GD[i+GW+1],tx),tz)}
 function idxAt(x,z){return GI[clamp(Math.round((z-GO)/GS),0,GW-1)*GW+clamp(Math.round((x-GO)/GS),0,GW-1)]}
 // vis=1: ground mesh (gorges drop under decks, tunnels get a rock roof)
-function H(x,z,vis){const d=distAt(x,z);let h=TR.amp*(Math.sin(x*.012+TR.ph)*Math.cos(z*.01)+.5*Math.sin((x-z)*.019));
+function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.012+TR.ph)*Math.cos(z*.01)+.5*Math.sin((X-z)*.019));
  if(TR.el){const i=idxAt(x,z),s=SM[i],sd=(x-s.x)*s.nx+(z-s.z)*s.nz,o=Math.max(0,d-RW-1.5);h=h*Math.min(1,.3+o*.05)+TR.el[i]+o*TR.ls[i*2+(sd>0?1:0)];
   if(TR.gz[i]&&(vis||d>RW-1.4))h-=TR.gd*(vis?1:Math.min(1,(d-RW+1.4)*.25));if(vis&&TR.mo[i])h+=13*clamp((24-d)/8,0,1)}
  else if(TR.can)h+=Math.max(0,d-28)*TR.can;
@@ -824,9 +836,9 @@ function ambStart(o){ambStop();if(!AC||!o)return;const T={wind:['lowpass',420,.1
  if(o.type=='hum'){const h=AC.createOscillator(),hg=AC.createGain();h.type='sawtooth';h.frequency.value=55;hg.gain.value=.25;h.connect(hg);hg.connect(f);h.start();ambN.push(h)}}
 function ambStop(){ambGn=null;if(ambN)for(const n of ambN)try{n.stop()}catch(e){}ambN=null}
 
-function buildWorld(ti){const rnd=srn;
+function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=TRACKS[ti];TR.ph=ti*1.7;TR.rp=[];TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];bridge=null;RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.ph=ti*1.7;TR.rp=[];TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];bridge=null;RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1114,10 +1126,10 @@ function fitCam(c){const sp=G&&G.hum.length>1,a=innerWidth/(sp?2:1)/innerHeight;
 function startRace(cfg){
  if(G)for(const t of G.tanks)scene.remove(t.g);for(const s of shells){s.on=0;s.m.visible=false}for(const p of P)p.l=0;mkA.fill(99);
  if(G?.ghost)scene.remove(G.ghost);G?.ret?.forEach(m=>scene.remove(m));if(G?.fr)scene.remove(G.fr.g);
- buildWorld(cfg.track);
+ buildWorld(cfg.track,cfg.mir);
  const tanks=[],hum=[];
  cfg.p.forEach((ci,k)=>{const l0=LO(TANKS[ci].id),lo=k?{...l0,p:'#3f8fd2',d:'band',dm:0,dc:null}:l0,t=newTank(ci,{col:lo.p,decal:lo.d,lo,name:k?'Player 2':'Player 1',pi:k,up:true});tanks.push(t);hum.push(t)});
- const nai=cfg.mode=='trial'||cfg.mode=='free'?0:cfg.ai,used=new Set();
+ const nai=['trial','free','tut'].includes(cfg.mode)?0:cfg.ai,used=new Set();
  for(let k=0;k<nai;k++){const ci=k%TANKS.length,d=DIFF[cfg.diff];tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u:aiUp(cfg.diff),name:NAMES[(k+(cfg.seed||0))%NAMES.length],
   ai:{pers:PERS[k%4],d,tm:0,lane:rnd(-3,3),wf:rnd(.2,.5),ph:rnd(0,6),useSc:Math.random()<(k%4==0?.6:.3),inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-1,1)}}))}
  // grid: player(s) start mid-pack
@@ -1125,14 +1137,15 @@ function startRace(cfg){
  order.forEach((t,k)=>{const i=N-4-Math.floor(k/2)*5,s=SM[i];t.idx=i;t.grid=k+1;t.odo=0;t.dmgT=0;t.x=s.x+s.nx*(k%2?-3.5:3.5);t.z=s.z+s.nz*(k%2?-3.5:3.5);t.h=s.a;t.tw=s.a;t.y=H(t.x,t.z)});
  G={shake,cfg,tanks,hum,ul:UPG.filter(x=>upOk(x.k)).map(x=>x.k),t:-3.5,count:3.5,mines:[],bettys:[],hooks:[],smokes:[],fin:[],end:0,slow:0,ts:1,paused:0,ghost:null,rec:[],recT:0};
  G.ret=hum.map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.75,1.05,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf2a541,transparent:true,opacity:.85,depthWrite:false}));scene.add(m);return m});cams.length=0;hum.forEach(()=>cams.push({cam:new THREE.PerspectiveCamera(70,1,.5,900),mode:S.cam,sh:0,ch:0,px:0,py:0,pz:0,init:0}));resize();
- const bg=S.best[TR.id];if(cfg.mode=='trial'&&bg?.g){const gv=makeTank(cfg.p[0],0x88ccff,'none');gv.g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.35}});G.ghost=gv.g;G.gdat=bg.g;scene.add(G.ghost)}
+ const bg=S.best[TR.key];if(cfg.mode=='trial'&&bg?.g){const gv=makeTank(cfg.p[0],0x88ccff,'none');gv.g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.35}});G.ghost=gv.g;G.gdat=bg.g;scene.add(G.ghost)}
  if(cfg.mode=='free')frStart();
+ if(cfg.mode=='tut')tutInit(cfg);
  buildHud();show2('');if(TOUCH)document.documentElement.requestFullscreen?.().catch(()=>{});audioInit();ambStart(TR.env.sound);playSong(TR.id);
  for(const e of eng)e.g.gain.value=0}
 
 /* inputs */
 const keys={};let mouse={x:0,y:0,on:0,dn:0},lastPad=[{},{}];
-addEventListener('keydown',e=>{audioInit();if(bindTarget){setBind(e.code);e.preventDefault();return}keys[e.code]=1;
+addEventListener('keydown',e=>{audioInit();dev='kb';if(bindTarget){setBind(e.code);e.preventDefault();return}keys[e.code]=1;
  if(ST.on&&e.target.tagName!='INPUT'&&stKey(e.code,e.shiftKey)){e.preventDefault();return}
  if(e.code=='Escape'&&!G){const b=$('.ov.on [data-go=back]');if(b){b.click();return}}
  if(e.code=='Escape'&&G&&!G.end)togglePause();
@@ -1171,7 +1184,7 @@ function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepa
   const gp=G.hum.length>1?pads[k==1?0:1]:(k==0?pads[0]:null);
   if(gp){const ax=gp.axes,bt=gp.buttons,lp=lastPad[k],pr=i=>bt[i]?.pressed;const g=(bt[7]?.value||0)-(bt[6]?.value||0);if(Math.abs(g)>.08){th=g;an=1}
    if(Math.abs(ax[0])>.12){st=-curve((Math.abs(ax[0])-.12)/.88*Math.sign(ax[0]));an=1}if(Math.hypot(ax[2],ax[3])>.35){aim=cams[k].ch-Math.atan2(ax[2],-ax[3]);tin=1}else free=1;if(pr(0)||pr(5))I.fire=1;
-   if(pr(2)&&!lp.x)I.item=1;if(pr(3)&&!lp.y)cams[k].mode^=1;if(pr(9)&&!lp.s)togglePause();lastPad[k]={x:pr(2),y:pr(3),s:pr(9)}}
+   if(k==0&&(an||tin||pr(0)||pr(2)||pr(5)))dev='pad';if(pr(2)&&!lp.x)I.item=1;if(pr(3)&&!lp.y)cams[k].mode^=1;if(pr(9)&&!lp.s)togglePause();lastPad[k]={x:pr(2),y:pr(3),s:pr(9)}}
   if(k==0&&TOUCH){free=1;if(ta.id!=null)tin=1;if(tj.id!=null){const m=Math.hypot(tj.x,tj.y);if(m>.12){st=-curve(tj.x);th=Math.abs(tj.y)>.2?-Math.sign(tj.y)*Math.min(1,(Math.abs(tj.y)-.2)/.6):0;if(Math.abs(tj.y)<.4&&Math.abs(tj.x)>.55)th=0}an=1}
    if(hoodCam())aim=hoodAim(t),free=0;
    else{const m=Math.hypot(ta.x,ta.y);if(ta.id!=null&&m>.25){aim=cams[0].ch-Math.atan2(ta.x,-ta.y);free=0;if(m>.85)I.fire=1}}if(tfire)I.fire=1}
@@ -1258,7 +1271,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
 const dustC=s=>({asphalt:0x999999,snow:0xffffff,ice:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,wetsand:0xa89070,wood:0x9b7a52})[s];
 function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
-  if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.id];if(!b||lt<b.t){S.best[TR.id]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
+  if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.key];if(!b||lt<b.t){S.best[TR.key]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
  if(t.lap>G.cfg.laps&&!t.fin){t.fin=1;t.ft=G.t;G.fin.push(t);
   if(t.pi>=0){if(G.tanks.some(o=>o!=t&&!o.fin&&Math.abs(o.score-t.score)<8)){G.slow=2;toast(t,'Photo finish!')}
@@ -1296,7 +1309,7 @@ function kill(t,by){t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.co
  if(by&&by!=t)by.kills++;emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);G.shake(t,1)}
 function hitOb(b,dmg,by){b.hp-=dmg;if(b.hp<=0&&b.on){b.on=0;world.remove(b.m);emit(b.x,1+H(b.x,b.z),b.z,14,{c:b.t=='barrel'?0xff6622:0x9b7440,v:5,up:6,l:.8,s:1.2,g:10});sfx('crash',b.x,b.z);
  if(b.t=='barrel'){emit(b.x,1+H(b.x,b.z),b.z,30,{c:0xffaa33,v:7,up:8,l:.7,s:2.2});sfx('boomS',b.x,b.z);for(const t of G.tanks)if(Math.hypot(t.x-b.x,t.z-b.z)<10)damage(t,30,by,t.x-b.x,t.z-b.z)}}}
-function useItem(t){const it=t.item;t.item=null;sfx('pick',t.x,t.z);const fx=Math.sin(t.h),fz=Math.cos(t.h);
+function useItem(t){const it=t.item;t.item=null;if(G.tut&&t.pi==0)G.tut.used=1;sfx('pick',t.x,t.z);const fx=Math.sin(t.h),fz=Math.cos(t.h);
  if(it=='nitro'){t.nitro=3;sfx('nitro',t.x,t.z)}else if(it=='repair'){t.hp=Math.min(t.st.arm,t.hp+t.st.arm*.5);for(const k in t.zn)t.zn[k]=Math.min(1,t.zn[k]+.5)}
  else if(it=='shield')t.shield=5;
  else if(it=='smoke')G.smokes.push({x:t.x-fx*6,z:t.z-fz*6,r:12,t:6});
@@ -1322,7 +1335,7 @@ function collide(dt){const T=G.tanks;G.bump??={};
   for(const b of obst){if(!b.on)continue;const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz),rr=b.r+ra*.7;if(d>=rr)continue;const sp=Math.hypot(a.vx,a.vz);
    if(sp*a.st.mass>9||b.t=='fence'){hitOb(b,999,a);a.vx*=.82;a.vz*=.82}else{const nx=dx/d,nz=dz/d;a.x=b.x+nx*rr;a.z=b.z+nz*rr}}
   for(const m of G.mines){if(m.arm>0||m.o==a&&m.age<1)continue;if(Math.hypot(m.x-a.x,m.z-a.z)<2.2){m.dead=1;damage(a,32,m.o,0,0);a.vy=9;a.y+=.2;emit(m.x,a.y+.5,m.z,30,{c:0xff7733,v:6,up:8,l:.6,s:2});sfx('boomS',m.x,m.z)}}
-  for(const p of pickups){if(p.t>0||a.item)continue;if(Math.hypot(p.x-a.x,p.z-a.z)<2.8){p.t=8;p.m.visible=false;p.f=0;a.item=PICK[Math.floor(Math.random()*PICK.length)];if(a.pi>=0)sfx('pick')}}
+  for(const p of pickups){if(p.t>0||a.item)continue;if(Math.hypot(p.x-a.x,p.z-a.z)<2.8){p.t=8;p.m.visible=false;p.f=0;a.item=G.tut?'nitro':PICK[Math.floor(Math.random()*PICK.length)];if(a.pi>=0)sfx('pick')}}
   for(const h of hazR)if(h.b&&Math.hypot(h.b.x-a.x,h.b.z-a.z)<h.b.r+ra*.6&&!h.b.hit?.has(a)){(h.b.hit??=new Set).add(a);damage(a,28,null,h.b.vx,h.b.vz);a.vx+=h.b.vx*.5;a.vz+=h.b.vz*.5;sfx('crash',a.x,a.z)}}}
 function stepWorld(dt){
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
@@ -1400,6 +1413,35 @@ function frStep(dt){const F=G.fr,p=G.hum[0],full=frBank.n>=FR.cap;
  for(const d of F.dum){if(d.t>0){d.t-=dt;if(d.t<=0)d.hp=FR.dhp}d.pv.rotation.x=lerp(d.pv.rotation.x,d.t>0?-1.45:0,Math.min(1,dt*(d.t>0?9:4)))}}
 function frHit(s){for(const d of G.fr.dum)if(d.t<=0&&Math.hypot(d.x-s.x,d.z-s.z)<1.5){d.hp-=s.dmg;s.o.hits++;emit(s.x,H(d.x,d.z)+2.4,s.z,10,{c:0xffd27a,v:5,l:.3,s:.6});
   if(d.hp<=0){d.t=FR.dre;G.fr.kd++;sfx('woodhit',d.x,d.z);toast(s.o,'Target down');emit(d.x,H(d.x,d.z)+1.5,d.z,16,{c:0x9b7440,v:5,up:4,l:.8,s:1})}return 1}return 0}
+/* ---------- tutorial: one guided lap, no rivals. Each step clears only when the player does it; prompts follow the
+   device last used (keyboard, gamepad, touch). [k] = player 1's key binding. No contracts, medals, ghosts or records. */
+const TUTPAY=150,TUT=[
+ {t:{kb:'Hold [up] to drive forward',pad:'Hold RT to drive forward',touch:'Push the left stick up to drive'},ok:t=>t.odo>30},
+ {t:{kb:'Steer left and right with [left] and [right]',pad:'Steer left and right with the left stick',touch:'Push the left stick sideways to steer'},ok:(t,T)=>T.sl&&T.sr},
+ {t:{kb:'Aim the turret with the mouse (or [tl] / [tr])',pad:'Aim the turret with the right stick',touch:'Drag the right stick to aim the turret',hood:'Swipe on the right side to turn the turret'},ok:(t,T)=>T.aim},
+ {t:{kb:'Fire the cannon: click or press [fire]',pad:'Fire the cannon with A or RB',touch:'Tap Fire to shoot (or push the right stick to its edge)'},ok:t=>t.shots>0},
+ {t:{all:'Drive through a glowing crate to grab an item'},ok:(t,T)=>t.item||T.used},
+ {t:{kb:'You got Nitro! Press [item] to boost',pad:'You got Nitro! Press X to boost',touch:'You got Nitro! Tap Item to boost'},ok:(t,T)=>T.used},
+ {t:{all:'Cross the finish line to complete the lap'},ok:t=>t.fin}];
+let dev=TOUCH?'touch':'kb';
+$('#touch').addEventListener('pointerdown',()=>dev='touch');
+const kName=c=>c.replace(/^Key|^Digit/,'').replace(/^Arrow(\w+)/,(m,d)=>({Up:'↑',Down:'↓',Left:'←',Right:'→'})[d]||d);
+function tutStart(){selTank[0]=tkIdx(S.lastTank);launch({mode:'tut',track:0,mir:0,p:[selTank[0]],laps:99,diff:0,ai:0,rb:false,seed:0})}
+function tutInit(cfg){cfg.laps=99;G.tut={i:0,w:0,sl:0,sr:0,aim:0,used:0};$('#tut').hidden=false}
+function tutStep(dt){const T=G.tut,t=G.hum[0],s=TUT[T.i];if(!s||G.count>0)return;
+ if(t.inp.st>.5)T.sl=1;if(t.inp.st<-.5)T.sr=1;if(Math.abs(wrapA(t.tw-t.h))>.5)T.aim=1;
+ if(T.w>0){T.w-=dt;if(T.w<=0){T.i++;if(T.i==TUT.length-1)G.cfg.laps=Math.max(1,t.lap)}return}  // last step: the next line crossing finishes
+ if(s.ok(t,T)&&T.i<TUT.length-1){T.w=1.2;sfx('posUp')}}
+function tutHud(){const T=G.tut,s=TUT[T.i];if(!s)return;const d=dev=='touch'&&hoodCam()&&s.t.hood?'hood':dev;
+ $('#tutN').textContent=`STEP ${T.i+1} OF ${TUT.length}`;const p=$('#tutP');p.classList.toggle('ok',T.w>0);
+ p.innerHTML=T.w>0?'✓ Nice!':(s.t[d]||s.t.kb||s.t.all).replace(/\[(\w+)\]/g,(m,k)=>`<b>${kName(S.keys[0][k])}</b>`)}
+function tutQuit(){S.tutDone=1;save();toMenu()}
+function tutEnd(){const first=!S.tutPaid;if(first){S.money+=TUTPAY;S.tutPaid=1}S.tutDone=1;save();
+ $('#rTitle').textContent='Tutorial complete';
+ $('#rBody').innerHTML=`<p>You know the basics: drive, steer, aim, fire and use items. Out-drive your rivals or shell them off the line.</p>`+(first?`<table class=pay><tr><td>Tutorial reward</td><td>$${TUTPAY}</td></tr></table>`:'')+`<p class=hint>Bank $${S.money}</p>`;
+ resBtns([['Quick race',()=>{toMenu();mode='quick';renderSetup();show2('setup')}],['Main menu',toMenu]]);showRes();G.paused=1;sfx('win');playSong('menu')}
+$('#tutSkip').onclick=()=>{sfx('back');tutQuit()};
+$('#tutNo').onclick=()=>{sfx('back');S.tutDone=1;save();mainRender()};
 let lastT=performance.now(),acc=0,hudT=0;
 function frame(now){requestAnimationFrame(frame);let rdt=Math.min(.1,(now-lastT)/1000);lastT=now;
  if(ST.on){stageFrame(rdt);return}
@@ -1407,7 +1449,7 @@ function frame(now){requestAnimationFrame(frame);let rdt=Math.min(.1,(now-lastT)
  if(!G.paused){G.ts=G.slow>0?.25:1;if(G.slow>0)G.slow-=rdt;acc+=rdt*G.ts;readInputs(rdt);const dt=1/60;let n=0;
   while(acc>=dt&&n++<6){acc-=dt;
    if(G.count>0){const c=Math.ceil(G.count);G.count-=dt;if(Math.ceil(G.count)!=c){sfx(G.count>0?'beep':'go')}}
-   G.t+=dt;for(const t of G.tanks){if(t.ai&&!t.dead)aiThink(t,dt);stepTank(t,dt)}collide(dt);stepShells(dt);stepWorld(dt);if(G.fr)frStep(dt);
+   G.t+=dt;for(const t of G.tanks){if(t.ai&&!t.dead)aiThink(t,dt);stepTank(t,dt)}collide(dt);stepShells(dt);stepWorld(dt);if(G.fr)frStep(dt);if(G.tut)tutStep(dt);
    if(G.count<=0)for(const h of G.hum)if(!h.fin)h.odo+=Math.hypot(h.vx,h.vz)*dt;
    if(G.cfg.mode=='trial'){G.recT+=dt;if(G.recT>=.1){G.recT=0;const p=G.hum[0];G.rec.push([+p.x.toFixed(1),+p.z.toFixed(1),+p.h.toFixed(2)])}}}
   if(acc>.2)acc=0;
@@ -1453,10 +1495,10 @@ const zc=v=>`hsl(${v*120},70%,45%)`;
 const raceOrder=()=>[...G.tanks].sort((a,b)=>(b.fin&&a.fin?a.ft-b.ft:b.fin-a.fin)||b.score-a.score);
 // laps still to go for an unfinished tank
 const lapsLeft=t=>Math.max(0,((G.cfg.laps+1)*N-t.score)/N);
-function updHud(){const order=raceOrder();
+function updHud(){const order=raceOrder();if(G.tut)tutHud();
  G.hum.forEach(t=>{const h=t.hud,q=s=>h.querySelector(s),pos=order.indexOf(t)+1,L=G.cfg.laps;if(t.lpos&&pos!=t.lpos&&G.t>2&&!t.fin)sfx(pos<t.lpos?'posUp':'posDn');t.lpos=pos;
-  q('.pos').innerHTML=G.cfg.mode=='trial'?'TT':G.fr?'<small>FREE ROAM</small>':`${pos}<small>/${G.tanks.length}</small>`;q('.lap').textContent=G.fr?`Scrap ${frBank.n}/${FR.cap}`:`Lap ${clamp(t.lap,1,L)}/${L}`;
-  q('.tm').textContent=fmt(Math.max(0,t.fin?t.ft:G.t));const bb=S.best[TR.id];q('.bl').textContent=G.fr?`Targets down ${G.fr.kd}`:`Best ${fmt(t.best)}`+(G.cfg.mode=='trial'&&bb?` · Record ${fmt(bb.t)}`:'');
+  q('.pos').innerHTML=G.cfg.mode=='trial'?'TT':G.tut?'<small>TUTORIAL</small>':G.fr?'<small>FREE ROAM</small>':`${pos}<small>/${G.tanks.length}</small>`;q('.lap').textContent=G.tut?'Guided lap':G.fr?`Scrap ${frBank.n}/${FR.cap}`:`Lap ${clamp(t.lap,1,L)}/${L}`;
+  q('.tm').textContent=fmt(Math.max(0,t.fin?t.ft:G.t));const bb=S.best[TR.key];q('.bl').textContent=G.fr?`Targets down ${G.fr.kd}`:`Best ${fmt(t.best)}`+(G.cfg.mode=='trial'&&bb?` · Record ${fmt(bb.t)}`:'');
   q('.spd').textContent=Math.round(Math.hypot(t.vx,t.vz)*3.6);q('.gauge').style.setProperty('--p',Math.min(1,Math.hypot(t.vx,t.vz)/40));
   q('.hp i').style.width=100*t.hp/t.st.arm+'%';q('.heat i').style.width=100*t.heat/t.st.heat+'%';q('.rl i').style.width=100*clamp(1-t.rel/t.st.rel,0,1)+'%';
   const wn=q('.wnd');if(wn){const f=WND.f/TR.wind.f;wn.querySelector('svg').style.transform=`rotate(${-(WND.a-cams[G.hum.indexOf(t)].ch)}rad) scale(${.75+f*.45})`;wn.querySelector('div').textContent=f>.45?(inCover(t.idx)?'SHELTERED':'GUST'):'WIND';wn.style.opacity=.55+.45*f}
@@ -1477,6 +1519,7 @@ function toastAll(m){for(const t of G.hum)toast(t,m)}
 /* ---------- results ---------- */
 function showResults(){const C=G.cfg,ord=raceOrder();
  ord.forEach((t,i)=>t.pts=PTS[i]||0);if(C.mode=='combat'){ord.forEach(t=>t.pts+=t.kills*3);ord.sort((a,b)=>b.pts-a.pts)}
+ if(C.mode=='tut'){tutEnd();return}
  const p=G.hum[0],pi=ord.indexOf(p),rw=raceRewards(C,ord,p,pi);
  if(C.mode!='trial'&&ord[0].pi>=0){const w=S.stats.winsByTrack;w[TR.id]=(w[TR.id]||0)+1;unlockCheck()}
  let html=`<table><tr><th>#</th><th>Tank</th><th>Time</th><th>Best lap</th><th>KOs</th>${C.mode=='combat'?'<th>Pts</th>':''}</tr>`+
@@ -1492,18 +1535,18 @@ function showResults(){const C=G.cfg,ord=raceOrder();
  html+=payHTML(rw)+chH;
  if(G.nu)html+=G.nu.map(n=>`<p class=unl>🔓 New upgrade unlocked: <b>${n}</b> (now in the Shop)</p>`).join('');
  save();$('#rTitle').textContent=C.mode=='trial'?'Time trial':ord[0].pi>=0?`${ord[0].name} wins!`:'Race over';$('#rBody').innerHTML=html;
- const rb=$('#rBtns');rb.innerHTML='';btn.forEach(([l,f],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='pri';b.onclick=f;rb.appendChild(b)});
+ resBtns(btn);
  showRes();G.paused=1;sfx(C.mode=='trial'?'lap':pi==0?'win':pi<3?'lap':'lose');playSong('menu');
  const hl=[G.nu&&'New upgrade unlocked: '+G.nu.join(', '),...rw.news.filter(n=>/Promoted|Unlocked|trophy/.test(n)).map(n=>n.replace(/<[^>]+>/g,''))].filter(Boolean);
  if(hl.length){mToast(hl.join(' · '));setTimeout(()=>sfx('rank'),700)}}
 // cash, XP, medals and contracts for player 1; returns {L: payout lines [name,$], news, xp}
 function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.champ:1,add=(n,v)=>{if(v>0){L.push([n,v]);S.money+=v}};let xp=Math.round(p.odo/XPV.m);
- if(C.mode=='trial'){if(G.recB)L.push(['New lap record (paid on the lap)',G.recB]);xp+=(G.ttL||0)*XPV.lap;medalAward('trial',TR.id,ttTier(TR.id,p.best),news)}
+ if(C.mode=='trial'){if(G.recB)L.push(['New lap record (paid on the lap)',G.recB]);xp+=(G.ttL||0)*XPV.lap;medalAward('trial',TR.key,ttTier(TR.id,p.best),news)}
  else{const fin=!!p.fin,won=pi==0,clean=fin&&p.dmgT<=0,cb=fin&&p.grid-(pi+1)>=3,fl=isFinite(p.best)&&G.tanks.every(o=>o==p||!(o.best<=p.best));
   add(`Placing: P${pi+1}${ch?' (cup x1.5)':''}`,Math.round((PRIZE[pi]||PAY.dnf)*m));add(`Takedowns x${p.kills}${ch?' (cup x1.5)':''}`,Math.round(p.kills*PAY.kill*m));
   if(clean)add('Clean race: no hull damage',PAY.clean);if(fl)add('Fastest lap of the race',PAY.flap);if(cb)add(`Comeback: P${p.grid} to P${pi+1}`,PAY.comeback);
   if(won&&!S.stats.winsByTrack[TR.id])add('First win on this circuit',PAY.first);
-  xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode])medalAward(C.mode,TR.id,pi<3?3-pi:0,news);
+  xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode])medalAward(C.mode,TR.key,pi<3?3-pi:0,news);
   for(const [k,n] of[['fin',+fin],['win',+won],['winC',+(won&&C.mode=='combat')],['kills',p.kills],['pod',+(pi<3)],['clean',+clean],['flap',+fl]]){const c=ctAdd(k,n);if(c)news.push(`Contract complete: <b>${c}</b> (claim it from the main menu)`)}}
  const [rb]=addXP(xp,news);if(rb)L.push(['Promotion bonus',rb]);return{L,news,xp}}
 // end of a cup: trophy (best placing per cup); first win pays a bonus and unlocks the cup's exclusive cosmetic
@@ -1513,17 +1556,18 @@ function cupEnd(d,pl,rw){const c=CUPS[d],prev=S.tro[d];if(prev==null||pl+1<prev)
 const payHTML=r=>`<h3>Payout</h3><table class=pay>${r.L.map(([n,v])=>`<tr><td>${n}</td><td>$${v}</td></tr>`).join('')}<tr class=tot><td>Total</td><td>$${r.L.reduce((a,l)=>a+l[1],0)}</td></tr></table>
  <p class=hint>Bank $${S.money} · +${r.xp} XP</p>${rankHTML()}${r.news.map(n=>`<p class=unl>${n}</p>`).join('')}`;
 const showRes=()=>show2('results');
+function resBtns(btn){const rb=$('#rBtns');rb.innerHTML='';btn.forEach(([l,f],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='pri';b.onclick=f;rb.appendChild(b)})}
 function champQuit(){const rb=$('#rBtns'),old=[...rb.children];rb.innerHTML='<p class="confirm">Abandon championship? Progress in this cup will be lost.</p>';
  const mk=(l,f,c)=>{const b=document.createElement('button');b.textContent=l;if(c)b.className=c;b.onclick=f;rb.appendChild(b);return b};
  mk('Abandon',()=>{sfx('back');toMenu()},'pri');mk('Cancel',()=>{sfx('back');rb.replaceChildren(...old);old[0].focus()}).focus()}
 
 /* ---------- menus ---------- */
-let mode='quick',selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,aiN=6,rbOn=true,garageBack=null;
-function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: $${S.money}`;if(id=='main')mainRender()}
+let mode='quick',mir=0,selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,aiN=6,rbOn=true,garageBack=null;
+function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$('#tut').hidden=!(G?.tut&&!id);$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: $${S.money}`;if(id=='main')mainRender()}
 function toMenu(){if(G){G.bettys.forEach(killBetty);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);if(G.fr)scene.remove(G.fr.g);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
  buildWorld(0);show2('main')}
 function launch(cfg){startRace(cfg)}
-function mainRender(){$('#mRank').innerHTML=rankHTML();const n=ctReady();$('#mCt').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
+function mainRender(){$('#mRank').innerHTML=rankHTML();$('#tutOffer').hidden=!!(S.tutDone||S.xp);const n=ctReady();$('#mCt').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
 function ctRender(){ctSync();$('#ctBody').innerHTML=S.ct.L.map((c,i)=>{const D=CTK[c.k],done=c.p>=D.g;
  return`<div class="ct ${c.c?'cl':''}"><span><b>${D.n}</b><small>Pay $${D.$} · ${D.x} XP · ${c.p}/${D.g}</small><div class=xpb><i style="width:${100*c.p/D.g}%"></i></div></span>${c.c?'<em>✓ Claimed</em>':`<button data-cl=${i} ${done?'class=pri':'disabled'}>${done?'Claim':'In progress'}</button>`}</div>`}).join('')+rankHTML()}
 $('#contracts').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const c=S.ct.L[+b.dataset.cl],D=CTK[c.k];if(c.c||c.p<D.g)return;
@@ -1537,20 +1581,21 @@ function setupInfo(m){if(m=='champ')return`<p class=hint>Difficulty picks the cu
 function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race',champ:'Championship',trial:'Time trial',combat:'Combat race',split:'Split screen',free:'Free roam'}[m];$('#stInfo').innerHTML=setupInfo(m);
  $('#stTrack').style.display=m=='champ'?'none':'';$('#p2w').style.display=m=='split'?'':'none';$('#aiOpts').style.display=m=='trial'?'none':'';$('#stOpts').style.display=m=='free'?'none':'';
  const tl=i=>!S.tracks.includes(TRACKS[i].id),kl=i=>!S.tanks.includes(TANKS[i].id);
- opts('#trk',TRACKS.map((t,i)=>t.name+(tl(i)?' (locked)':'')+(m=='trial'&&S.best[t.id]?` · ${fmt(S.best[t.id].t)}`:'')+mdl(S.med[m]?.[t.id])),selTrack,i=>selTrack=i,tl);
+ const tk=t=>trKey(t.id,mir);opts('#mir',['Off','On'],mir,i=>mir=i);
+ opts('#trk',TRACKS.map((t,i)=>t.name+(mir?' (Mirror)':'')+(tl(i)?' (locked)':'')+(m=='trial'&&S.best[tk(t)]?` · ${fmt(S.best[tk(t)].t)}`:'')+mdl(S.med[m]?.[tk(t)])),selTrack,i=>selTrack=i,tl);
  opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
  $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;
  opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;audioInit();sfx(g=='back'?'back':'sel');
  if(g=='back'){if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}show2('main');return}
- if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){renderSettings();show2('settings');return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}
+ if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){renderSettings();show2('settings');return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
  mode=g;if(!S.tracks.includes(TRACKS[selTrack].id))selTrack=0;selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
 $('#goRace').onclick=()=>{S.lastTank=TANKS[selTank[0]].id;save();const p=mode=='split'?[selTank[0],selTank[1]]:[selTank[0]];
- const cfg={mode,track:mode=='champ'?0:selTrack,p,laps:mode=='free'?1e9:laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
+ const cfg={mode,mir,track:mode=='champ'?0:selTrack,p,laps:mode=='free'?1e9:laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
  if(mode=='champ')cfg.champ={i:0,pts:{}};launch(cfg)};
-function togglePause(){if(!G||G.end>0||$('#results').classList.contains('on'))return;G.paused^=1;const f=!!G.fr;$('#pRst').hidden=f;$('#pTrk').hidden=$('#pPos').hidden=!f;show2(G.paused?'pause':'');musPause(G.paused)}
-$('#pRes').onclick=togglePause;$('#pRst').onclick=()=>{const c=G.cfg;launch(c)};$('#pQuit').onclick=toMenu;
+function togglePause(){if(!G||G.end>0||$('#results').classList.contains('on'))return;G.paused^=1;const f=!!G.fr;$('#pRst').hidden=f;$('#pQuit').textContent=G.tut?'Exit tutorial':'Quit to menu';$('#pTrk').hidden=$('#pPos').hidden=!f;show2(G.paused?'pause':'');musPause(G.paused)}
+$('#pRes').onclick=togglePause;$('#pRst').onclick=()=>{const c=G.cfg;launch(c)};$('#pQuit').onclick=()=>G?.tut?tutQuit():toMenu();
 $('#pTrk').onclick=()=>{toMenu();mode='free';renderSetup();show2('setup')};
 $('#pPos').onclick=()=>{const t=G.hum[0],i=t.idx,s=SM[i];t.cp=Math.floor(i/50);respawn(t);Object.assign(t,{idx:i,x:s.x,z:s.z,y:H(s.x,s.z),h:s.a,tw:s.a});togglePause()};
 
