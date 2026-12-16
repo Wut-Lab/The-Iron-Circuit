@@ -290,11 +290,16 @@ const woodTex=()=>tex('wood',128,128,(u,v)=>{const a=fbm(u,v,3,12,1,4),n=fr(v*6+
 const hazTex=()=>tex('haz',64,64,(u,v)=>fr((u+v)*4)<.5?[242,165,65]:[28,28,30]);
 const cvTex=(k,w,h,draw)=>{if(TX[k])return TX[k];const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return TX[k]=t};
 const rrect=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
-// item box face: light edge, dark centre, amber frame and a four-point spark
-const boxTex=()=>cvTex('ibox',128,128,(x,w)=>{x.fillStyle='#e8e5de';x.fillRect(0,0,w,w);x.fillStyle='#1d1f25';rrect(x,6,6,116,116,14);x.fill();
- x.lineWidth=8;x.strokeStyle='#f2a541';rrect(x,16,16,96,96,14);x.stroke();
- const star=(R,r)=>{x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?r:R;x.lineTo(64+Math.sin(a)*d,64-Math.cos(a)*d)}x.closePath()};
- star(38,11);x.lineJoin='round';x.lineWidth=7;x.strokeStyle='#5a3300';x.stroke();x.fillStyle='#ffc54d';x.fill();star(13,5);x.fillStyle='#fff3c4';x.fill()});
+// item box face: a wooden crate (planks, frame, corner bolts) with a dark inset panel and an amber spark
+const spark=(x,R,r)=>{x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?r:R;x.lineTo(64+Math.sin(a)*d,64-Math.cos(a)*d)}x.closePath()};
+const sparkFill=x=>{spark(x,34,10);x.lineJoin='round';x.lineWidth=6;x.strokeStyle='#5a3300';x.stroke();x.fillStyle='#ffc54d';x.fill();spark(x,12,4.5);x.fillStyle='#fff3c4';x.fill()};
+const boxTex=()=>cvTex('ibox',128,128,(x,w)=>{x.fillStyle='#7a5232';x.fillRect(0,0,w,w);
+ for(let i=0;i<4;i++){x.fillStyle=['#835a37','#76502f','#7e5634','#714b2c'][i];x.fillRect(0,i*32,w,32);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,i*32,w,2)}
+ x.strokeStyle='#a5774a';x.lineWidth=12;x.strokeRect(6,6,116,116);x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=2;x.strokeRect(12,12,104,104);x.strokeRect(1,1,126,126);
+ x.fillStyle='#4a4d52';for(const [a,b] of [[7,7],[121,7],[7,121],[121,121]]){x.beginPath();x.arc(a,b,3.5,0,TAU);x.fill()}
+ x.fillStyle='rgba(22,23,28,.88)';rrect(x,24,24,80,80,10);x.fill();x.strokeStyle='#f2a541';x.lineWidth=4;rrect(x,24,24,80,80,10);x.stroke();sparkFill(x)});
+// only the frame line and spark glow
+const boxGlow=()=>cvTex('iboxg',128,128,(x,w)=>{x.fillStyle='#000';x.fillRect(0,0,w,w);x.strokeStyle='#f2a541';x.lineWidth=4;rrect(x,24,24,80,80,10);x.stroke();sparkFill(x)});
 const haloTex=()=>cvTex('halo',64,64,(x,w)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,w)});
 const chkTex=()=>tex('chk',64,64,(u,v)=>(Math.floor(u*8)+Math.floor(v*8))%2?[240,240,240]:[25,25,25]);
 const kerbTex=()=>tex('kerb',16,64,(u,v)=>fr(v*2)<.5?[200,45,40]:[235,235,235]);
@@ -777,7 +782,7 @@ function buildWorld(ti){const rnd=srn;
  for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx:rnd(.5,1.4),sy:rnd(.4,1),sz:rnd(.5,1.4),r:rnd(0,3)})}
  world.add(inst(new THREE.DodecahedronGeometry(1,0),mL(TR.id=='snow'?0xdfe6ec:0x8a7a68),rk));
  // pickups
- PKM=mL(0xffffff,{map:boxTex(),emissive:0xffb040,emissiveMap:boxTex(),emissiveIntensity:.3,metalness:.2,roughness:.5,flatShading:false});const bg=box(1.4,1.4,1.4),gg=new THREE.PlaneGeometry(3.4,3.4).rotateX(-Math.PI/2);
+ PKM=mL(0xffffff,{map:boxTex(),emissive:0xffb040,emissiveMap:boxGlow(),emissiveIntensity:.3,metalness:.05,roughness:.8,flatShading:false});const bg=box(1.4,1.4,1.4),gg=new THREE.PlaneGeometry(3.4,3.4).rotateX(-Math.PI/2);
  for(let i=33;i<N;i+=66)for(const o of [-4,0,4]){const p=at(i,o),y=H(p.x,p.z),m=new THREE.Mesh(bg,PKM),h=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex(),color:0xffb84a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:HALO}));
   m.position.set(p.x,y+1.4,p.z);h.scale.setScalar(3.4);h.position.copy(m.position);world.add(m,h);let gl=null;
   if(S.q){gl=new THREE.Mesh(gg,new THREE.MeshBasicMaterial({map:haloTex(),color:0xffa030,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.22}));gl.position.set(p.x,y+.06,p.z);world.add(gl)}
