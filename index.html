@@ -116,7 +116,16 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 .ct{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--ln);background:rgba(0,0,0,.2)}.ct>span{flex:1;min-width:0;display:grid;gap:4px}.ct.cl{opacity:.6}.ct em{color:var(--t);font-style:normal;white-space:nowrap}.ct button{flex:none}
 .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;background:var(--red);color:#fff;border-radius:9px;font-size:12px;line-height:18px;text-align:center}
 .tro{white-space:nowrap}.tro.on{color:var(--y)}
-.cup{border:1px solid var(--c);border-left:6px solid var(--c);border-radius:10px;padding:10px 12px;margin:8px 0;text-align:left;background:rgba(255,255,255,.03)}.cup h3{margin:0 0 2px;color:var(--c)}.cup .sym{margin-right:8px}
+.cup{position:relative;display:flex;align-items:center;gap:12px;border:1px solid var(--c);border-left:6px solid var(--c);border-radius:2px;padding:10px 12px;margin:8px 0;text-align:left;background:rgba(255,255,255,.03)}.cup .ci{flex:1;min-width:0}.cup h3{margin:0 0 2px;color:var(--c)}
+.emb{flex:none;padding:0;margin:0;border:0;background:none;box-shadow:none;cursor:help;line-height:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));transition:transform .15s}.emb:hover,.emb.on{transform:scale(1.06)}.emb:hover:not(:disabled),.emb:active{background:none;border:0}.emb:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+.emb-svg{vertical-align:middle}.cupT .emb-svg,.hint .emb-svg{vertical-align:-3px}
+.tip{position:absolute;z-index:5;right:100px;top:8px;width:min(260px,calc(100% - 120px));padding:16px 12px 10px;font:400 13px/1.45 var(--b);color:var(--ink);text-transform:none;letter-spacing:0;
+ border:2px solid var(--rv);border-radius:2px;background:linear-gradient(180deg,rgba(42,46,40,.98),rgba(28,31,30,.98));box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 8px 24px rgba(0,0,0,.6);
+ opacity:0;visibility:hidden;transform:translateX(6px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.tip::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--hz);opacity:.85}
+.tip b{display:block;margin-bottom:4px;font:400 12px var(--d);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.emb.on+.tip,.emb:focus-visible+.tip{opacity:1;visibility:visible;transform:none}@media(hover:hover){.emb:hover+.tip{opacity:1;visibility:visible;transform:none}}
+@media(max-width:480px){.tip{right:8px;top:auto;bottom:calc(100% - 8px);width:calc(100% - 16px)}}
 .cup small{display:block;color:var(--mut)}.cup .tros{margin:6px 0;font-size:12px}.cup .row{margin-top:4px}.cupT{display:block;font:700 11px/1.6 var(--d);letter-spacing:.05em}.sw:disabled{opacity:.35;cursor:not-allowed;outline:1px dashed var(--mut);outline-offset:2px}
 #pause [hidden]{display:none}
 </style></head><body>
@@ -339,9 +348,13 @@ MEDAL=['','Bronze','Silver','Gold','Platinum'],MCOL=['','#c07a3e','#c9ccd0','#f2
 TPAR={desert:71,snow:95,city:71,jungle:77,gale:101,coast:57,forest:77},TTIER=[0,1.45,1.25,1.1,1],
 // championship cups: 3 races each on fixed layouts r = [[track id, mirrored?]]; trophies per cup and difficulty;
 // $ / u = one-time first-win bonus and exclusive cosmetic
-CUPS=[{id:'sun',n:'Sunscorch Cup',sym:'☀️',col:'#f0923a',$:1500,u:'d:laurel',r:[['desert'],['city'],['coast']]},
- {id:'summit',n:'Summit Cup',sym:'🏔️',col:'#8cc4ee',$:2500,u:'p:#1f7a3a',r:[['snow'],['gale'],['snow',1]]},
- {id:'wild',n:'Wildwood Cup',sym:'🌲',col:'#5cb85c',$:4000,u:'p:#c8ccd0',r:[['jungle'],['forest'],['jungle',1]]}],
+// ico = emblem glyph (see cupIco); d = briefing shown on the cup picker
+CUPS=[{id:'sun',n:'Sunscorch Cup',ico:'sun',col:'#f0923a',$:1500,u:'d:laurel',r:[['desert'],['city'],['coast']],
+  d:'A heat-blasted opening campaign over sunbaked rock, scorched streets and salt-crusted sand. Fast ground rewards a heavy right foot, and loose ground punishes the greedy. Recruits earn their first stripes here.'},
+ {id:'summit',n:'Summit Cup',ico:'peak',col:'#8cc4ee',$:2500,u:'p:#1f7a3a',r:[['snow'],['gale'],['snow',1]],
+  d:'A high-altitude campaign fought on ice, snowpack and wind-scoured switchbacks. Grip is scarce, the gusts never let up, and the final leg sends crews back over familiar ground the wrong way round.'},
+ {id:'wild',n:'Wildwood Cup',ico:'pine',col:'#5cb85c',$:4000,u:'p:#c8ccd0',r:[['jungle'],['forest'],['jungle',1]],
+  d:'A war of attrition under the canopy, where mud, rain and fallen timber choke the racing line. Expect wildlife on the road and rivals lurking in the trees. Only veteran crews come out the other side.'}],
 // reward-only cosmetics (never sold): w = how it is earned; r = rank index; m(c) = medal milestone test
 UNL=[{k:'p:#b89b6a',n:'Desert tan paint',t:'p',v:'#b89b6a',r:1},{k:'d:tiger',n:'Tiger stripe decal',t:'d',v:'tiger',r:2},{k:'p:#2b2f3a',n:'Night ops paint',t:'p',v:'#2b2f3a',r:3},
  {k:'p:#4b5320',n:'Olive drab paint',t:'p',v:'#4b5320',r:4},{k:'p:#e8720c',n:'Hazard orange paint',t:'p',v:'#e8720c',r:5},{k:'p:#1d2c4a',n:'Navy paint',t:'p',v:'#1d2c4a',r:6},
@@ -355,6 +368,12 @@ for(const u of UNL)if(u.r)u.w='Reach the rank of '+RANKS[u.r][0];
 // trophy carries over as a Sunscorch Cup trophy at the same difficulty, and an old win marks the cup with the same reward paid.
 if(S.cups==null){S.cups={};S.cupPaid=[];for(const d in S.tro){if(!S.tro[d])continue;(S.cups.sun??=[])[d]=S.tro[d];if(S.tro[d]==1&&CUPS[d])S.cupPaid.push(CUPS[d].id)}save()}
 S.cupPaid??=[];S.cupRun??={};
+/* cup emblem: riveted steel hex plate with a stencilled glyph in the cup colour (stencil bridges cut through the glyph) */
+const CICO={sun:'<circle r="7.5"/><path d="M-1.6-17h3.2v6h-3.2zM-1.6 11h3.2v6h-3.2zM-17-1.6h6v3.2h-6zM11-1.6h6v3.2h-6z"/>'+[45,135,225,315].map(a=>`<path d="M-1.6-17h3.2v6h-3.2z" transform="rotate(${a})"/>`).join(''),
+ peak:'<path d="M-19 13L-6-12 1 1 6-6 19 13Z"/><path d="M-6-12l4.2 8.4-2.6-1.6-1.6 2.4-1.8-2.6-2.4 1.6Z" fill="#e8ecef"/>',
+ pine:'<path d="M0-19L9-7H4l8 9H5l9 10H-14l9-10h-7l8-9h-5Z"/><path d="M-2.2 12h4.4v6h-4.4z"/>'};
+const RIV=[[0,-26],[22.5,-13],[22.5,13],[0,26],[-22.5,13],[-22.5,-13]].map(([x,y])=>`<circle cx=${x} cy=${y} r=1.6 fill="#7b8286"/>`).join('');
+const cupIco=(c,sz)=>`<svg class=emb-svg width=${sz} height=${sz} viewBox="-32 -32 64 64" aria-hidden=true><path d="M0-30L26-15V15L0 30-26 15V-15Z" fill="#2c312c" stroke="${c.col}" stroke-width="3"/><path d="M0-24L21-12V12L0 24-21 12V-12Z" fill="#1c201c" stroke="#5b6266" stroke-width="1" stroke-dasharray="3 2"/>${RIV}<g fill="${c.col}">${CICO[c.ico]}</g><path d="M-22-4.5H22M-22 6H22" stroke="#1c201c" stroke-width="1.6"/></svg>`;
 const cupOf=id=>CUPS.find(c=>c.id==id),cupTrack=R=>TRACKS.findIndex(t=>t.id==R[0]),cupName=R=>TRACKS[cupTrack(R)].name+(R[1]?' (Mirror)':'');
 // launch cfg for race cfg.champ.i of its cup
 function cupCfg(cfg){const R=cupOf(cfg.cup).r[cfg.champ.i];return{...cfg,track:cupTrack(R),mir:R[1]?1:0}}
@@ -1586,7 +1605,7 @@ function menuScene(dt){if(!world)buildWorld(0)
 /* ---------- HUD ---------- */
 function buildHud(){const w=$('#hudwrap');w.innerHTML='';const sp=G.hum.length>1;
  G.hum.forEach((t,k)=>{const d=document.createElement('div');d.className='hud';d.style.left=sp?k*50+'%':'0';d.style.width=sp?'50%':'100%';
-  d.innerHTML=`<div class=tl><div class=pos>-</div><span class=lap></span><span class=tm style="display:block"></span><span class=bl style="display:block;color:#cdd"></span>${G.cfg.cup?(c=>`<span class=cupT style="color:${c.col}">${c.sym} ${c.n} · Race ${G.cfg.champ.i+1} of ${c.r.length}</span>`)(cupOf(G.cfg.cup)):''}</div><canvas class=mm width=280 height=280></canvas><div class=msg></div>
+  d.innerHTML=`<div class=tl><div class=pos>-</div><span class=lap></span><span class=tm style="display:block"></span><span class=bl style="display:block;color:#cdd"></span>${G.cfg.cup?(c=>`<span class=cupT style="color:${c.col}">${cupIco(c,16)} ${c.n} · Race ${G.cfg.champ.i+1} of ${c.r.length}</span>`)(cupOf(G.cfg.cup)):''}</div><canvas class=mm width=280 height=280></canvas><div class=msg></div>
   <div class=br><div class=gauge><div><b class=spd>0</b>km/h</div></div><div class=side><div class=dm><i class=t></i><i class=u></i><i class=t style="grid-column:3"></i><i class=e></i></div>Armor<div class="bar hp"><i></i></div>Heat<div class="bar heat"><i></i></div>Reload<div class="bar rl"><i></i></div><span class=it>No item</span></div></div>`;
   d.insertAdjacentHTML('beforeend','<svg class=xh viewBox="-22 -22 44 44"><circle r=14 class=rg /><path d="M-21 0h8M13 0h8M0-21v8M0 13v8"/><circle r=1.8 class=dot /></svg>');if(TR.wind)d.insertAdjacentHTML('beforeend','<div class=wnd style="position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;font:700 11px var(--d);background:rgba(20,22,27,.75);border-radius:10px;padding:4px 10px;letter-spacing:.08em"><svg width=34 height=34 viewBox="-17 -17 34 34"><path d="M0-14L8 7 0 2-8 7Z" fill="#9fe3ff"/></svg><div>WIND</div></div>');
   w.appendChild(d);t.hud=d;t.xh=d.querySelector('.xh')});
@@ -1629,7 +1648,7 @@ function showResults(){const C=G.cfg,ord=raceOrder();
  html+=G.hum.map(h=>`<p><b>${h.name}:</b> accuracy ${h.shots?Math.round(100*h.hits/h.shots):0}% (${h.hits}/${h.shots}) · takedowns ${h.kills} · best lap ${fmt(h.best)}</p>`).join('');
  const btn=[];let chH='';
  if(C.mode=='champ'){const ch=C.champ;ord.forEach(t=>ch.pts[t.name]=(ch.pts[t.name]||0)+(PTS[ord.indexOf(t)]||0));
-  const cu=cupOf(C.cup),nR=cu.r.length,st=Object.entries(ch.pts).sort((a,b)=>b[1]-a[1]);chH=`<h3 style="color:${cu.col}">${cu.sym} ${cu.n} standings after race ${ch.i+1} of ${nR}</h3><table>${st.map(([n,v],i)=>`<tr class="${n=='Player 1'?'me':''}"><td>${i+1}</td><td>${n}</td><td>${v}</td></tr>`).join('')}</table>`;
+  const cu=cupOf(C.cup),nR=cu.r.length,st=Object.entries(ch.pts).sort((a,b)=>b[1]-a[1]);chH=`<h3 style="color:${cu.col}">${cupIco(cu,22)} ${cu.n} standings after race ${ch.i+1} of ${nR}</h3><table>${st.map(([n,v],i)=>`<tr class="${n=='Player 1'?'me':''}"><td>${i+1}</td><td>${n}</td><td>${v}</td></tr>`).join('')}</table>`;
   if(ch.i<nR-1){const nx=cupCfg({...C,champ:{i:ch.i+1,pts:{...ch.pts}}});S.cupRun[C.cup]=nx;
    btn.push(['Next race',()=>launch(nx)],['Garage',()=>{garageBack=()=>{showRes()};openGarage()}],['Main menu (cup saved)',toMenu],['Abandon cup',()=>champQuit(C.cup)])}
   else{const pl=st.findIndex(e=>e[0]=='Player 1');const un=[];const add=(a,v)=>{if(!S[a].includes(v)){S[a].push(v);un.push(v)}};add('tracks','city');add('tanks','heavy');if(pl<3){add('tracks','jungle');add('tanks','arty')}
@@ -1654,7 +1673,7 @@ function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.
  const [rb]=addXP(xp,news);if(rb)L.push(['Promotion bonus',rb]);return{L,news,xp}}
 // end of a cup: trophy (best placing per cup); first win pays a bonus and unlocks the cup's exclusive cosmetic
 const placeName=i=>['Champion','Runner-up','Third place'][i]||`Finished ${i+1}th`;
-function cupEnd(c,d,pl,rw){const T=S.cups[c.id]??=[],prev=T[d];if(prev==null||pl+1<prev){T[d]=pl+1;rw.news.push(`🏆 <b>${c.sym} ${c.n}</b> (${DIFF[d].n}) trophy: ${placeName(pl)}`)}
+function cupEnd(c,d,pl,rw){const T=S.cups[c.id]??=[],prev=T[d];if(prev==null||pl+1<prev){T[d]=pl+1;rw.news.push(`🏆 <b>${c.n}</b> (${DIFF[d].n}) trophy: ${placeName(pl)}`)}
  if(pl==0&&!S.cupPaid.includes(c.id)){S.cupPaid.push(c.id);S.money+=c.$;rw.L.push([`${c.n} first win`,c.$]);const g=grant(c.u);if(g)rw.news.push(`Unlocked <b>${g}</b>`)}}
 const payHTML=r=>`<h3>Payout</h3><table class=pay>${r.L.map(([n,v])=>`<tr><td>${n}</td><td>$${v}</td></tr>`).join('')}<tr class=tot><td>Total</td><td>$${r.L.reduce((a,l)=>a+l[1],0)}</td></tr></table>
  <p class=hint>Bank $${S.money} · +${r.xp} XP</p>${rankHTML()}${r.news.map(n=>`<p class=unl>${n}</p>`).join('')}`;
@@ -1680,12 +1699,17 @@ function opts(el,items,cur,cb,dis){const e=$(el);e.innerHTML=items.map((l,i)=>`<
 let selCup=CUPS[0].id;
 const troHTML=c=>{const T=S.cups[c.id]||[];return DIFF.map((d,j)=>`<span class="tro ${T[j]==1?'on':''}">${T[j]?'🏆':'·'} ${d.n}: ${T[j]?placeName(T[j]-1):'not won'}</span>`).join(' ')};
 function cupsRender(){$('#cupList').innerHTML=CUPS.map(c=>{const run=S.cupRun[c.id];
- return`<div class=cup style="--c:${c.col}"><h3><span class=sym>${c.sym}</span>${c.n}</h3><small>${c.r.map(cupName).join(' · ')}</small><p class=tros>${troHTML(c)}</p>
-  <div class=row>${run?`<button class=pri data-cup=${c.id} data-act=resume>Resume: race ${run.champ.i+1} of ${c.r.length} (${DIFF[run.diff].n})</button><button data-cup=${c.id} data-act=abandon>Abandon</button>`:`<button class=pri data-cup=${c.id} data-act=enter>Enter</button>`}</div></div>`}).join('')}
-$('#cupList').addEventListener('click',e=>{const b=e.target.closest('[data-cup]');if(!b)return;const id=b.dataset.cup,a=b.dataset.act;sfx(a=='abandon'?'back':'sel');
+ return`<div class=cup style="--c:${c.col}"><div class=ci><h3>${c.n}</h3><small>${c.r.map(cupName).join(' · ')}</small><p class=tros>${troHTML(c)}</p>
+  <div class=row>${run?`<button class=pri data-cup=${c.id} data-act=resume>Resume: race ${run.champ.i+1} of ${c.r.length} (${DIFF[run.diff].n})</button><button data-cup=${c.id} data-act=abandon>Abandon</button>`:`<button class=pri data-cup=${c.id} data-act=enter>Enter</button>`}</div></div>
+  <button class=emb aria-label="${c.n} briefing" aria-describedby=tip-${c.id} aria-expanded=false>${cupIco(c,76)}</button><div class=tip role=tooltip id=tip-${c.id}><b>Briefing · ${c.n}</b>${c.d}</div></div>`}).join('')}
+// briefing: hover (mouse) or tap / click the emblem; tapping anywhere else closes it
+const tipClose=x=>$$('#cupList .emb').forEach(b=>{if(b!=x){b.classList.remove('on');b.setAttribute('aria-expanded','false')}});
+document.addEventListener('click',e=>{if(!e.target.closest?.('#cupList .emb'))tipClose()});
+$('#cupList').addEventListener('click',e=>{const m=e.target.closest('.emb');if(m){tipClose(m);const o=m.classList.toggle('on');m.setAttribute('aria-expanded',o);sfx('sel');return}
+ const b=e.target.closest('[data-cup]');if(!b)return;const id=b.dataset.cup,a=b.dataset.act;sfx(a=='abandon'?'back':'sel');
  if(a=='resume')launch(S.cupRun[id]);else if(a=='abandon'){delete S.cupRun[id];save();cupsRender();mToast(`${cupOf(id).n} abandoned`)}else{selCup=id;mode='champ';selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')}});
 // mode notes on the setup screen: cup trophies, time-trial medal targets, free-roam rules
-function setupInfo(m){if(m=='champ'){const c=cupOf(selCup),u=UNL.find(x=>x.k==c.u);return`<p class=hint><b style="color:${c.col}">${c.sym} ${c.n}</b>: ${c.r.map(cupName).join(' · ')}. Most points over ${c.r.length} races wins.<br>${troHTML(c)}<br>${S.cupPaid.includes(c.id)?'First-win bonus already claimed.':`First win pays $${c.$} and unlocks ${u?.n||'a reward'}.`}</p>`}
+function setupInfo(m){if(m=='champ'){const c=cupOf(selCup),u=UNL.find(x=>x.k==c.u);return`<p class=hint><b style="color:${c.col}">${cupIco(c,20)} ${c.n}</b>: ${c.r.map(cupName).join(' · ')}. Most points over ${c.r.length} races wins.<br>${troHTML(c)}<br>${S.cupPaid.includes(c.id)?'First-win bonus already claimed.':`First win pays $${c.$} and unlocks ${u?.n||'a reward'}.`}</p>`}
  if(m=='trial'){const p=TPAR[TRACKS[selTrack].id];return`<p class=hint>Lap targets: ${[1,2,3,4].map(i=>`${mdl(i)} ${MEDAL[i]} ${fmt(p*TTIER[i])}`).join(' · ')}</p>`}
  if(m=='free')return`<p class=hint>No rivals, no laps, no clock. Collect scrap ($${FR.val} each, up to $${FR.val*FR.cap} per session), try items and shoot the target dummies. No medals or records here.</p>`;
  return MMODES[m]?`<p class=hint>Top 3 earn a medal for this circuit (bronze, silver, gold).</p>`:''}
