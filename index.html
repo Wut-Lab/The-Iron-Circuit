@@ -631,10 +631,10 @@ const GS=2,GO=-330,GW=330;
 function distAt(x,z){const fx=clamp((x-GO)/GS,0,GW-1.001),fz=clamp((z-GO)/GS,0,GW-1.001),ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,i=iz*GW+ix;
  return lerp(lerp(GD[i],GD[i+1],tx),lerp(GD[i+GW],GD[i+GW+1],tx),tz)}
 function idxAt(x,z){return GI[clamp(Math.round((z-GO)/GS),0,GW-1)*GW+clamp(Math.round((x-GO)/GS),0,GW-1)]}
-// vis=1: ground mesh (gorges drop under decks, tunnels get a rock roof)
+// vis=1: ground mesh (gorges drop under decks, rock rises beside tunnels; the arch keeps the road opening clear)
 function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.012+TR.ph)*Math.cos(z*.01)+.5*Math.sin((X-z)*.019));
  if(TR.el){const i=idxAt(x,z),s=SM[i],sd=(x-s.x)*s.nx+(z-s.z)*s.nz,o=Math.max(0,d-RW-1.5);h=h*Math.min(1,.3+o*.05)+TR.el[i]+o*TR.ls[i*2+(sd>0?1:0)];
-  if(TR.gz[i]&&(vis||d>RW-1.4))h-=TR.gd*(vis?1:Math.min(1,(d-RW+1.4)*.25));if(vis&&TR.mo[i])h+=13*clamp((24-d)/8,0,1)}
+  if(TR.gz[i]&&(vis||d>RW-1.4))h-=TR.gd*(vis?1:Math.min(1,(d-RW+1.4)*.25));if(vis&&TR.mo[i]&&d>RW+4.5)h+=13*clamp((24-d)/8,0,1)}
  else if(TR.can)h+=Math.max(0,d-28)*TR.can;
  for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,l=Math.abs(dx*r.dz-dz*r.dx);if(l<RW+1&&s>-10&&s<0)h+=(s+10)*.24}
  return h}
@@ -786,7 +786,7 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
 // 7 structures for elevation tracks: tunnels, overhangs, rope bridges/piers, cliff guard posts, inside barriers, flags, clouds, wind sock, lighthouse beam
 const cloudTex=()=>tex('cloud',128,64,(u,v)=>{const r=Math.hypot((u-.5)*2,(v-.5)*2.2),a=clamp((1-r)*1.7*(fbm(u,v,4,2,11,4)+.25),0,1)*255;return[255,255,255,a]});
 function structs(at,loc,E){WND.a0=TR.wind?.a??0;const dm=mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}),vm=mL(0xffffff,{vertexColors:true});
- if(TR.el){const sl=SM.reduce((a,s,i)=>a+Math.hypot(SM[(i+1)%N].x-s.x,SM[(i+1)%N].z-s.z),0)/N+.35,R2=RW+2.5,wd=RW-1.5,rk=0x8b8680,L={a:[],e:[],o:[],b:[],p:[],g:[],w:[]};
+ if(TR.el){const sl=SM.reduce((a,s,i)=>a+Math.hypot(SM[(i+1)%N].x-s.x,SM[(i+1)%N].z-s.z),0)/N+1.2,R2=RW+2.5,wd=RW-1.5,rk=0x8b8680,L={a:[],e:[],o:[],b:[],p:[],g:[],w:[]};
   for(let i=0;i<N;i++){const s=SM[i],y=H(s.x,s.z),r=Math.atan2(-s.tz,s.tx),o={x:s.x,y,z:s.z,sx:1,sy:1,sz:1,r},lo=TR.ls[i*2],hi=TR.ls[i*2+1];
    if(CV[i]==1){L.a.push(o);for(const dr of[-1,1])if(!CV[(i+dr+N)%N])L.e.push({...o,x:s.x+s.tx*sl/2*dr,z:s.z+s.tz*sl/2*dr});if(i%5==0){const p=at(i,R2-1.3);AMB.push({fx:'lamp',x:p.x,y:y+6.5,z:p.z})}}
    else if(CV[i]==2)L.o.push({...o,sz:hi>lo?-1:1});
@@ -1173,20 +1173,27 @@ function assist(t,aim,dt){const a=t.asst??={o:0,p:null,l:null};
 /* turret auto-center: after `delay` s with no turret input (and no lock, no fire held) the turret eases back to the hull
    at up to `sp` rad/s; `ease` = 1/s approach rate near center so it settles without overshoot */
 const TC={delay:.5,sp:1.7,ease:3};
-/* hood view on touch: swipe turns the turret; once the thumb lifts it holds, then auto-centers */
-function hoodAim(t){if(ta.id==null)return null;if(ta.new){look.a=t.tw;ta.new=0}look.a-=ta.dx*.005*S.sens;ta.dx=0;return look.a}
+/* hood view aims relative to the hull, never the camera: the hood camera follows the turret, so camera-relative aim fed back
+   into itself and spun the turret. Mouse: cursor x across the view sets the offset (center = straight ahead).
+   Touch: swipes nudge the offset; it holds `hold` s after the thumb lifts, then eases back to center at `ease`/s. */
+const HOOD={max:1.3,hold:1.5,ease:2.5};
+function hoodAim(t,dt,mx){if(look.g!==G||ta.new){look.g=G;look.o=clamp(wrapA(t.tw-t.h),-HOOD.max,HOOD.max);look.t=0;ta.new=0}
+ if(mx!=null)look.o=-clamp(mx,-1,1)*HOOD.max;
+ else if(ta.id!=null){look.o=clamp(look.o-ta.dx*.005*S.sens,-HOOD.max,HOOD.max);ta.dx=0;look.t=0}
+ else if((look.t+=dt)>HOOD.hold)look.o*=Math.max(0,1-HOOD.ease*dt);
+ return wrapA(t.h+look.o)}
 function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
  G.hum.forEach((t,k)=>{const b=S.keys[k],I=t.inp;let th=(keys[b.up]?1:0)-(keys[b.down]?1:0),st=(keys[b.left]?1:0)-(keys[b.right]?1:0),an=0,aim=null,free=0;
   I.ar=(keys[b.tl]?1:0)-(keys[b.tr]?1:0);if(I.ar&&k==0)mouse.use=0;I.fire=keys[b.fire]||(k==0&&mouse.dn);t.lock=null;
-  const mAct=k==0&&mouse.use&&!TOUCH&&(performance.now()-mouse.on<TC.delay*1000||mouse.dn);let tin=!!I.ar||mAct;
-  if(k==0&&!I.ar&&mAct){const sp=G.hum.length>1,w=innerWidth/(sp?2:1);ray.setFromCamera({x:(mouse.x/w)*2-1,y:-(mouse.y/innerHeight)*2+1},cams[0].cam);pl.constant=-(t.y+1.5);
+  const hood=k==0&&hoodCam(),w=innerWidth/(G.hum.length>1?2:1),mAct=k==0&&mouse.use&&!TOUCH&&(hood||performance.now()-mouse.on<TC.delay*1000||mouse.dn);let tin=!!I.ar||mAct;
+  if(k==0&&!I.ar&&mAct)if(hood)aim=hoodAim(t,dt,mouse.x/w*2-1);else{ray.setFromCamera({x:(mouse.x/w)*2-1,y:-(mouse.y/innerHeight)*2+1},cams[0].cam);pl.constant=-(t.y+1.5);
    if(mouse.x<w&&ray.ray.intersectPlane(pl,hitV))aim=Math.atan2(hitV.x-t.x,hitV.z-t.z)}
   const gp=G.hum.length>1?pads[k==1?0:1]:(k==0?pads[0]:null);
   if(gp){const ax=gp.axes,bt=gp.buttons,lp=lastPad[k],pr=i=>bt[i]?.pressed;const g=(bt[7]?.value||0)-(bt[6]?.value||0);if(Math.abs(g)>.08){th=g;an=1}
    if(Math.abs(ax[0])>.12){st=-curve((Math.abs(ax[0])-.12)/.88*Math.sign(ax[0]));an=1}if(Math.hypot(ax[2],ax[3])>.35){aim=cams[k].ch-Math.atan2(ax[2],-ax[3]);tin=1}else free=1;if(pr(0)||pr(5))I.fire=1;
    if(k==0&&(an||tin||pr(0)||pr(2)||pr(5)))dev='pad';if(pr(2)&&!lp.x)I.item=1;if(pr(3)&&!lp.y)cams[k].mode^=1;if(pr(9)&&!lp.s)togglePause();lastPad[k]={x:pr(2),y:pr(3),s:pr(9)}}
   if(k==0&&TOUCH){free=1;if(ta.id!=null)tin=1;if(tj.id!=null){const m=Math.hypot(tj.x,tj.y);if(m>.12){st=-curve(tj.x);th=Math.abs(tj.y)>.2?-Math.sign(tj.y)*Math.min(1,(Math.abs(tj.y)-.2)/.6):0;if(Math.abs(tj.y)<.4&&Math.abs(tj.x)>.55)th=0}an=1}
-   if(hoodCam())aim=hoodAim(t),free=0;
+   if(hood){aim=hoodAim(t,dt);free=0;tin=1}
    else{const m=Math.hypot(ta.x,ta.y);if(ta.id!=null&&m>.25){aim=cams[0].ch-Math.atan2(ta.x,-ta.y);free=0;if(m>.85)I.fire=1}}if(tfire)I.fire=1}
   if(aim!=null)aim=assist(t,aim,dt);else if((free||S.aa==2)&&!I.ar)aim=assist(t,null,dt);else if(t.asst)t.asst.o=0,t.asst.p=null;
   t.tIdle=tin?0:(t.tIdle||0)+dt;I.aim=aim;I.cen=aim==null&&!I.ar&&!I.fire&&!t.lock&&!(t.dead>0)&&t.tIdle>=TC.delay;
@@ -1702,7 +1709,7 @@ $('#settings').addEventListener('click',e=>{const b=e.target.closest('[data-b]')
 $('#sens').oninput=e=>{S.sens=+e.target.value;save()};
 const applyTsz=()=>document.documentElement.style.setProperty('--js',[100,130,160][S.tsz]+'px');
 /* touch controls */
-const tj={id:null,x:0,y:0},ta={id:null,x:0,y:0,dx:0},look={a:0};let tfire=0;
+const tj={id:null,x:0,y:0},ta={id:null,x:0,y:0,dx:0},look={o:0,t:0,g:null};let tfire=0;
 const hoodCam=()=>cams[0]?.mode==1;
 function resetSticks(){for(const [st,el] of [[tj,'#tjoy'],[ta,'#taim']]){st.id=null;st.x=st.y=0;$(el).style.display='none'}tfire=0;$('#tfire').classList.remove('on')}
 function stick(zone,st,el){zone=$(zone);el=$(el);const kn=el.querySelector('i');
