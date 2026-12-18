@@ -128,89 +128,171 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 @media(max-width:480px){.tip{right:8px;top:auto;bottom:calc(100% - 8px);width:calc(100% - 16px)}}
 .cup small{display:block;color:var(--mut)}.cup .tros{margin:6px 0;font-size:12px}.cup .row{margin-top:4px}.cupT{display:block;font:700 11px/1.6 var(--d);letter-spacing:.05em}.sw:disabled{opacity:.35;cursor:not-allowed;outline:1px dashed var(--mut);outline-offset:2px}
 #pause [hidden]{display:none}
+/* ================= UI overhaul: hub, screen frame, setup, results, motion ================= */
+.ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+kbd{margin-left:8px;padding:0 5px;border:1px solid currentColor;border-radius:2px;font:500 10px/16px var(--b);letter-spacing:.06em;opacity:.55}
+body.touch kbd{display:none}
+/* --- shared screen frame: header (Back + title), scrolling body, footer action bar --- */
+.ov{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.box{width:100%}
+.box.scr{display:flex;flex-direction:column;padding:0;max-height:100%}
+.ov:has(.scr){overflow:hidden}
+.ov:has(.scr) .box.scr{max-height:calc(100vh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.box.wide{max-width:760px}
+.hd{display:flex;align-items:center;gap:14px;padding:22px 22px 12px;flex:none}.hd h2{margin:0}
+.bk{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 12px 4px 6px;flex:none}.bk .ico{width:20px;height:20px}
+.bd{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:0 22px 14px}
+.ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:12px 22px 14px;border-top:1px solid var(--ln);background:rgba(0,0,0,.28);flex:none}
+.ftInfo{flex:1;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.go{min-width:180px;min-height:52px;font-size:18px}
+.tabs{padding:0 22px;margin:0 0 10px;flex:none}
+.pan{display:flex;flex-direction:column}.pan .hd{padding:0 0 10px}.pan .ft{position:sticky;bottom:-24px;margin:16px -22px -24px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.pan .ft:empty{display:none}.pan .ft{background:#1d201e}
+/* --- segmented controls --- */
+.seg{gap:0;flex-wrap:nowrap}.seg button{flex:1;min-width:0;padding:8px 10px;margin-left:-1px}.seg button:first-child{margin-left:0}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px;margin-top:6px}
+#stOpts,#aiOpts{display:contents}.og .row{margin:4px 0 6px}
+/* --- main menu hub --- */
+.hub{max-width:640px}
+.hubTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 16px;flex-wrap:wrap;margin-bottom:12px}.hubTop .sub{margin:0}.hubTop>div:first-child{flex:1 1 280px}.hub h1{white-space:nowrap}
+.chips{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chips .rank{margin:0;width:210px;padding:6px 10px}.chips .rank span{font-size:12px}
+.chip{padding:4px 10px;border:1px solid var(--ln);background:rgba(0,0,0,.3);font:500 14px var(--b);color:var(--y);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;padding:12px;text-align:left;transition:transform .12s,background .12s,border-color .12s,box-shadow .12s}
+.tile .ico{width:28px;height:28px;color:var(--y);margin-bottom:2px}.tile.pri .ico{color:#15130a}
+.tile b{font:400 16px/1.1 var(--d);letter-spacing:.03em}
+.tile small{font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--mut);line-height:1.3}.tile.pri small{color:#3d3210}
+.tile.big{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;min-height:88px;padding:16px 20px}.tile.big .ico{width:44px;height:44px;stroke-width:1.8}.tile.big b{display:block;font-size:26px}.tile.big small{font-size:14px}
+.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.dock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:66px;padding:8px 4px;font-size:13px}.dock b{font-weight:500;white-space:nowrap}.dock .ico{color:var(--y)}
+.hubFt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:12px}.hubFt .hint{margin:0;font-size:12px}
+.lnk{min-height:32px;padding:2px 8px;background:none!important;border:0!important;color:var(--mut);font-size:12px;text-decoration:underline;text-underline-offset:3px}.lnk:hover{color:var(--y)}
+body.touch .tile[data-go=split]{display:none}body.touch #ctlHint{visibility:hidden}
+body.touch .tiles .tile:last-child{grid-column:span 2}
+#tutOffer{margin:0 0 10px}
+/* --- setup: track picture cards --- */
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
+.tcard{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 8px;text-align:left;text-transform:none;letter-spacing:0;transition:transform .12s,border-color .12s}
+.tcard .tsvg{display:block;width:100%;height:auto;aspect-ratio:5/3;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--g) 45%,#20231f),#1a1c1b 85%);border:1px solid rgba(0,0,0,.5)}
+.tsvg path{fill:none;stroke-linejoin:round}.tsvg .r{stroke:#0d0f10;stroke-width:7}.tsvg .c{stroke:#d9d4c4;stroke-width:3}.tsvg circle{fill:var(--y);stroke:#0d0f10;stroke-width:1.5}
+.tcard b{font:400 13px/1.2 var(--d);letter-spacing:.03em;text-transform:uppercase;margin-top:4px}
+.tcard small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);min-height:16px}.tcard small .ico{width:14px;height:14px}
+.tcard.sel .tsvg{border-color:var(--y)}.tcard.sel .c{stroke:var(--y)}.tcard:hover:not(:disabled){transform:translateY(-2px)}
+.tcard:disabled .tsvg{filter:grayscale(1) brightness(.6)}
+/* --- results banner --- */
+.place{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:10px 16px;border:1px solid var(--ln);border-left:6px solid var(--pc,var(--rv));background:linear-gradient(90deg,color-mix(in srgb,var(--pc,#5b6266) 22%,transparent),transparent 70%)}
+.place b{font:400 52px/1 var(--d);color:var(--pc,var(--ink))}.place span{font:500 18px var(--b);text-transform:uppercase;letter-spacing:.1em}.place small{display:block;font-size:13px;color:var(--mut);letter-spacing:.04em}
+.place.p1{--pc:#f2b31b}.place.p2{--pc:#c9cfd6}.place.p3{--pc:#c98a4b}.place.p0{--pc:#8fae5a}
+/* --- motion --- */
+@keyframes scrIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes panIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.ov.on>.box{animation:scrIn .18s ease-out}.ov.on>.pan{animation:panIn .18s ease-out}
+@media(prefers-reduced-motion:reduce){.ov.on>.box,.ov.on>.pan{animation:none}.tile,.tcard{transition:none}}
+button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 0 0 5px rgba(242,179,27,.18)}
+/* --- small screens --- */
+@media(max-width:700px){.hd{padding:16px 16px 10px}.bd{padding:0 16px 12px}.ft{padding:10px 16px 12px}.tabs{padding:0 16px}.tile.big b{font-size:22px}}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}body.touch .tiles .tile:last-child{grid-column:1/-1}.dock b{font-size:11px}.chips{align-items:flex-start}.ftInfo{flex-basis:100%}.go{flex:1}}
+@media(max-height:520px){.ov{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}.ov:has(.scr) .box.scr{max-height:calc(100dvh - 20px - env(safe-area-inset-top))}
+ .hub{max-width:none;padding:14px 16px 12px}.hub h1{font-size:28px}.hub .sub{font-size:11px}.hubTop{margin-bottom:8px}
+ .tiles{grid-template-columns:repeat(8,1fr);gap:6px}.tile{min-height:70px;padding:8px;gap:2px}.tile small{display:none}.tile b{font-size:11px;letter-spacing:0;overflow-wrap:anywhere}.tile .ico{width:22px;height:22px}
+ .tile.big{grid-column:span 2;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;min-height:70px}.tile.big .ico{width:26px;height:26px}.tile.big b{font-size:16px}
+ body.touch .tiles{grid-template-columns:repeat(7,1fr)}body.touch .tiles .tile:last-child{grid-column:auto}
+ .dock{margin-top:6px}.dock button{flex-direction:row;justify-content:center;min-height:44px;gap:8px}.hubFt{margin-top:6px}
+ .hd{padding:12px 16px 8px}.ft{padding:8px 16px}.ftInfo{font-size:12px}.go{min-height:44px}.tcards{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="hudwrap"></div>
 <div id="tut" hidden role="status" aria-live="polite"><small>TUTORIAL · <span id="tutN"></span></small><p id="tutP"></p><button id="tutSkip">Skip tutorial</button></div>
 <div id="touch" hidden><div class="zone" id="tzl"></div><div class="zone" id="tzr"></div><div class="joy" id="tjoy"><i></i></div><div class="joy" id="taim"><i></i></div>
 <button class="tb" id="tfire">Fire</button><button class="tb" id="titem">Item</button><button class="tb sm" id="tpause">Pause</button><button class="tb sm" id="tcam">Cam</button></div>
-<div class="ov on" id="main"><div class="box">
-<h1>The Iron <span>Circuit</span></h1><p class="sub">Armored racing. Out-drive them, or shell them off the line.</p>
-<div id="mRank"></div>
+<div class="ov on" id="main"><div class="box hub">
+<header class="hubTop"><div><h1>The Iron <span>Circuit</span></h1><p class="sub">Armored racing. Out-drive them, or shell them off the line.</p></div>
+<div class="chips"><div id="mRank"></div><span class="chip" id="money"></span></div></header>
 <div id="tutOffer" hidden><p>New to the Circuit? Learn the controls in one short guided lap.</p><div class="row"><button class="pri" data-go="tut">Start tutorial</button><button id="tutNo">No thanks</button></div></div>
-<div class="menu">
-<button class="pri" data-go="quick">Quick race</button>
-<button data-go="champ">Championship</button>
-<button data-go="trial">Time trial</button>
-<button data-go="combat">Combat race</button>
-<button data-go="free">Free roam</button>
-<button data-go="split">Split screen (2 players)</button>
-<div class="duo"><button data-go="garage">Garage</button><button data-go="shop">Shop</button></div>
-<div class="duo"><button data-go="contracts" id="mCt">Contracts</button><button data-go="settings">Settings</button></div>
-<div class="duo"><button data-go="tut">Tutorial</button><button data-go="credits">Credits</button></div>
-</div>
-<p class="hint" id="money"></p><div id="mt" role="status" aria-live="polite"></div>
-<p class="hint" id="ctlHint">Drive W A S D · aim with mouse · fire click or Space · item E · camera C · pause Esc. Gamepads work too.</p>
+<nav class="tiles">
+<button class="tile big pri" data-go="quick"><svg data-i="flag"></svg><span><b>Quick race</b><small>Pick a circuit and a tank, then go.</small></span></button>
+<button class="tile" data-go="champ"><svg data-i="cup"></svg><b>Championship</b><small>Three-race cups</small></button>
+<button class="tile" data-go="trial"><svg data-i="clock"></svg><b>Time trial</b><small>Beat the clock</small></button>
+<button class="tile" data-go="combat"><svg data-i="aim"></svg><b>Combat race</b><small>Points for takedowns</small></button>
+<button class="tile" data-go="free"><svg data-i="map"></svg><b>Free roam</b><small>Drive and explore</small></button>
+<button class="tile" data-go="split"><svg data-i="split"></svg><b>Split screen</b><small>Two players, one keyboard</small></button>
+<button class="tile" data-go="tut"><svg data-i="help"></svg><b>Tutorial</b><small>One guided lap</small></button>
+</nav>
+<nav class="dock">
+<button data-go="garage"><svg data-i="wrench"></svg><b>Garage</b></button>
+<button data-go="shop"><svg data-i="crate"></svg><b>Shop</b></button>
+<button data-go="contracts" id="mCt"><svg data-i="doc"></svg><b>Contracts</b></button>
+<button data-go="settings"><svg data-i="gear"></svg><b>Settings</b></button>
+</nav>
+<footer class="hubFt"><p class="hint" id="ctlHint">Drive W A S D · aim with mouse · fire click or Space · item E · camera C · pause Esc. Gamepads work too.</p><button class="lnk" data-go="credits">Credits</button></footer>
+<div id="mt" role="status" aria-live="polite"></div>
 </div></div>
-<div class="ov" id="cups"><div class="box">
-<h2>Championship</h2><p class="hint">Three races per cup on fixed circuits. Points decide the cup, and a cup in progress is saved.</p>
-<div id="cupList"></div>
-<div class="row"><button data-go="back">Back</button></div>
+<div class="ov" id="cups"><div class="box scr">
+<header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Championship</h2></header>
+<div class="bd"><p class="hint">Three races per cup on fixed circuits. Points decide the cup, and a cup in progress is saved.</p>
+<div id="cupList"></div></div>
 </div></div>
-<div class="ov" id="setup"><div class="box">
-<h2 id="stTitle">Quick race</h2>
+<div class="ov" id="setup"><div class="box scr wide">
+<header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2 id="stTitle">Quick race</h2></header>
+<div class="bd">
 <div id="stInfo"></div>
-<div id="stTrack"><label>Track</label><div class="row" id="trk"></div></div>
-<div id="mirW"><label>Mirror mode</label><div class="row" id="mir"></div></div>
+<div id="stTrack"><label>Track</label><div class="tcards" id="trk"></div></div>
 <label>Tank (player 1)</label><div class="row" id="tk1"></div>
 <div id="p2w"><label>Tank (player 2)</label><div class="row" id="tk2"></div></div>
 <div id="tkStats"></div>
+<div class="ogrid">
+<div class="og" id="mirW"><label>Mirror</label><div class="row seg" id="mir"></div></div>
 <div id="stOpts">
-<label>Laps</label><div class="row" id="laps"></div>
-<div id="aiOpts"><label>Difficulty</label><div class="row" id="diff"></div>
-<label>Opponents</label><div class="row" id="aic"></div>
-<label>Rubber-banding</label><div class="row" id="rb"></div></div>
+<div class="og"><label>Laps</label><div class="row seg" id="laps"></div></div>
+<div id="aiOpts"><div class="og"><label>Difficulty</label><div class="row seg" id="diff"></div></div>
+<div class="og"><label>Opponents</label><div class="row seg" id="aic"></div></div>
+<div class="og"><label>Rubber-banding</label><div class="row seg" id="rb"></div></div></div>
+</div></div>
 </div>
-<div class="row"><button class="pri" id="goRace">Start</button><button data-go="back">Back</button></div>
+<footer class="ft"><span class="ftInfo" id="stSum"></span><button class="pri go" id="goRace">Start race<kbd>Enter</kbd></button></footer>
 </div></div>
 <div class="ov stg" id="garage"><div class="pan">
-<h2>Garage</h2><p class="sub" id="gMoney"></p><div class="row" id="gTabs"></div><div id="gBody"></div>
-<div class="row" style="margin-top:16px"><button class="pri" id="gUse">Use this tank</button><button data-go="back" id="gBack">Back</button></div>
+<header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Garage</h2></header><p class="sub" id="gMoney"></p><div class="row" id="gTabs"></div><div id="gBody"></div>
+<footer class="ft"><button class="pri" id="gUse">Use this tank</button></footer>
 </div></div>
 <div class="ov stg" id="shop"><div class="pan">
-<h2>Shop</h2><p class="sub" id="sMoney"></p><div class="row" id="sTabs"></div><div id="sStats"></div><div id="sBody"></div>
-<div class="row" style="margin-top:16px"><button data-go="back">Back</button></div>
+<header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Shop</h2></header><p class="sub" id="sMoney"></p><div class="row" id="sTabs"></div><div id="sStats"></div><div id="sBody"></div>
 </div></div>
 <div id="stage" hidden><div id="stTag"></div><div class="stSel"><button class="arw" data-tk="-1" aria-label="Previous tank">‹</button><div id="stNames"></div><button class="arw" data-tk="1" aria-label="Next tank">›</button></div></div>
-<div class="ov" id="settings"><div class="box">
-<h2>Settings</h2>
-<label>Quality</label><div class="row" id="qual"></div>
-<label>Master volume</label><input type="range" id="mvol" min="0" max="1" step=".05">
+<div class="ov" id="settings"><div class="box scr">
+<header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Settings</h2></header>
+<div class="row tabs" id="setTabs" role="tablist"><button class="opt sel" data-st="0">General</button><button class="opt" data-st="1">Audio</button><button class="opt" data-st="2">Controls</button></div>
+<div class="bd">
+<section data-st="0"><label>Quality</label><div class="row seg" id="qual"></div>
+<label>Default camera</label><div class="row seg" id="camd"></div>
+<label>Progress</label><div class="row"><button id="rst">Reset progress</button></div></section>
+<section data-st="1" hidden><label>Master volume</label><input type="range" id="mvol" min="0" max="1" step=".05">
 <label>Effects volume</label><input type="range" id="vol" min="0" max="1" step=".05">
-<label>Music volume</label><input type="range" id="mus" min="0" max="1" step=".05">
-<label>Default camera</label><div class="row" id="camd"></div>
-<label>Steering sensitivity</label><input type="range" id="sens" min=".6" max="1.4" step=".05">
-<label>Aim assist</label><div class="row" id="aa"></div>
-<div id="tset"><label>Touch stick size</label><div class="row" id="tsz"></div></div>
+<label>Music volume</label><input type="range" id="mus" min="0" max="1" step=".05"></section>
+<section data-st="2" hidden><label>Steering sensitivity</label><input type="range" id="sens" min=".6" max="1.4" step=".05">
+<label>Aim assist</label><div class="row seg" id="aa"></div>
+<div id="tset"><label>Touch stick size</label><div class="row seg" id="tsz"></div></div>
 <div id="kset"><h3>Player 1 keys</h3><div class="keys" id="k1"></div>
 <h3>Player 2 keys</h3><div class="keys" id="k2"></div>
-<p class="hint">Click a binding, then press the new key. Gamepad: RT drive, LT reverse, left stick steer, right stick aim, A/RB fire, X item, Y camera, Start pause.</p></div>
-<div class="row"><button data-go="back">Back</button><button id="rst">Reset progress</button></div>
+<p class="hint">Click a binding, then press the new key. Gamepad: RT drive, LT reverse, left stick steer, right stick aim, A/RB fire, X item, Y camera, Start pause.</p></div></section>
+</div>
 </div></div>
-<div class="ov" id="contracts"><div class="box"><h2>Contracts</h2><p class="sub">Three new orders every day. Complete them in any mode, then claim the pay here.</p>
-<div id="ctBody"></div><div class="row"><button data-go="back">Back</button></div></div></div>
-<div class="ov" id="credits"><div class="box cred"><h2>Credits</h2>
+<div class="ov" id="contracts"><div class="box scr"><header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Contracts</h2></header><div class="bd"><p class="sub">Three new orders every day. Complete them in any mode, then claim the pay here.</p>
+<div id="ctBody"></div></div></div></div>
+<div class="ov" id="credits"><div class="box scr cred"><header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Credits</h2></header><div class="bd">
 <h3><b>Game Design &amp; Development</b></h3><p>Created by the developer of The Iron Circuit.</p>
 <h3><b>AI-Assisted Development</b></h3><p>Claude, by Anthropic</p>
 <h3><b>Engine &amp; Libraries</b></h3><p><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r128 by Ricardo Cabello (mrdoob) and contributors <small>· MIT License</small></p>
 <h3><b>Fonts</b></h3><p>Black Ops One by James Grieshaber, Eben Sorkin <small>· Google Fonts · SIL Open Font License 1.1</small></p><p>Oswald by Vernon Adams, Kalapi Gajjar, Cyreal <small>· Google Fonts · SIL Open Font License 1.1</small></p>
 <h3><b>Audio</b></h3><p>All music and sound effects are synthesized live in the browser with the Web Audio API. No recorded samples.</p>
 <h3><b>Special Thanks</b></h3><p>Every tank commander who takes to the circuit.</p>
-<div class="row" style="margin-top:16px"><button data-go="back">Back</button></div></div></div>
+</div></div></div>
 <div class="ov" id="pause"><div class="box"><h2>Paused</h2><div class="menu">
 <button class="pri" id="pRes">Resume</button><button id="pRst">Restart</button><button id="pTrk" hidden>Change track</button><button id="pPos" hidden>Reset position</button><button id="pQuit">Quit to menu</button></div></div></div>
-<div class="ov" id="results"><div class="box"><h2 id="rTitle">Results</h2><div id="rBody"></div>
-<div class="row" id="rBtns"></div></div></div>
+<div class="ov" id="results"><div class="box scr wide"><header class="hd"><h2 id="rTitle">Results</h2></header><div class="bd" id="rBody"></div>
+<footer class="ft" id="rBtns"></footer></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -378,6 +460,15 @@ const cupOf=id=>CUPS.find(c=>c.id==id),cupTrack=R=>TRACKS.findIndex(t=>t.id==R[0
 // launch cfg for race cfg.champ.i of its cup
 function cupCfg(cfg){const R=cupOf(cfg.cup).r[cfg.champ.i];return{...cfg,track:cupTrack(R),mir:R[1]?1:0}}
 const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][1])i++;return i};
+// ---------- UI icons (24px stroke paths) ----------
+const O=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const ICO={back:'M15 5l-7 7 7 7',flag:'M5 21V3M5 4h12l-3 4.5 3 4.5H5',cup:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 5M17 6h3a3 3 0 0 1-3 5M12 14v4M8 21h8M9 18h6',
+ clock:O(12,13,8)+'M12 13V9M10 2h4M12 2v3',aim:O(12,12,7)+O(12,12,1.5)+'M12 1v6M12 17v6M1 12h6M17 12h6',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+ split:'M3 5h8v14H3zM13 5h8v14h-8z',help:O(12,12,9)+'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7V14M12 17v.5',
+ wrench:'M14.5 6.5a4 4 0 0 0-5 5L3 18l3 3 6.5-6.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z',crate:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
+ doc:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',gear:'M4 6h3M11 6h9M4 12h9M17 12h3M4 18h1M9 18h11'+O(9,6,2)+O(15,12,2)+O(7,18,2),lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4'};
+const ico=n=>`<svg class=ico viewBox="0 0 24 24" aria-hidden=true><path d="${ICO[n]}"/></svg>`;
+$$('svg[data-i]').forEach(e=>e.outerHTML=ico(e.dataset.i));
 const mdl=t=>t?`<i class=md style="--c:${MCOL[t]}" title="${MEDAL[t]} medal"></i>`:'';
 function rankHTML(){const i=rankOf(S.xp),a=RANKS[i][1],b=RANKS[i+1],f=b?(S.xp-a)/(b[1]-a):1;
  return`<div class=rank><span><b>${RANKS[i][0]}</b><small>${b?`${S.xp-a} / ${b[1]-a} XP to ${b[0]}`:`${S.xp} XP · top rank`}</small></span><div class=xpb><i style="width:${f*100}%"></i></div></div>`}
@@ -1221,6 +1312,7 @@ function startRace(cfg){
 const keys={};let mouse={x:0,y:0,on:0,dn:0},lastPad=[{},{}];
 addEventListener('keydown',e=>{audioInit();dev='kb';if(bindTarget){setBind(e.code);e.preventDefault();return}keys[e.code]=1;
  if(ST.on&&e.target.tagName!='INPUT'&&stKey(e.code,e.shiftKey)){e.preventDefault();return}
+ if(!ST.on&&(!G||G.paused)&&/^Arrow/.test(e.code)&&e.target.tagName!='INPUT'&&$('.ov.on')){navMove(e.code);e.preventDefault();return}
  if(e.code=='Escape'&&!G){const b=$('.ov.on [data-go=back]');if(b){b.click();return}}
  if(e.code=='Escape'&&G&&!G.end)togglePause();
  if(G&&!G.paused){for(const [k,t] of G.hum.entries()){const b=S.keys[k];if(e.code==b.cam)cams[k].mode^=1;if(e.code==b.item)t.inp.item=1}}
@@ -1566,6 +1658,7 @@ $('#tutNo').onclick=()=>{sfx('back');S.tutDone=1;save();mainRender()};
 let lastT=performance.now(),acc=0,hudT=0;
 function frame(now){requestAnimationFrame(frame);let rdt=Math.min(.1,(now-lastT)/1000);lastT=now;
  if(ST.on){stageFrame(rdt);return}
+ if(!G||G.paused)padNav();
  if(!G){menuScene(rdt);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);sky.position.copy(mcam.position);R.render(scene,mcam);return}
  if(!G.paused){G.ts=G.slow>0?.25:1;if(G.slow>0)G.slow-=rdt;acc+=rdt*G.ts;readInputs(rdt);const dt=1/60;let n=0;
   while(acc>=dt&&n++<6){acc-=dt;
@@ -1643,7 +1736,9 @@ function showResults(){const C=G.cfg,ord=raceOrder();
  if(C.mode=='tut'){tutEnd();return}
  const p=G.hum[0],pi=ord.indexOf(p),rw=raceRewards(C,ord,p,pi);
  if(C.mode!='trial'&&ord[0].pi>=0){const w=S.stats.winsByTrack;w[TR.id]=(w[TR.id]||0)+1;unlockCheck()}
- let html=`<table><tr><th>#</th><th>Tank</th><th>Time</th><th>Best lap</th><th>KOs</th>${C.mode=='combat'?'<th>Pts</th>':''}</tr>`+
+ const pn=['1st','2nd','3rd'][pi]||`${pi+1}th`,pv=!p.fin?'Did not finish':C.mode=='trial'?'Best lap':pi==0?'Victory':pi<3?'Podium finish':'Finished';
+ let html=`<div class="place p${C.mode=='trial'?0:pi+1}"><b>${C.mode=='trial'?fmt(p.best):p.fin?pn:'DNF'}</b><span>${pv}<small>${trName(TR.key)}${C.mode=='champ'?' · '+cupOf(C.cup).n:''}</small></span></div>`;
+ html+=`<table><tr><th>#</th><th>Tank</th><th>Time</th><th>Best lap</th><th>KOs</th>${C.mode=='combat'?'<th>Pts</th>':''}</tr>`+
  ord.map((t,i)=>`<tr class="${t.pi>=0?'me':''}"><td>${i+1}</td><td>${t.name} · ${t.st.name}</td><td>${t.fin?fmt(t.ft):`DNF <small>+${lapsLeft(t).toFixed(1)} lap</small>`}</td><td>${fmt(t.best)}</td><td>${t.kills}</td>${C.mode=='combat'?`<td>${t.pts}</td>`:''}</tr>`).join('')+'</table>';
  html+=G.hum.map(h=>`<p><b>${h.name}:</b> accuracy ${h.shots?Math.round(100*h.hits/h.shots):0}% (${h.hits}/${h.shots}) · takedowns ${h.kills} · best lap ${fmt(h.best)}</p>`).join('');
  const btn=[];let chH='';
@@ -1685,16 +1780,16 @@ function champQuit(id){const rb=$('#rBtns'),old=[...rb.children];rb.innerHTML='<
 
 /* ---------- menus ---------- */
 let mode='quick',mir=0,selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,aiN=6,rbOn=true,garageBack=null;
-function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$('#tut').hidden=!(G?.tut&&!id);$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: $${S.money}`;if(id=='main')mainRender()}
+function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$('#tut').hidden=!(G?.tut&&!id);$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: $${S.money}`;if(id=='main')mainRender();if(id&&!TOUCH)$(`#${id} .pri`)?.focus({preventScroll:true})}
 function toMenu(){if(G){G.bettys.forEach(killBetty);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);if(G.fr)scene.remove(G.fr.g);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
  buildWorld(0);show2('main')}
 function launch(cfg){startRace(cfg)}
-function mainRender(){$('#mRank').innerHTML=rankHTML();$('#tutOffer').hidden=!!(S.tutDone||S.xp);const n=ctReady();$('#mCt').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
+function mainRender(){$('#mRank').innerHTML=rankHTML();$('#tutOffer').hidden=!!(S.tutDone||S.xp);const n=ctReady();$('#mCt b').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
 function ctRender(){ctSync();$('#ctBody').innerHTML=S.ct.L.map((c,i)=>{const D=CTK[c.k],done=c.p>=D.g;
  return`<div class="ct ${c.c?'cl':''}"><span><b>${D.n}</b><small>Pay $${D.$} · ${D.x} XP · ${c.p}/${D.g}</small><div class=xpb><i style="width:${100*c.p/D.g}%"></i></div></span>${c.c?'<em>✓ Claimed</em>':`<button data-cl=${i} ${done?'class=pri':'disabled'}>${done?'Claim':'In progress'}</button>`}</div>`}).join('')+rankHTML()}
 $('#contracts').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const c=S.ct.L[+b.dataset.cl],D=CTK[c.k];if(c.c||c.p<D.g)return;
  c.c=1;S.money+=D.$;const news=[];addXP(D.x,news);save();sfx(news.length?'rank':'buy');mToast([`Contract paid: +$${D.$}, +${D.x} XP`,...news.map(n=>n.replace(/<[^>]+>/g,''))].join(' · '));ctRender();$('#money').textContent=`Bank: $${S.money}`;$('#contracts [data-go=back]').focus()});
-function opts(el,items,cur,cb,dis){const e=$(el);e.innerHTML=items.map((l,i)=>`<button class="opt ${i==cur?'sel':''}" ${dis&&dis(i)?'disabled':''} data-i=${i}>${l}</button>`).join('');e.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;sfx('sel');cb(+b.dataset.i);renderSetup()}}
+function opts(el,items,cur,cb,dis){const e=$(el);e.innerHTML=items.map((l,i)=>`<button class="opt ${i==cur?'sel':''}" ${dis&&dis(i)?'disabled':''} data-i=${i}>${l}</button>`).join('');e.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;sfx('sel');cb(+b.dataset.i);renderSetup();$(`${el} [data-i="${b.dataset.i}"]`)?.focus()}}
 // cup picker: one card per cup with its symbol, circuits, trophies per difficulty, and resume / abandon for a cup in progress
 let selCup=CUPS[0].id;
 const troHTML=c=>{const T=S.cups[c.id]||[];return DIFF.map((d,j)=>`<span class="tro ${T[j]==1?'on':''}">${T[j]?'🏆':'·'} ${d.n}: ${T[j]?placeName(T[j]-1):'not won'}</span>`).join(' ')};
@@ -1717,11 +1812,23 @@ function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race
  $('#stTrack').style.display=$('#mirW').style.display=m=='champ'?'none':'';$('#p2w').style.display=m=='split'?'':'none';$('#aiOpts').style.display=m=='trial'?'none':'';$('#stOpts').style.display=m=='free'?'none':'';
  const tl=i=>!S.tracks.includes(TRACKS[i].id),kl=i=>!S.tanks.includes(TANKS[i].id);
  const tk=t=>trKey(t.id,mir);opts('#mir',['Off','On'],mir,i=>mir=i);
- opts('#trk',TRACKS.map((t,i)=>t.name+(mir?' (Mirror)':'')+(tl(i)?' (locked)':'')+(m=='trial'&&S.best[tk(t)]?` · ${fmt(S.best[tk(t)].t)}`:'')+mdl(S.med[m]?.[tk(t)])),selTrack,i=>selTrack=i,tl);
+ trkCards(tl,tk,m);
  opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
  $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;
- opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i)}
+ opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i);
+ $('#stSum').textContent=setupSum(m)}
+// one-line recap of the current choices, shown beside the Start button
+function setupSum(m){const tn=TANKS[selTank[0]].name,c=m=='champ'?cupOf(selCup).n:TRACKS[selTrack].name+(mir?' (Mirror)':'');
+ return[c,m=='split'?`${tn} vs ${TANKS[selTank[1]].name}`:tn,m=='free'?'':`${laps} lap${laps>1?'s':''}`,m=='trial'||m=='free'?'':DIFF[diff].n].filter(Boolean).join(' · ')}
+// circuit outline thumbnail from a track's control points (closed Catmull-Rom curve); mirror flips it
+function trkSVG(t,mi){const P=t.pts.map(([x,z])=>[mi?-x:x,z]),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),z0=Math.min(...zs),w=Math.max(...xs)-x0,h=Math.max(...zs)-z0,k=Math.min(84/w,46/h);
+ const Q=P.map(([x,z])=>[50+(x-x0-w/2)*k,30+(z-z0-h/2)*k]),n=Q.length,f=v=>v.toFixed(1);let d=`M${f(Q[0][0])},${f(Q[0][1])}`;
+ for(let i=0;i<n;i++){const a=Q[(i+n-1)%n],b=Q[i],c=Q[(i+1)%n],e=Q[(i+2)%n];d+=`C${f(b[0]+(c[0]-a[0])/6)},${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)},${f(c[1]-(e[1]-b[1])/6)} ${f(c[0])},${f(c[1])}`}
+ return`<svg class=tsvg viewBox="0 0 100 60" aria-hidden=true><path class=r d="${d}Z"/><path class=c d="${d}Z"/><circle cx=${f(Q[0][0])} cy=${f(Q[0][1])} r=3.2 /></svg>`}
+function trkCards(tl,tk,m){const e=$('#trk');e.innerHTML=TRACKS.map((t,i)=>{const lk=tl(i),b=m=='trial'&&S.best[tk(t)],md=mdl(S.med[m]?.[tk(t)]);
+  return`<button class="tcard ${i==selTrack?'sel':''}" data-i=${i} ${lk?'disabled':''} style="--g:#${t.gc.toString(16).padStart(6,'0')}">${trkSVG(t,mir)}<b>${t.name}</b><small>${lk?`${ico('lock')} Locked`:[b&&fmt(b.t),md].filter(Boolean).join(' ')||'&nbsp;'}</small></button>`}).join('');
+ e.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;sfx('sel');selTrack=+b.dataset.i;renderSetup();$(`#trk [data-i="${b.dataset.i}"]`)?.focus()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;audioInit();sfx(g=='back'?'back':'sel');
  if(g=='back'){if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}if(mode=='champ'&&$('#setup').classList.contains('on')){cupsRender();show2('cups');return}show2('main');return}
  if(g=='champ'){mode=g;cupsRender();show2('cups');return}
@@ -1766,7 +1873,17 @@ function stageFrame(dt){const m=ST.m;if(!m)return;padNav();ST.idle+=dt;
 // pads: LB/RB tank, LT/RT tab, d-pad up/down focus, A press, B back
 let padOn=0;const PB=[];addEventListener('gamepadconnected',()=>padOn=1);
 function padNav(){if(!padOn||!navigator.getGamepads)return;const gp=navigator.getGamepads();let p=null;for(let i=0;i<gp.length;i++)if(gp[i]){p=gp[i];break}if(!p)return;
- for(const b of[0,1,4,5,6,7,12,13]){const on=p.buttons[b]&&p.buttons[b].pressed;if(on&&!PB[b])stKey({0:'Enter',1:'Escape',4:'KeyQ',5:'KeyE',6:'PageUp',7:'PageDown',12:'ArrowUp',13:'ArrowDown'}[b],0,1);PB[b]=on}}
+ for(const b of[0,1,4,5,6,7,9,12,13,14,15]){const on=p.buttons[b]&&p.buttons[b].pressed;if(on&&!PB[b])menuKey({0:'Enter',1:'Escape',4:'KeyQ',5:'KeyE',6:'PageUp',7:'PageDown',9:'Escape',12:'ArrowUp',13:'ArrowDown',14:'ArrowLeft',15:'ArrowRight'}[b]);PB[b]=on}}
+// pad press in a menu: the garage / shop stage has its own keys; elsewhere d-pad moves focus, A selects, B / Start backs out or resumes
+function menuKey(code){if(ST.on)return stKey(code,0,1);if(/^Arrow/.test(code))return navMove(code);
+ if(code=='Enter')return document.activeElement?.click?.();
+ if(code=='Escape'){if(G?.paused&&$('#pause').classList.contains('on'))return togglePause();$('.ov.on [data-go=back]')?.click()}}
+// spatial focus: nearest visible button in the pressed direction (within a ~56° cone; cross-axis distance weighs double)
+function navMove(code){const L=$$('.ov.on button:not(:disabled)').filter(b=>b.offsetParent&&!b.closest('[hidden]')),a=document.activeElement;if(!L.length)return;
+ if(!L.includes(a)){(L.find(b=>b.classList.contains('pri'))||L[0]).focus();return}
+ const r=a.getBoundingClientRect(),[dx,dy]={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[code];let best=null,bs=1e9;
+ for(const b of L){if(b==a)continue;const q=b.getBoundingClientRect(),x=q.x+q.width/2-r.x-r.width/2,y=q.y+q.height/2-r.y-r.height/2,f=x*dx+y*dy,c=Math.abs(dx?y:x),sc=f+2*c;if(f>4&&c<f*1.5&&sc<bs){bs=sc;best=b}}
+ if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});sfx('hov')}}
 function stKey(code,sh,pad){if(code=='Escape'){const b=$('.ov.on [data-go=back]');b&&b.click();return 1}
  if(code=='KeyQ'||code=='KeyE'||code=='ArrowLeft'||code=='ArrowRight'){stTank(code=='KeyQ'||code=='ArrowLeft'?-1:1);return 1}
  if(code=='Tab'||code=='PageUp'||code=='PageDown'){const n=ST.menu=='garage'?4:3;ST.tab[ST.menu]=(ST.tab[ST.menu]+(code=='PageUp'||sh?n-1:1))%n;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender();return 1}
@@ -1781,7 +1898,7 @@ function stRender(){const ci=ST.ci,id=TANKS[ci].id,lk=!S.tanks.includes(id);stBu
 function tabs(el,L,cur){$(el).innerHTML=L.map((n,i)=>`<button class="opt ${i==cur?'sel':''}" data-tab=${i}>${n}</button>`).join('')}
 const sw=(c,on,a,lab)=>`<button class="sw ${on?'sel':''}" style="background:${c||'repeating-linear-gradient(45deg,#555 0 6px,#333 6px 12px)'}" ${a} aria-label="${lab}"></button>`;
 function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),tb=ST.tab.garage;tabs('#gTabs',['Paint','Decals','Upgrades','Stats'],tb);$('#gUse').disabled=lk||id==S.lastTank;
- $('#gUse').textContent=id==S.lastTank?'✓ In use':'Use this tank';$('#gBack').textContent=garageBack?'Back to results':'Back';
+ $('#gUse').textContent=id==S.lastTank?'✓ In use':'Use this tank';$('#garage .bk span').textContent=garageBack?'Results':'Back';
  if(lk){$('#gBody').innerHTML=`<p class=hint>🔒 ${TANKS[ST.ci].name} is locked. ${LOCKC[id]||''}.</p>`;return}const own=k=>S.own.includes(k),u=upOf(l);let h='';
  if(tb==0)h=`<h3>Primary</h3><div class=row>${[...PAINTS,...[...COS,...UNL].filter(c=>c.t=='p'&&own(c.k)).map(c=>c.v)].map(c=>sw(c,c==l.p,`data-p="${c}"`,'Paint '+c)).join('')}</div>
   ${UNL.some(c=>c.t=='p'&&!own(c.k))?`<h3>Reward paints</h3><div class=row>${UNL.filter(c=>c.t=='p'&&!own(c.k)).map(c=>sw(c.v,0,`disabled title="${c.n}: ${c.w}"`,`Locked: ${c.n}. ${c.w}`)).join('')}</div><p class=hint>Locked: earn these through ranks, medals and cup wins.</p>`:''}
@@ -1834,6 +1951,8 @@ function renderSettings(){opts('#qual',['Low','Medium','High'],S.q,i=>{S.q=i;sav
  const L={up:'Forward',down:'Reverse',left:'Steer left',right:'Steer right',fire:'Fire',item:'Use item',tl:'Turret left',tr:'Turret right',cam:'Camera'};
  [0,1].forEach(p=>$('#k'+(p+1)).innerHTML=Object.keys(L).map(k=>`<button data-b="${p},${k}" class="${bindTarget==p+','+k?'sel':''}">${L[k]}: ${bindTarget==p+','+k?'press a key…':S.keys[p][k].replace(/^Key|^Digit/,'')}</button>`).join(''))}
 function setBind(code){const [p,k]=bindTarget.split(',');if(code!='Escape'){S.keys=JSON.parse(JSON.stringify(S.keys));S.keys[p][k]=code;save()}bindTarget=null;renderSettings()}
+const setTab=i=>{$$('#setTabs [data-st]').forEach(b=>b.classList.toggle('sel',b.dataset.st==i));$$('#settings section').forEach(x=>x.hidden=x.dataset.st!=i)};
+$('#setTabs').onclick=e=>{const b=e.target.closest('[data-st]');if(b){sfx('sel');setTab(b.dataset.st)}};
 $('#settings').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){bindTarget=b.dataset.b;renderSettings()}});
 $('#sens').oninput=e=>{S.sens=+e.target.value;save()};
 const applyTsz=()=>document.documentElement.style.setProperty('--js',[100,130,160][S.tsz]+'px');
