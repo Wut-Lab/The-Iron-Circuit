@@ -308,7 +308,7 @@ const KEYDEF=[{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',item:
 {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',fire:'Slash',item:'Period',tl:'KeyN',tr:'KeyM',cam:'Comma'}];
 const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1,xp:0,med:{},tro:{},ct:null,tutDone:0,tutPaid:0};
 let S;try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('ironCircuit1')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
-for(const k of['wisp','tempest','rabbit'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast','forest','oval','yard','harbor'])S.tracks.includes(k)||S.tracks.push(k);
+for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast','forest','oval','yard','harbor'])S.tracks.includes(k)||S.tracks.push(k);
 const save=()=>{try{localStorage.setItem('ironCircuit1',JSON.stringify(S))}catch(e){}};
 for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};S.xp=+S.xp||0;for(const k of['med','tro'])if(typeof S[k]!='object'||!S[k])S[k]={};
 
@@ -355,7 +355,7 @@ PARTS=[{k:'arm',lv:1,n:'side armor plates',b:c=>{for(const s of[-1,1])c.B.a(c.bo
  {k:'rea',lv:1,n:'hex plate panels',b:c=>{for(const s of[-1,1])for(let i=0;i<3;i++)c.B.a(c.C(.2,.2,.06,6),'c',0xb8bcc0,s*(c.w*.5+.12),c.by+c.h*.55,-c.l*.22+i*c.l*.2,0,0,Math.PI/2)}},
  {k:'slp',lv:1,n:'rear-deck air fins',b:c=>{for(const s of[-1,1])c.B.a(c.box(.05,.45,.6),'c',0xdcdcdc,s*c.w*.3,c.top+.22,-c.l*.4,0,0,s*.12)}},
  {k:'trk',lv:1,n:'track skirts / hover vanes',b:c=>{for(const s of[-1,1]){if(c.HV)c.B.a(tb(.05,.6,.75,{ft:.45}),'c',0xf0f0f0,s*c.w*.4,c.top+.3,-c.l*.44);else if(!c.LK.sk)c.B.a(c.box(.07,.42,c.l*.92),'c',0xf0f0f0,s*(c.xs+.36),.78,0,0,0,s*.08)}}}],
-LOCKC={heavy:'Finish a championship to unlock',arty:'Reach a championship podium to unlock'},
+LOCKC={heavy:'Finish a championship to unlock',arty:'Reach a championship podium to unlock',rabbit:'Win a race and set its fastest lap to unlock'},
 LOD={p:'#c9a227',p2:null,fin:0,d:'stripe',dm:0,dc:null};
 // eq: fitted upgrade keys (max SLOTS). Old saves fitted all four: keep the highest levels, ties by UPG order
 function normEq(l){const k=UPG.map(u=>u.k).filter(k=>(!l.eq||l.eq[k])&&S.up[k]>0).sort((a,b)=>S.up[b]-S.up[a]).slice(0,SLOTS);l.eq=Object.fromEntries(k.map(k=>[k,1]))}
@@ -1991,6 +1991,7 @@ function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.
   add(`Placing: P${pi+1}${ch?' (cup x1.5)':''}`,Math.round((PRIZE[pi]||PAY.dnf)*m));add(`Takedowns x${p.kills}${ch?' (cup x1.5)':''}`,Math.round(p.kills*PAY.kill*m));
   if(clean)add('Clean race: no hull damage',PAY.clean);if(fl)add('Fastest lap of the race',PAY.flap);if(cb)add(`Comeback: P${p.grid} to P${pi+1}`,PAY.comeback);
   if(won&&!S.stats.winsByTrack[TR.id])add('First win on this circuit',PAY.first);
+  if(won&&fl&&!S.tanks.includes('rabbit')){S.tanks.push('rabbit');news.push('🔓 Unlocked new tank: <b>Jack Rabbit</b> (pick it in the Garage)')}
   xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode])medalAward(C.mode,TR.key,pi<3?3-pi:0,news);
   for(const [k,n] of[['fin',+fin],['win',+won],['winC',+(won&&C.mode=='combat')],['kills',p.kills],['pod',+(pi<3)],['clean',+clean],['flap',+fl]]){const c=ctAdd(k,n);if(c)news.push(`Contract complete: <b>${c}</b> (claim it from the main menu)`)}}
  const [rb]=addXP(xp,news);if(rb)L.push(['Promotion bonus',rb]);return{L,news,xp}}
