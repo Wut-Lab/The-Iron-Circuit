@@ -1289,17 +1289,17 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   if(decal=='laurel')laurel(B,dc,top+.012,l*.08,1);CUPD[decal]?.(B,dc,top+.012,l*.08,1)}
  if(LK.bike){const bh=LK.bike;B.a(tb(w*.5,bh,l*.42,{ft:l*.08,bt:l*.04,sx:.75}),'c',0xffffff,0,top+bh/2,l*.12);
   B.a(tb(w*.38,bh*.55,l*.26,{ft:.06,bt:.04,sx:.85}),'m',0x2c2a26,0,top+bh*.28,-l*.2);B.a(box(w*.4,.06,l*.24),'m',0x1e1e1c,0,top+bh*.58,-l*.2);
-  B.a(tb(w*.42,.3,.05,{ft:-.1,sx:.8}),'w',0x9fb8c8,0,top+bh+.12,l*.33,-.35);
+  B.a(box(w*.3,.05,.03),'m',0x0a0a0a,0,top+bh*.6,l*.33-l*.08*.6+.015,-.69);
   for(const s of[-1,1])B.a(C(.025,.025,w*.3,5),'m',0x1e1e1c,s*w*.26,top+bh+.04,l*.3,0,0,Math.PI/2)}
  // turret
- const tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=LK.tur=='rifle'?th*.75:th*.55,bz=tl/2+.25;let sx=.9;
+ const RF=LK.tur=='rifle',tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=RF?th*.75:th*.55,bz=RF?tl*.55:tl/2+.25;let sx=.9;
  if(LK.tur=='rifle'){T.a(box(tw*.34,th,tl*.6),'m',0x4a4a46,0,th*.5,tl*.25);
   T.a(box(.18,.2,.3),'c',0xe0e0e0,tw*.42,.1,-tl*.05);T.a(C(.012,.012,.32,4),'m',0x1e1e1c,tw*.2,.12,tl*.05,0,0,Math.PI/2+.5);T.a(box(.04,.07,.12),'m',0x2a2a2a,0,th*1.3,-tl*.05)}
  else if(LK.tur=='wedge'){T.a(tb(tw,th,tl,{ft:tl*.32,bt:tl*.05,sx:.7}),'c',0xffffff,0,th/2,0);T.a(tb(tw*.7,th*.75,tl*.35,{sx:.8,bt:.05}),'c',0xf0f0f0,0,th*.4,-tl*.62);sx=.85}
  else if(LK.tur=='cast'){const g=C(tw*.4,tw*.5,th,sg+4);g.scale(1,1,tl/tw*1.05);T.a(g,'c',0xffffff,0,th/2,0);T.a(tb(tw*.72,th*.75,tl*.4,{sx:.85,bt:.06}),'c',0xf0f0f0,0,th*.42,-tl*.62);sx=.88}
  else if(LK.tur=='weld'){T.a(tb(tw,th,tl,{ft:tl*.16,bt:tl*.06,sx:.82}),'c',0xffffff,0,th/2,0);for(const s of [-1,1])T.a(tb(.24,th*.85,tl*.5,{ft:tl*.25,sx:.6}),'c',0xf4f4f4,s*(tw/2+.05),th*.45,tl*.18);T.a(tb(tw*.85,th*.8,tl*.45,{sx:.85,bt:.08}),'c',0xf0f0f0,0,th*.42,-tl*.66);sx=.86}
  else{T.a(tb(tw*1.05,th,tl*1.35,{ft:tl*.3,sx:.85}),'c',0xffffff,0,th/2,-tl*.15);sx=.9;if(D)for(const s of [-1,1])T.a(C(.07,.07,tl*.6),'m',dk,s*.18,yb-.2,tl*.5,Math.PI/2)}
- const RF=LK.tur=='rifle';if(!RF){T.a(tb(tw*.42,th*.72,.36,{ft:.1,fb:.1,sx:.9}),o.p2?'w':'c',o.p2?tcol:0xe6e6e6,0,yb,tl/2+.08);
+ if(!RF){T.a(tb(tw*.42,th*.72,.36,{ft:.1,fb:.1,sx:.9}),o.p2?'w':'c',o.p2?tcol:0xe6e6e6,0,yb,tl/2+.08);
  T.a(C(.25,.28,.22),'c',0xf0f0f0,tw*.22,th+.11,-tl*.1);T.a(C(.22,.22,.05),'m',dk,tw*.22,th+.245,-tl*.1);T.a(C(.19,.19,.05),'m',dk,-tw*.2,th+.025,-tl*.05);
  T.a(box(tw*.9,.02,.2),'w',tcol,0,th+.005,tl*.18);
  if(D){for(let i=0;i<4;i++){const a=i/4*TAU+.4;T.a(box(.07,.08,.07),'m',0x15181a,tw*.22+Math.sin(a)*.27,th+.16,-tl*.1+Math.cos(a)*.27)}
@@ -1325,6 +1325,7 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
  if(o.pt){const c={B,T,BR,w,h,l,by,top,xs,tw,tl,th,L,r,HV,LK,box,C};for(const i of o.pt)PARTS[i].b(c)}
  // running gear: [z,y,r] per wheel, antennas
  const nw=LK.road,zs=-l/2+.32,zi=l/2-.3,span=l-1.25,rw=Math.min(.36,span/(nw-1)/2*.98),wd=[],cir=[[zs,.55,.3],[zi,.52,.27]];
+ if(LK.bike)for(const c of cir){const e=Math.hypot(c[0]-Math.sign(c[0])*span/2,c[1]-rw-.1);c[2]=clamp(e-rw-.05,.12,c[2])}
  for(let i=0;i<nw;i++)cir.push([-span/2+i*span/(nw-1),rw+.1,rw]);for(let i=0;i<LK.rr;i++)cir.push([lerp(zs,zi,(i+1)/(LK.rr+1)),.76,.09]);
  if(HV)wd.push(...rot);else for(const s of [0,1])for(const c of cir)wd.push({i:s,x:(s*2-1)*xs,y:c[1],z:c[0],r:c[2]});
  const an=[{x:-tw*.36,z:-tl*.42,h:1.9},{x:tw*.36,z:-tl*.42,h:1.3}].slice(0,LK.ant);
