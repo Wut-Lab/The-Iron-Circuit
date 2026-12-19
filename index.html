@@ -327,7 +327,7 @@ const TANKS=[
 {id:'wisp',name:'Wisp',d:'Hover scout: rapid-fire, drifts, skims water at full speed',spd:33,acc:22,turn:2.6,arm:65,mass:.9,trav:4.6,rel:.3,heat:90,hps:10,dmg:5,sp:150,rng:75,sz:[2.3,.75,3.5],bl:1.7,br:.09,tw:.5,hov:.6,hg:.36,wind:2},
 {id:'tempest',name:'Tempest',d:'Heavy hover gunship: charged rail shot',spd:31.5,acc:17,turn:2,arm:140,mass:2.2,trav:2.4,rel:2.4,heat:100,hps:34,dmg:36,sp:230,rng:140,sz:[3,1.05,4.6],bl:3.6,br:.14,tw:.62,hov:.5,hg:.48,wind:2,chg:.6},
 // fix: turretless, the rifle points where the hull points; light recoil and muzzle effects
-{id:'rabbit',name:'Jack Rabbit',d:'Turretless sprinter: fixed rapid-fire rifle, aim with the hull',spd:34.5,acc:24,turn:2.8,arm:60,mass:.85,trav:0,rel:.2,heat:90,hps:7,dmg:3,sp:170,rng:70,sz:[2,.6,3.1],bl:1.8,br:.04,tw:.34,fix:1}];
+{id:'rabbit',name:'Jack Rabbit',d:'Turretless sprinter: fixed rapid-fire rifle, aim with the hull',spd:34.5,acc:24,turn:2.8,arm:60,mass:.85,trav:0,rel:.2,heat:90,hps:7,dmg:3,sp:170,rng:70,sz:[1.5,.95,3.3],bl:1.8,br:.04,tw:.34,fix:1}];
 /* ---------- loadouts, garage & shop ---------- */
 // per-tank loadout defaults; dm = decal mask (0 native, 1 hull, 2 turret, 3 both); dc/p2 null = native colors
 const PAINTS=['#c9a227','#5b6b3a','#8c2f1f','#2f4f6f','#d8d4c8','#222222','#d2691e','#6b3fa0'],TRIMS=['#e9e6dc','#222222','#c9a227','#8c2f1f','#3f8fd2','#5b6b3a','#7fe8ff'],
@@ -1178,8 +1178,8 @@ const TKLOOK={
  // hover: 'pods' = 4 ducted fans on outriggers, 'skirt' = rubber lift skirt + 2 rear propulsor ducts
  wisp:{tur:'wedge',th:.42,hov:'pods',fume:0,brake:'ring',ant:1,bin:0},
  tempest:{tur:'weld',th:.55,hov:'skirt',fume:0,brake:'rail',ant:2,bin:1},
- // 'rifle' = no turret: low gun mount with a side ammo box on the deck
- rabbit:{tur:'rifle',th:.22,sk:0,fume:0,brake:'flash',road:4,rr:1,ant:1,bin:0}};
+ // 'rifle' = no turret: gun mount with a side ammo box; bike = narrow raised spine (tank hump, saddle, windscreen)
+ rabbit:{tur:'rifle',bike:.32,th:.22,sk:0,fume:0,brake:'flash',road:4,rr:1,ant:1,bin:0}};
 const QY=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2),QZ=new THREE.Quaternion().setFromAxisAngle(UP,-Math.PI/2);
 // inward-facing copy of an open cylinder (duct liners)
 function flipG(g){g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i+=3)for(const a of[p,n]){const x=a.getX(i+1),y=a.getY(i+1),z=a.getZ(i+1);a.setXYZ(i+1,a.getX(i+2),a.getY(i+2),a.getZ(i+2));a.setXYZ(i+2,x,y,z)}for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));return g}
@@ -1246,12 +1246,12 @@ const tri=r=>new THREE.CircleGeometry(r,3).rotateZ(-Math.PI/2),
  CUPD={peak:peakD,pine:pineD,cog:cogD};
 const laurel=(B,c,y,z,k)=>{for(const a of[.6,-.4])B.a(new THREE.RingGeometry(.2*k,.27*k,10,1,a*Math.PI,.8*Math.PI),'w',c,0,y,z,-Math.PI/2);B.a(box(.05*k,.02,.2*k),'w',c,0,y,z)};
 function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc,o.pt].join();if(TKC[k])return TKC[k];
- const st=TANKS[ci],LK=TKLOOK[st.id],HV=LK.hov,[w,h,l]=st.sz,by=HV?.08:.55,q=S.q,sg=[6,8,12][q],xs=w/2+.2,top=by+h*1.03,C=(a,b,hh,n=sg)=>new THREE.CylinderGeometry(a,b,hh,n),D=q>0,B=tkPL(),T=tkPL(),BR=tkPL(),dk=0x3a3b36,W=0xe9e6dc,tcol=o.p2?new THREE.Color(o.p2):new THREE.Color(tc).offsetHSL(0,.1,.18),dm=o.dm??(DNAT[decal]||0),dH=dm&1,dT=dm&2,DC=o.dc?new THREE.Color(o.dc).getHex():0;
+ const st=TANKS[ci],LK=TKLOOK[st.id],HV=LK.hov,[w,h,l]=st.sz,fw=LK.bike?.5:.72,by=HV?.08:.55,q=S.q,sg=[6,8,12][q],xs=w/2+.2,top=by+h*1.03,C=(a,b,hh,n=sg)=>new THREE.CylinderGeometry(a,b,hh,n),D=q>0,B=tkPL(),T=tkPL(),BR=tkPL(),dk=0x3a3b36,W=0xe9e6dc,tcol=o.p2?new THREE.Color(o.p2):new THREE.Color(tc).offsetHSL(0,.1,.18),dm=o.dm??(DNAT[decal]||0),dH=dm&1,dT=dm&2,DC=o.dc?new THREE.Color(o.dc).getHex():0;
  // hull
  B.a(tb(w*.8,h*.56,l*.96,{fb:l*.13,bb:l*.05}),'c',0xffffff,0,by+h*.27,0);
  B.a(tb(w,h*.5,l*.9,{ft:l*.22,bt:l*.04,sx:.9}),'c',0xffffff,0,by+h*.78,-l*.03);
- for(const s of [-1,1]){if(!HV){B.a(box(.72,.05,l*.5),'c',0xe8e8e8,s*xs,1,-l*.24);B.a(tb(.72,.05,l*.5,{ft:.12,fb:.12}),'c',0xe8e8e8,s*xs,1,l*.25,.0,0,0,s<0?'sk':0);
-  B.a(box(.72,.04,.24),'c',0xe0e0e0,s*xs,1.07,l*.49,-.5);
+ for(const s of [-1,1]){if(!HV){B.a(box(fw,.05,l*.5),'c',0xe8e8e8,s*xs,1,-l*.24);B.a(tb(fw,.05,l*.5,{ft:.12,fb:.12}),'c',0xe8e8e8,s*xs,1,l*.25,.0,0,0,s<0?'sk':0);
+  B.a(box(fw,.04,.24),'c',0xe0e0e0,s*xs,1.07,l*.49,-.5);
   if(LK.sk)for(let i=0;i<3;i++)B.a(box(.07,.44,l*.31),'c',0xf0f0f0,s*(xs+.36),.76,(i-1)*l*.32,0,0,s*.08,s<0&&i==1?'sk':0)}
   else{B.a(tb(.07,.62,l*.3,{ft:l*.14,bt:.02}),'c',0xf0f0f0,s*(w*.5+.1),by+h*1.15,-l*.36,0,0,-s*.5,s<0?'sk':0);
    for(let i=0;i<3;i++)B.a(box(.03,.05,l*.28),'m',0x1e1e1c,s*(w*.45+.02),by+h*(.62+i*.1),-l*.12);
@@ -1287,10 +1287,14 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   if(decal=='check')for(const s of[-1,1])for(let i=0;i<8;i++)for(let j=0;j<2;j++)B.a(box(.015,.09,.09),'w',(i+j)%2?dc:0x151515,s*(w*.5+.015),by+h*.56+j*.09,-l*.32+i*.09);
   if(decal=='tiger')for(const s of[-1,1])for(let i=0;i<5;i++)B.a(box(.02,h*.42,.09),'w',dB,s*(w*.5+.015),by+h*.6,-l*.3+i*l*.15,.55);
   if(decal=='laurel')laurel(B,dc,top+.012,l*.08,1);CUPD[decal]?.(B,dc,top+.012,l*.08,1)}
+ if(LK.bike){const bh=LK.bike;B.a(tb(w*.5,bh,l*.42,{ft:l*.08,bt:l*.04,sx:.75}),'c',0xffffff,0,top+bh/2,l*.12);
+  B.a(tb(w*.38,bh*.55,l*.26,{ft:.06,bt:.04,sx:.85}),'m',0x2c2a26,0,top+bh*.28,-l*.2);B.a(box(w*.4,.06,l*.24),'m',0x1e1e1c,0,top+bh*.58,-l*.2);
+  B.a(tb(w*.42,.3,.05,{ft:-.1,sx:.8}),'w',0x9fb8c8,0,top+bh+.12,l*.33,-.35);
+  for(const s of[-1,1])B.a(C(.025,.025,w*.3,5),'m',0x1e1e1c,s*w*.26,top+bh+.04,l*.3,0,0,Math.PI/2)}
  // turret
- const tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=LK.tur=='rifle'?th*1.3:th*.55,bz=tl/2+.25;let sx=.9;
- if(LK.tur=='rifle'){T.a(tb(tw,th,tl,{ft:tl*.25,bt:.04,sx:.8}),'c',0xffffff,0,th/2,0);T.a(box(tw*.34,th*.9,tl*.7),'m',0x4a4a46,0,th*1.2,tl*.05);
-  T.a(box(.18,.2,.3),'c',0xe0e0e0,tw*.42,th+.08,-tl*.05);T.a(C(.012,.012,.32,4),'m',0x1e1e1c,tw*.2,th+.08,tl*.05,0,0,Math.PI/2+.5);T.a(box(.04,.07,.12),'m',0x2a2a2a,0,th*1.75,-tl*.05)}
+ const tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=LK.tur=='rifle'?th*.75:th*.55,bz=tl/2+.25;let sx=.9;
+ if(LK.tur=='rifle'){T.a(box(tw*.34,th,tl*.6),'m',0x4a4a46,0,th*.5,tl*.25);
+  T.a(box(.18,.2,.3),'c',0xe0e0e0,tw*.42,.1,-tl*.05);T.a(C(.012,.012,.32,4),'m',0x1e1e1c,tw*.2,.12,tl*.05,0,0,Math.PI/2+.5);T.a(box(.04,.07,.12),'m',0x2a2a2a,0,th*1.3,-tl*.05)}
  else if(LK.tur=='wedge'){T.a(tb(tw,th,tl,{ft:tl*.32,bt:tl*.05,sx:.7}),'c',0xffffff,0,th/2,0);T.a(tb(tw*.7,th*.75,tl*.35,{sx:.8,bt:.05}),'c',0xf0f0f0,0,th*.4,-tl*.62);sx=.85}
  else if(LK.tur=='cast'){const g=C(tw*.4,tw*.5,th,sg+4);g.scale(1,1,tl/tw*1.05);T.a(g,'c',0xffffff,0,th/2,0);T.a(tb(tw*.72,th*.75,tl*.4,{sx:.85,bt:.06}),'c',0xf0f0f0,0,th*.42,-tl*.62);sx=.88}
  else if(LK.tur=='weld'){T.a(tb(tw,th,tl,{ft:tl*.16,bt:tl*.06,sx:.82}),'c',0xffffff,0,th/2,0);for(const s of [-1,1])T.a(tb(.24,th*.85,tl*.5,{ft:tl*.25,sx:.6}),'c',0xf4f4f4,s*(tw/2+.05),th*.45,tl*.18);T.a(tb(tw*.85,th*.8,tl*.45,{sx:.85,bt:.08}),'c',0xf0f0f0,0,th*.42,-tl*.66);sx=.86}
@@ -1324,7 +1328,7 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
  for(let i=0;i<nw;i++)cir.push([-span/2+i*span/(nw-1),rw+.1,rw]);for(let i=0;i<LK.rr;i++)cir.push([lerp(zs,zi,(i+1)/(LK.rr+1)),.76,.09]);
  if(HV)wd.push(...rot);else for(const s of [0,1])for(const c of cir)wd.push({i:s,x:(s*2-1)*xs,y:c[1],z:c[0],r:c[2]});
  const an=[{x:-tw*.36,z:-tl*.42,h:1.9},{x:tw*.36,z:-tl*.42,h:1.3}].slice(0,LK.ant);
- return TKC[k]={body:tkBake(B.L,1),dmg:tkBake(B.L,1,'sk'),tur:tkBake(T.L),brl:tkBake(BR.L),belt:HV?null:tkBelt(cir,.62),glow:HV?tkGlow(gl):null,hov:HV?st.hov:0,wd,an,ty:top,yb,bz,th}}
+ return TKC[k]={body:tkBake(B.L,1),dmg:tkBake(B.L,1,'sk'),tur:tkBake(T.L),brl:tkBake(BR.L),belt:HV?null:tkBelt(cir,LK.bike?.44:.62),glow:HV?tkGlow(gl):null,hov:HV?st.hov:0,wd,an,ty:top+(LK.bike||0),yb,bz,th}}
 function makeTank(ci,color,decal,o={}){const st=TANKS[ci],col=new THREE.Color(color),hex=col.getHexString(),num=10+parseInt(hex,16)%89,K=tkGeo(ci,decal,col.getHex(),num,o),F=FIN[o.fin||0],g=new THREE.Group(),body=new THREE.Group();g.add(body);
  const mat=new THREE.MeshStandardMaterial({map:tkAtlas(hex),vertexColors:true,roughness:F.r,metalness:F.m,emissive:0xffffff,emissiveMap:tkEmi(),emissiveIntensity:1.5});mat.userData.c=0xffffff;
  const bm=new THREE.Mesh(K.body,mat);body.add(bm);const tur=new THREE.Group();tur.position.y=K.ty;body.add(tur);tur.add(new THREE.Mesh(K.tur,mat));
