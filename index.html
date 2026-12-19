@@ -329,7 +329,7 @@ const TANKS=[
 // per-tank loadout defaults; dm = decal mask (0 native, 1 hull, 2 turret, 3 both); dc/p2 null = native colors
 const PAINTS=['#c9a227','#5b6b3a','#8c2f1f','#2f4f6f','#d8d4c8','#222222','#d2691e','#6b3fa0'],TRIMS=['#e9e6dc','#222222','#c9a227','#8c2f1f','#3f8fd2','#5b6b3a','#7fe8ff'],
 FIN=[{n:'Standard',r:.78,m:.18},{n:'Matte',r:.95,m:.04},{n:'Gloss',r:.3,m:.12},{n:'Metallic',r:.38,m:.72}],
-DECALS={none:'None',stripe:'Stripe',band:'Band',star:'Emblem',chev:'Chevrons',check:'Checker',tiger:'Tiger stripes',laurel:'Laurel'},DNAT={stripe:1,chev:1,band:2,star:2,check:2,tiger:1,laurel:2},
+DECALS={none:'None',stripe:'Stripe',band:'Band',star:'Emblem',chev:'Chevrons',check:'Checker',tiger:'Tiger stripes',laurel:'Laurel',peak:'Summit peaks',pine:'Pine crest',cog:'Iron cog'},DNAT={stripe:1,chev:1,band:2,star:2,check:2,tiger:1,laurel:2,peak:2,pine:2,cog:2},
 // shop cosmetics: k own-key, t loadout field, v value, $ price
 COS=[{k:'p:#4a4f55',n:'Gunmetal paint',t:'p',v:'#4a4f55',$:300},{k:'p:#1f6b5e',n:'Deep teal paint',t:'p',v:'#1f6b5e',$:300},{k:'p:#b0263a',n:'Crimson paint',t:'p',v:'#b0263a',$:350},{k:'p:#f0f0ec',n:'Arctic white paint',t:'p',v:'#f0f0ec',$:350},
  {k:'f:2',n:'Gloss finish',t:'fin',v:2,$:400},{k:'f:3',n:'Metallic finish',t:'fin',v:3,$:800},{k:'d:chev',n:'Chevron decal',t:'d',v:'chev',$:350},{k:'d:check',n:'Checker decal',t:'d',v:'check',$:450}],
@@ -461,15 +461,15 @@ MEDAL=['','Bronze','Silver','Gold','Platinum'],MCOL=['','#c07a3e','#c9ccd0','#f2
 // time trial: platinum = about the best hard-AI lap; other tiers are this multiple of it
 TPAR={oval:53,desert:71,snow:95,city:71,jungle:77,gale:101,coast:57,forest:77,yard:78,harbor:84},TTIER=[0,1.45,1.25,1.1,1],
 // championship cups: 3 races each on fixed layouts r = [[track id, mirrored?]]; trophies per cup and difficulty;
-// $ / u = one-time first-win bonus and exclusive cosmetics (every cup awards its own paint)
+// $ / u = one-time first-win bonus and exclusive cosmetics (every cup awards its own paint and decal)
 // ico = emblem glyph (see cupIco); d = briefing shown on the cup picker
 CUPS=[{id:'sun',n:'Sunscorch Cup',ico:'sun',col:'#f0923a',$:1500,u:['p:#b5562a','d:laurel'],r:[['oval'],['desert'],['city']],
   d:'A heat-blasted opening campaign that starts on banked concrete before heading out over sunbaked rock and scorched streets. Fast ground rewards a heavy right foot, and loose ground punishes the greedy. Recruits earn their first stripes here.'},
- {id:'summit',n:'Summit Cup',ico:'peak',col:'#8cc4ee',$:2500,u:['p:#1f7a3a'],r:[['snow'],['gale'],['snow',1]],
+ {id:'summit',n:'Summit Cup',ico:'peak',col:'#8cc4ee',$:2500,u:['p:#1f7a3a','d:peak'],r:[['snow'],['gale'],['snow',1]],
   d:'A high-altitude campaign fought on ice, snowpack and wind-scoured switchbacks. Grip is scarce, the gusts never let up, and the final leg sends crews back over familiar ground the wrong way round.'},
- {id:'wild',n:'Wildwood Cup',ico:'pine',col:'#5cb85c',$:4000,u:['p:#c8ccd0'],r:[['jungle'],['forest'],['jungle',1]],
+ {id:'wild',n:'Wildwood Cup',ico:'pine',col:'#5cb85c',$:4000,u:['p:#c8ccd0','d:pine'],r:[['jungle'],['forest'],['jungle',1]],
   d:'A war of attrition under the canopy, where mud, rain and fallen timber choke the racing line. Expect wildlife on the road and rivals lurking in the trees. Only veteran crews come out the other side.'},
- {id:'ind',n:'Industry Cup',ico:'gear',col:'#e0b83a',$:5500,u:['p:#3d4248'],r:[['yard'],['city',1],['harbor']],
+ {id:'ind',n:'Industry Cup',ico:'gear',col:'#e0b83a',$:5500,u:['p:#3d4248','d:cog'],r:[['yard'],['city',1],['harbor']],
   d:'A grinding campaign through rail lines, factory streets and floodlit docks. Heavy machinery keeps its own schedule, so timing counts as much as speed. The final leg is fought after dark.'}],
 // reward-only cosmetics (never sold): w = how it is earned; r = rank index; m(c) = medal milestone test
 UNL=[{k:'p:#b89b6a',n:'Desert tan paint',t:'p',v:'#b89b6a',r:1},{k:'d:tiger',n:'Tiger stripe decal',t:'d',v:'tiger',r:2},{k:'p:#2b2f3a',n:'Night ops paint',t:'p',v:'#2b2f3a',r:3},
@@ -477,7 +477,7 @@ UNL=[{k:'p:#b89b6a',n:'Desert tan paint',t:'p',v:'#b89b6a',r:1},{k:'d:tiger',n:'
  {k:'p:#b08d57',n:'Brass paint',t:'p',v:'#b08d57',r:7},{k:'p:#7a0f12',n:'Command crimson paint',t:'p',v:'#7a0f12',r:8},
  {k:'p:#8c5a2b',n:'Bronze paint',t:'p',v:'#8c5a2b',w:'Earn 5 medals',m:c=>c.n>=5},{k:'p:#d4af37',n:'Gold leaf paint',t:'p',v:'#d4af37',w:'Earn 3 gold medals',m:c=>c.g>=3},
  {k:'p:#a9d6e5',n:'Ice platinum paint',t:'p',v:'#a9d6e5',w:'Earn a platinum medal',m:c=>c.p>=1},
- {k:'p:#b5562a',n:'Sunscorch copper paint',t:'p',v:'#b5562a',w:'Win the Sunscorch Cup'},{k:'d:laurel',n:'Laurel decal',t:'d',v:'laurel',w:'Win the Sunscorch Cup'},{k:'p:#1f7a3a',n:'Victory green paint',t:'p',v:'#1f7a3a',w:'Win the Summit Cup'},{k:'p:#c8ccd0',n:'Champion chrome paint',t:'p',v:'#c8ccd0',w:'Win the Wildwood Cup'},{k:'p:#3d4248',n:'Gunmetal paint',t:'p',v:'#3d4248',w:'Win the Industry Cup'}];
+ {k:'p:#b5562a',n:'Sunscorch copper paint',t:'p',v:'#b5562a',w:'Win the Sunscorch Cup'},{k:'d:laurel',n:'Laurel decal',t:'d',v:'laurel',w:'Win the Sunscorch Cup'},{k:'p:#1f7a3a',n:'Victory green paint',t:'p',v:'#1f7a3a',w:'Win the Summit Cup'},{k:'d:peak',n:'Summit peaks decal',t:'d',v:'peak',w:'Win the Summit Cup'},{k:'p:#c8ccd0',n:'Champion chrome paint',t:'p',v:'#c8ccd0',w:'Win the Wildwood Cup'},{k:'d:pine',n:'Pine crest decal',t:'d',v:'pine',w:'Win the Wildwood Cup'},{k:'p:#3d4248',n:'Gunmetal paint',t:'p',v:'#3d4248',w:'Win the Industry Cup'},{k:'d:cog',n:'Iron cog decal',t:'d',v:'cog',w:'Win the Industry Cup'}];
 for(const u of UNL)if(u.r)u.w='Reach the rank of '+RANKS[u.r][0];
 // save v2 cups: S.cups[id][diff] = best placing (1 = won), S.cupPaid = cups whose first-win bonus is paid, S.cupRun[id] = cup in
 // progress (the next race's launch cfg). Old saves had one 4-race championship per difficulty (S.tro, kept as is): each old
@@ -1232,6 +1232,12 @@ function tkBelt(cir,w){const pts=[];for(const c of cir)for(let i=0;i<20;i++){con
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
  return G}
 // laurel wreath: two open arcs and a center bar, flat on a deck at height y
+// cup decals, flat on a deck like the laurel and pointing forward: twin peaks, a stacked pine, a toothed cog
+const tri=r=>new THREE.CircleGeometry(r,3).rotateZ(-Math.PI/2),
+ peakD=(B,c,y,z,k)=>{B.a(tri(.21*k),'w',c,-.06*k,y,z,-Math.PI/2);B.a(tri(.14*k),'w',c,.15*k,y,z-.035*k,-Math.PI/2)},
+ pineD=(B,c,y,z,k)=>{for(const [r,dz] of[[.24,-.12],[.19,.04],[.14,.18]])B.a(tri(r*k),'w',c,0,y,z+dz*k,-Math.PI/2);B.a(box(.06*k,.02,.12*k),'w',c,0,y,z-.3*k)},
+ cogD=(B,c,y,z,k)=>{B.a(new THREE.RingGeometry(.1*k,.2*k,14),'w',c,0,y,z,-Math.PI/2);for(let i=0;i<8;i++){const a=i/8*TAU;B.a(box(.08*k,.02,.09*k),'w',c,Math.sin(a)*.23*k,y,z+Math.cos(a)*.23*k,0,a,0)}},
+ CUPD={peak:peakD,pine:pineD,cog:cogD};
 const laurel=(B,c,y,z,k)=>{for(const a of[.6,-.4])B.a(new THREE.RingGeometry(.2*k,.27*k,10,1,a*Math.PI,.8*Math.PI),'w',c,0,y,z,-Math.PI/2);B.a(box(.05*k,.02,.2*k),'w',c,0,y,z)};
 function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc,o.pt].join();if(TKC[k])return TKC[k];
  const st=TANKS[ci],LK=TKLOOK[st.id],HV=LK.hov,[w,h,l]=st.sz,by=HV?.08:.55,q=S.q,sg=[6,8,12][q],xs=w/2+.2,top=by+h*1.03,C=(a,b,hh,n=sg)=>new THREE.CylinderGeometry(a,b,hh,n),D=q>0,B=tkPL(),T=tkPL(),BR=tkPL(),dk=0x3a3b36,W=0xe9e6dc,tcol=o.p2?new THREE.Color(o.p2):new THREE.Color(tc).offsetHSL(0,.1,.18),dm=o.dm??(DNAT[decal]||0),dH=dm&1,dT=dm&2,DC=o.dc?new THREE.Color(o.dc).getHex():0;
@@ -1274,7 +1280,7 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   if(decal=='chev')for(let i=0;i<3;i++)for(const s of[-1,1])B.a(box(.1,.02,.5),'w',dc,s*.17,top+.012,-l*.05+i*.3,0,s*.75,0);
   if(decal=='check')for(const s of[-1,1])for(let i=0;i<8;i++)for(let j=0;j<2;j++)B.a(box(.015,.09,.09),'w',(i+j)%2?dc:0x151515,s*(w*.5+.015),by+h*.56+j*.09,-l*.32+i*.09);
   if(decal=='tiger')for(const s of[-1,1])for(let i=0;i<5;i++)B.a(box(.02,h*.42,.09),'w',dB,s*(w*.5+.015),by+h*.6,-l*.3+i*l*.15,.55);
-  if(decal=='laurel')laurel(B,dc,top+.012,l*.08,1)}
+  if(decal=='laurel')laurel(B,dc,top+.012,l*.08,1);CUPD[decal]?.(B,dc,top+.012,l*.08,1)}
  // turret
  const tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=th*.55,bz=tl/2+.25;let sx=.9;
  if(LK.tur=='wedge'){T.a(tb(tw,th,tl,{ft:tl*.32,bt:tl*.05,sx:.7}),'c',0xffffff,0,th/2,0);T.a(tb(tw*.7,th*.75,tl*.35,{sx:.8,bt:.05}),'c',0xf0f0f0,0,th*.4,-tl*.62);sx=.85}
@@ -1296,7 +1302,7 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   if(decal=='stripe')for(const s of[-1,1])T.a(box(.14,.02,tl*.8),'w',dc,s*tw*.08,th+.012,0);
   if(decal=='chev')for(let i=0;i<2;i++)for(const s of[-1,1])T.a(box(.08,.02,.36),'w',dc,s*.12,th+.012,tl*.05+i*.22,0,s*.75,0);
   if(decal=='tiger')for(const s of[-1,1])for(let i=0;i<3;i++)T.a(box(.02,th*.5,.07),'w',dB,s*sideX,th*.55,-tl*.25+i*tl*.25,.55);
-  if(decal=='laurel')laurel(T,dc,th+.012,-tl*.1,.8)}
+  if(decal=='laurel')laurel(T,dc,th+.012,-tl*.1,.8);CUPD[decal]?.(T,dc,th+.012,-tl*.1,.8)}
  // barrel along +z from the mantlet
  const L=st.bl,r=st.br;BR.a(C(r*2.3,r*2.6,.26),'c',0xdddddd,0,0,.13,Math.PI/2);BR.a(C(r*1.3,r*1.4,L*.4),'c',0xf0f0f0,0,0,L*.2,Math.PI/2);BR.a(C(r*1.12,r*1.25,L*.34),'c',0xf0f0f0,0,0,L*.57,Math.PI/2);BR.a(C(r,r*1.08,L*.28),'c',0xe8e8e8,0,0,L*.88,Math.PI/2);
  if(LK.fume)BR.a(C(r*1.75,r*1.75,L*.13),'c',0xe0e0e0,0,0,L*.5,Math.PI/2);
