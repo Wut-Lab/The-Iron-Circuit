@@ -476,7 +476,7 @@ TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
 const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
- betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'}},PICK=Object.keys(ITEM);
+ betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'}},PICK=Object.keys(ITEM);
 const NAMES=['Rook','Havoc','Mira','Brick','Juno','Vex','Ox','Talon','Sable','Kite'];
 const PERS=['aggressive','defensive','opportunist','clean'];
 const DIFF=[{n:'Easy',re:.6,sp:.13,er:5,sm:.88},{n:'Normal',re:.35,sp:.065,er:3,sm:.96},{n:'Hard',re:.15,sp:.03,er:1.2,sm:1.02}];
@@ -759,7 +759,7 @@ const SFX={
  crash:{l:[['n',.3,700,'bandpass',.6,300,1.5],['t',120,60,.2,.3,'triangle']]},
  scrape:{l:[['n',.28,2300,'bandpass',.28,1400,6]]},
  click:{l:[['t',2200,2200,.025,.16,'square'],['t',1500,1500,.03,.12,'square',.06]],ui:1},
- bclick:{l:[['t',2400,2400,.02,.3,'square'],['t',1800,1800,.025,.25,'square',.05]],far:60},bpop:{l:[['t',260,90,.12,.45],['n',.15,900,'lowpass',.5,300]]},
+ bclick:{l:[['t',2400,2400,.02,.3,'square'],['t',1800,1800,.025,.25,'square',.05]],far:60},whistle:{l:[['t',2200,500,1.05,.18]]},clang:{l:[['t',880,620,.35,.5],['t',1330,980,.4,.35],['n',.15,2400,'bandpass',.5,600]]},bpop:{l:[['t',260,90,.12,.45],['n',.15,900,'lowpass',.5,300]]},
  hfire:{l:[['n',.25,2600,'bandpass',.45,900,2],['t',500,180,.2,.2,'triangle']]},hhit:{l:[['t',1700,900,.25,.3,'square'],['n',.1,3000,'bandpass',.4,1200,4]]},snap:{l:[['t',900,140,.35,.3,'sawtooth'],['n',.12,6000,'highpass',.3]]},
  hiss:{l:[['n',1.3,5200,'highpass',.3,2800]]},
  pick:{l:[['t',600,1300,.12,.22,'square'],['t',900,1800,.12,.14,'square',.08]]},
@@ -1504,7 +1504,7 @@ function startRace(cfg){
  const order=[...tanks.slice(hum.length)];order.splice(Math.min(order.length,Math.floor(order.length/2)),0,...hum);
  if(RV)order.unshift(...order.splice(order.findIndex(t=>t.rival),1));
  order.forEach((t,k)=>{const i=N-4-Math.floor(k/2)*5,s=SM[i];t.idx=i;t.grid=k+1;t.odo=0;t.dmgT=0;t.x=s.x+s.nx*(k%2?-3.5:3.5);t.z=s.z+s.nz*(k%2?-3.5:3.5);t.h=s.a;t.tw=s.a;t.y=H(t.x,t.z)});
- G={shake,cfg,tanks,hum,ul:UPG.filter(x=>upOk(x.k)).map(x=>x.k),t:-3.5,count:3.5,mines:[],bettys:[],hooks:[],smokes:[],fin:[],end:0,slow:0,ts:1,paused:0,ghost:null,rec:[],recT:0};
+ G={shake,cfg,tanks,hum,ul:UPG.filter(x=>upOk(x.k)).map(x=>x.k),t:-3.5,count:3.5,mines:[],bettys:[],hooks:[],anvils:[],smokes:[],fin:[],end:0,slow:0,ts:1,paused:0,ghost:null,rec:[],recT:0};
  G.ret=hum.map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.75,1.05,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf2a541,transparent:true,opacity:.85,depthWrite:false}));scene.add(m);return m});cams.length=0;hum.forEach(()=>cams.push({cam:new THREE.PerspectiveCamera(70,1,.5,900),mode:S.cam,sh:0,ch:0,px:0,py:0,pz:0,init:0}));resize();
  const bg=S.best[TR.key];if(cfg.mode=='trial'&&bg?.g){const gv=makeTank(cfg.p[0],0x88ccff,'none');gv.g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.35}});G.ghost=gv.g;G.gdat=bg.g;scene.add(G.ghost)}
  if(cfg.mode=='free')frStart();
@@ -1594,7 +1594,7 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
    if(w<best){best=w;a.tgt=o}}
   // items
   const it=t.item;if(it){const behind=G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<30&&o.score<t.score);
-   if(it=='repair'?t.hp<t.st.arm*.55:it=='mine'||it=='smoke'?behind:it=='shield'?t.hp<t.st.arm*.6:it=='emp'?G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<35):it=='homing'?!!a.tgt:it=='betty'?G.tanks.some(o=>o!=t&&!(o.dead>0)&&Math.hypot(o.x-t.x,o.z-t.z)<25&&(o.x-t.x)*Math.sin(t.h)+(o.z-t.z)*Math.cos(t.h)<0):it=='harpoon'?!!hookTarget(t):1)I.item=1}}
+   if(it=='repair'?t.hp<t.st.arm*.55:it=='mine'||it=='smoke'?behind:it=='shield'?t.hp<t.st.arm*.6:it=='emp'?G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<35):it=='homing'?!!a.tgt:it=='betty'?G.tanks.some(o=>o!=t&&!(o.dead>0)&&Math.hypot(o.x-t.x,o.z-t.z)<25&&(o.x-t.x)*Math.sin(t.h)+(o.z-t.z)*Math.cos(t.h)<0):it=='harpoon'?!!hookTarget(t):it=='anvil'?!!anvilTarget(t):1)I.item=1}}
  I.aim=null;I.fire=0;
  if(a.tgt){const o=a.tgt,d=Math.hypot(o.x-t.x,o.z-t.z),lead=d/t.st.sp;I.aim=Math.atan2(o.x+o.vx*lead-t.x,o.z+o.vz*lead-t.z)+a.er*a.d.sp;
   if(Math.abs(wrapA(I.aim-t.tw))<(t.st.fix?.12:.06)&&t.heat<t.st.heat*.7){I.fire=1;a.er=rnd(-1,1)}}else I.aim=t.h}
@@ -1707,7 +1707,7 @@ function useItem(t){const it=t.item;t.item=null;if(G.tut&&t.pi==0)G.tut.used=1;s
  else if(it=='smoke')G.smokes.push({x:t.x-fx*6,z:t.z-fz*6,r:12,t:6});
  else if(it=='mine'){const x=t.x-fx*(t.st.sz[2]/2+2),z=t.z-fz*(t.st.sz[2]/2+2),m=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.35,10),new THREE.MeshLambertMaterial({color:0x333333,emissive:0x550000}));m.position.set(x,H(x,z)+.2,z);world.add(m);G.mines.push({x,z,o:t,arm:1,m})}
  else if(it=='emp'){sfx('emp',t.x,t.z);for(let a=0;a<TAU;a+=.2)emit(t.x+Math.sin(a)*3,t.y+1,t.z+Math.cos(a)*3,1,{c:0x88aaff,v:.1,l:.6,s:1.5});for(const o of G.tanks)if(o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<40){o.emp=4;emit(o.x,o.y+2,o.z,8,{c:0x88aaff,v:2,l:.6})}}
- else if(it=='betty')dropBetty(t);else if(it=='harpoon')fireHook(t);
+ else if(it=='betty')dropBetty(t);else if(it=='anvil')dropAnvil(t);else if(it=='harpoon')fireHook(t);
  else if(it=='homing'){let b=null,bd=200;for(const o of G.tanks){if(o==t||o.dead)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.2){bd=d;b=o}}const tw=t.tw;if(b)t.tw=Math.atan2(b.x-t.x,b.z-t.z);fire(t,b);t.tw=tw}}
 // tank bumps: e = restitution, dv = max speed change per hit, cd = per-pair cooldown (no stacked bounces), fr = scrape friction
 const BMP={e:.25,dv:6,cd:.25,fr:.35};
@@ -1733,7 +1733,7 @@ function stepWorld(dt){stepFire(dt);
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
  ambStep(dt);aniStep(dt);if(TRAIN)trainStep(dt);if(HARB)harborStep(dt);
- stepBoxes(dt);stepBettys(dt);stepHooks(dt);
+ stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
  for(const h of hazR){h.t-=dt;if(!h.b&&h.t<=0){const s=SM[h.i],side=TR.el?(TR.ls[h.i*2+1]>TR.ls[h.i*2]?1:-1):Math.random()<.5?1:-1,m=new THREE.Mesh(new THREE.DodecahedronGeometry(2.2,0),mL(TR.id=='snow'?0xf4f8fb:0x8a5a3a));world.add(m);
@@ -1933,6 +1933,31 @@ function stepBettys(dt){for(const b of G.bettys){b.age+=dt;if(b.age>BET.life){ki
   else if(b.st==1&&(b.tm+=dt)>BET.delay){b.st=2;b.vy=BET.vy;sfx('bpop',b.x,b.z);emit(b.x,b.y+.2,b.z,10,{c:dustC(surfAt(b.x,b.z,distAt(b.x,b.z))),v:2.5,up:3,l:.7,s:1.4,gr:1.5,a:.7})}
   else if(b.st==2){b.y+=b.vy*dt;b.vy-=28*dt;b.g.position.y=b.y;b.g.rotation.y+=dt*20;if(b.vy<=0)bettyBurst(b)}}
  G.bettys=G.bettys.filter(b=>!b.dead)}
+/* Anvil Drop: a cartoon anvil whistles down onto the nearest rival ahead; the shadow tracks them for a beat, then it lands and squashes them flat */
+const ANV={rng:90,cone:1.1,warn:1.1,h:28,r:3.4,dmg:22,sq:2.4,slow:.3,stay:1.6};
+function anvilTarget(t){let b=null,bd=ANV.rng;for(const o of G.tanks){if(o==t||o.dead>0)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(wrapA(Math.atan2(dx,dz)-t.h))<ANV.cone){bd=d;b=o}}return b}
+function dropAnvil(t){const tg=anvilTarget(t),x=tg?tg.x:t.x+Math.sin(t.h)*25,z=tg?tg.z:t.z+Math.cos(t.h)*25,g=new THREE.Group(),
+  M=new THREE.MeshLambertMaterial({color:0x4a4d55,flatShading:true}),hi=new THREE.MeshLambertMaterial({color:0x6c707a,flatShading:true}),add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);g.add(o);return o};
+ add(new THREE.BoxGeometry(2.2,.6,1.8),M,0,.3,0);add(new THREE.BoxGeometry(1.1,.9,1),M,0,1.05,0);add(new THREE.BoxGeometry(3,.8,1.7),hi,-.3,1.9,0);
+ const horn=add(new THREE.ConeGeometry(.85,1.9,4),hi,2.15,1.9,0);horn.rotation.z=-Math.PI/2;horn.rotation.x=Math.PI/4;
+ const lb=document.createElement('canvas');lb.width=128;lb.height=64;const c=lb.getContext('2d');c.fillStyle='#e9e3d0';c.font='bold 44px sans-serif';c.textAlign='center';c.fillText('1T',64,48);
+ const tag=add(new THREE.PlaneGeometry(1.1,.55),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(lb),transparent:true}),-.3,1.9,.86);
+ const sh=new THREE.Mesh(new THREE.CircleGeometry(ANV.r,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.15,depthWrite:false}));sh.rotation.x=-Math.PI/2;
+ g.position.set(x,H(x,z)+ANV.h,z);g.rotation.y=t.h;world.add(g);world.add(sh);sfx('whistle',x,z);
+ G.anvils.push({o:t,tg,x,z,y:H(x,z)+ANV.h,vy:0,age:0,st:0,g,sh})}
+function killAnvil(a){a.dead=1;world.remove(a.g);world.remove(a.sh);a.g.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});a.sh.geometry.dispose();a.sh.material.dispose()}
+function stepAnvils(dt){for(const a of G.anvils){a.age+=dt;const gy=H(a.x,a.z);
+  if(a.st<2&&a.tg&&!(a.tg.dead>0)){const k=Math.min(1,dt*(a.st?10:5));a.x+=(a.tg.x+a.tg.vx*.15-a.x)*k;a.z+=(a.tg.z+a.tg.vz*.15-a.z)*k}
+  if(a.st==0){a.y=H(a.x,a.z)+ANV.h;a.g.rotation.z=Math.sin(a.age*9)*.08;if(a.age>ANV.warn)a.st=1}
+  else if(a.st==1){a.vy-=70*dt;a.y+=a.vy*dt;a.g.rotation.z*=.9;if(a.y<=gy){a.y=gy;a.st=2;a.age=0;sfx('clang',a.x,a.z);
+   emit(a.x,gy+.3,a.z,22,{c:dustC(surfAt(a.x,a.z,distAt(a.x,a.z))),v:6,up:2.5,l:.7,s:1.6,gr:1.5,a:.7});for(let i=0;i<8;i++)emit(a.x,gy+3.2,a.z,1,{c:0xfff27a,v:3,up:1,l:.9,s:.7});
+   for(const h of G.hum){const d=Math.hypot(h.x-a.x,h.z-a.z);if(d<30)G.shake(h,.8*(1-d/30))}
+   for(const o of G.tanks){if(o.dead>0||Math.hypot(o.x-a.x,o.z-a.z)>ANV.r+o.st.sz[0]*.4)continue;if(o.shield>0){o.vy=6;continue}
+    damage(o,ANV.dmg,a.o,0,0);o.squash=ANV.sq;o.sqw=.6;o.vx*=ANV.slow;o.vz*=ANV.slow;if(o.pi>=0)G.shake(o,.9)}}}
+  else if(a.age>ANV.stay){a.y-=dt*3;if(a.age>ANV.stay+1.2){killAnvil(a);continue}}
+  a.g.position.set(a.x,a.y,a.z);const f=a.st==2?1:clamp(1-(a.y-gy)/ANV.h,0,1);a.sh.position.set(a.x,gy+.06,a.z);a.sh.scale.setScalar(.35+.65*f);a.sh.material.opacity=a.st==2?.25:.15+.4*f}
+ for(const o of G.tanks)if(o.squash>0){o.squash-=dt;const k=1-2*dt;o.vx*=k;o.vz*=k}
+ G.anvils=G.anvils.filter(a=>!a.dead)}
 /* Grapple Harpoon: cable shot at a rival ahead; on hit, tethers for 2.5 s and reels the shooter in */
 const HK={cone:25*Math.PI/180,rng:60,sp:70,time:2.5,min:6,max:80,pull:30,cap:1.3,drag:.7,seg:12};
 function hookTarget(t){let b=null,bd=HK.rng;for(const o of G.tanks){if(o==t||o.dead>0)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(wrapA(Math.atan2(dx,dz)-t.h))<HK.cone){bd=d;b=o}}return b}
@@ -2017,7 +2042,7 @@ function frame(now){requestAnimationFrame(frame);let rdt=Math.min(.1,(now-lastT)
   if(G.end>0){G.end-=rdt;if(G.end<=0)showResults()}
   updP(rdt*G.ts);updMk(rdt*G.ts)}
  // visuals
- for(const t of G.tanks){t.g.position.set(t.x,t.y,t.z);t.g.rotation.y=t.h;const fx=Math.sin(t.h),fz=Math.cos(t.h),L=t.st.sz[2]/2,W=t.st.sz[0]/2;
+ for(const t of G.tanks){t.g.position.set(t.x,t.y,t.z);{const q=t.squash>0?Math.min(1,t.squash/.4):0,w=q>0?0:Math.max(0,t.sqw=(t.sqw||0)-rdt)*Math.sin(t.sqw*40)*.5;t.g.scale.set(1+.35*q+w*.3,1-.62*q-w,1+.35*q+w*.3)}t.g.rotation.y=t.h;const fx=Math.sin(t.h),fz=Math.cos(t.h),L=t.st.sz[2]/2,W=t.st.sz[0]/2;
   const tp=t.air?t.pitch+.003:Math.atan2(H(t.x-fx*L,t.z-fz*L)-H(t.x+fx*L,t.z+fz*L),L*2),tr=t.air?t.roll:Math.atan2(H(t.x+fz*W,t.z-fx*W)-H(t.x-fz*W,t.z+fx*W),W*2);
   t.pitch=lerp(t.pitch,tp,.2);t.roll=lerp(t.roll,tr,.2);t.body.rotation.set(t.pitch,0,t.roll);t.tur.rotation.y=wrapA(t.tw-t.h);if(t.pi>=0&&G.ret){const r=G.ret[t.pi],d=t.lock?Math.min(60,Math.hypot(t.lock.x-t.x,t.lock.z-t.z)):30,rx=t.x+Math.sin(t.tw)*d,rz=t.z+Math.cos(t.tw)*d;r.position.set(rx,H(rx,rz)+.35,rz);r.material.color.set(t.lock?0xe7766a:0xf2a541);r.visible=t.dead<=0}{const dd=(t.vx*fx+t.vz*fz)*rdt*G.ts*(G.paused?0:1),dh=t.ph===undefined?0:wrapA(t.h-t.ph);t.ph=t.h;tkVis(t,dd,dh,rdt*G.ts*(G.paused?0:1))}t.sh.visible=t.shield>0;
   if(t.dead>0&&Math.random()<.3)emit(t.x,t.y+1.5,t.z,1,{c:0x222222,v:.5,up:4,l:2,s:2.5,gr:2,a:.6})}
@@ -2136,7 +2161,7 @@ function champQuit(id){const rb=$('#rBtns'),old=[...rb.children];rb.innerHTML='<
 /* ---------- menus ---------- */
 let mode='quick',mir=0,selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,aiN=6,rbOn=true,garageBack=null;
 function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$('#tut').hidden=!(G?.tut&&!id);$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: $${S.money}`;if(id=='main')mainRender();if(id&&!TOUCH)$(`#${id} .pri`)?.focus({preventScroll:true})}
-function toMenu(){if(G){G.bettys.forEach(killBetty);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);if(G.fr)scene.remove(G.fr.g);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
+function toMenu(){if(G){G.bettys.forEach(killBetty);G.anvils.forEach(killAnvil);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);if(G.fr)scene.remove(G.fr.g);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
  buildWorld(0);show2('main')}
 function launch(cfg){startRace(cfg)}
 function mainRender(){$('#mRank').innerHTML=rankHTML();$('#tutOffer').hidden=!!(S.tutDone||S.xp);const n=ctReady();$('#mCt b').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
