@@ -128,6 +128,7 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 @media(max-width:480px){.tip{right:8px;top:auto;bottom:calc(100% - 8px);width:calc(100% - 16px)}}
 .cup small{display:block;color:var(--mut)}.cup .tros{margin:6px 0;font-size:12px}.cup .row{margin-top:4px}.cupT{display:block;font:700 11px/1.6 var(--d);letter-spacing:.05em}.sw:disabled{opacity:.35;cursor:not-allowed;outline:1px dashed var(--mut);outline-offset:2px}
 #pause [hidden]{display:none}
+#settings.ig .ng,#settings:not(.ig) .og{display:none}
 /* ================= UI overhaul: hub, screen frame, setup, results, motion ================= */
 .ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 kbd{margin-left:8px;padding:0 5px;border:1px solid currentColor;border-radius:2px;font:500 10px/16px var(--b);letter-spacing:.06em;opacity:.55}
@@ -265,9 +266,10 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 <header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Settings</h2></header>
 <div class="row tabs" id="setTabs" role="tablist"><button class="opt sel" data-st="0">General</button><button class="opt" data-st="1">Audio</button><button class="opt" data-st="2">Controls</button></div>
 <div class="bd">
-<section data-st="0"><label>Quality</label><div class="row seg" id="qual"></div>
+<section data-st="0"><label class="og">Player view</label><div class="row seg og" id="pview"></div>
+<label class="ng">Quality</label><div class="row seg ng" id="qual"></div>
 <label>Default camera</label><div class="row seg" id="camd"></div>
-<label>Progress</label><div class="row"><button id="rst">Reset progress</button></div></section>
+<label class="ng">Progress</label><div class="row ng"><button id="rst">Reset progress</button></div></section>
 <section data-st="1" hidden><label>Master volume</label><input type="range" id="mvol" min="0" max="1" step=".05">
 <label>Effects volume</label><input type="range" id="vol" min="0" max="1" step=".05">
 <label>Music volume</label><input type="range" id="mus" min="0" max="1" step=".05"></section>
@@ -290,7 +292,7 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 <h3><b>Special Thanks</b></h3><p>Every tank commander who takes to the circuit.</p>
 </div></div></div>
 <div class="ov" id="pause"><div class="box"><h2>Paused</h2><div class="menu">
-<button class="pri" id="pRes">Resume</button><button id="pRst">Restart</button><button id="pTrk" hidden>Change track</button><button id="pPos" hidden>Reset position</button><button id="pQuit">Quit to menu</button></div></div></div>
+<button class="pri" id="pRes">Resume</button><button id="pRst">Restart</button><button id="pTrk" hidden>Change track</button><button id="pPos" hidden>Reset position</button><button id="pSet">Settings</button><button id="pQuit">Quit to menu</button></div></div></div>
 <div class="ov" id="results"><div class="box scr wide"><header class="hd"><h2 id="rTitle">Results</h2></header><div class="bd" id="rBody"></div>
 <footer class="ft" id="rBtns"></footer></div></div>
 
@@ -2041,15 +2043,15 @@ function trkCards(tl,tk,m){const e=$('#trk');e.innerHTML=TRACKS.map((t,i)=>{cons
   return`<button class="tcard ${i==selTrack?'sel':''}" data-i=${i} ${lk?'disabled':''} style="--g:#${t.gc.toString(16).padStart(6,'0')}">${trkSVG(t,mir)}<b>${t.name}</b><small>${lk?`${ico('lock')} Locked`:[b&&fmt(b.t),md].filter(Boolean).join(' ')||'&nbsp;'}</small></button>`}).join('');
  e.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;sfx('sel');selTrack=+b.dataset.i;renderSetup();$(`#trk [data-i="${b.dataset.i}"]`)?.focus()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;audioInit();sfx(g=='back'?'back':'sel');
- if(g=='back'){if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}if(mode=='champ'&&$('#setup').classList.contains('on')){cupsRender();show2('cups');return}show2('main');return}
+ if(g=='back'){if(G?.paused&&$('#settings').classList.contains('on')){show2('pause');return}if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}if(mode=='champ'&&$('#setup').classList.contains('on')){cupsRender();show2('cups');return}show2('main');return}
  if(g=='champ'){mode=g;cupsRender();show2('cups');return}
- if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){renderSettings();show2('settings');return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
+ if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){openSettings();return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
  mode=g;if(!S.tracks.includes(TRACKS[selTrack].id))selTrack=0;selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
 $('#goRace').onclick=()=>{S.lastTank=TANKS[selTank[0]].id;save();const p=mode=='split'?[selTank[0],selTank[1]]:[selTank[0]];
  let cfg={mode,mir,track:selTrack,p,laps:mode=='free'?1e9:laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
  if(mode=='champ'){cfg=cupCfg({...cfg,cup:selCup,champ:{i:0,pts:{}}});S.cupRun[selCup]=cfg;save()}launch(cfg)};
-function togglePause(){if(!G||G.end>0||$('#results').classList.contains('on'))return;G.paused^=1;const f=!!G.fr;$('#pRst').hidden=f;$('#pQuit').textContent=G.tut?'Exit tutorial':'Quit to menu';$('#pTrk').hidden=$('#pPos').hidden=!f;show2(G.paused?'pause':'');musPause(G.paused)}
-$('#pRes').onclick=togglePause;$('#pRst').onclick=()=>{const c=G.cfg;launch(c)};$('#pQuit').onclick=()=>G?.tut?tutQuit():toMenu();
+function togglePause(){if(!G||G.end>0||$('#results').classList.contains('on'))return;if(G.paused&&$('#settings').classList.contains('on')){show2('pause');return}G.paused^=1;const f=!!G.fr;$('#pRst').hidden=f;$('#pQuit').textContent=G.tut?'Exit tutorial':'Quit to menu';$('#pTrk').hidden=$('#pPos').hidden=!f;show2(G.paused?'pause':'');musPause(G.paused)}
+$('#pRes').onclick=togglePause;$('#pSet').onclick=()=>{sfx('sel');openSettings()};$('#pRst').onclick=()=>{const c=G.cfg;launch(c)};$('#pQuit').onclick=()=>G?.tut?tutQuit():toMenu();
 $('#pTrk').onclick=()=>{toMenu();mode='free';renderSetup();show2('setup')};
 $('#pPos').onclick=()=>{const t=G.hum[0],i=t.idx,s=SM[i];t.cp=Math.floor(i/50);respawn(t);Object.assign(t,{idx:i,x:s.x,z:s.z,y:H(s.x,s.z),h:s.a,tw:s.a});togglePause()};
 
@@ -2157,7 +2159,9 @@ const pUp=e=>{delete ST.ptr[e.pointerId];ST.pd=Object.keys(ST.ptr).length};stg.a
 stg.addEventListener('wheel',e=>{e.preventDefault();ST.zoom=clamp(ST.zoom*(1+e.deltaY*.001),.7,1.5);ST.idle=0},{passive:false});
 
 let bindTarget=null;
-function renderSettings(){opts('#qual',['Low','Medium','High'],S.q,i=>{S.q=i;save();applyQ();setVol();renderSettings()});opts('#camd',['Chase','Hood'],S.cam,i=>{S.cam=i;save();renderSettings()});
+// one settings screen for the hub and the pause menu; in a race it hides what needs a restart (.ng) and shows live options (.og)
+function openSettings(){$('#settings').classList.toggle('ig',!!G);setTab(0);renderSettings();show2('settings')}
+function renderSettings(){opts('#qual',['Low','Medium','High'],S.q,i=>{S.q=i;save();applyQ();setVol();renderSettings()});opts('#camd',['Chase','Hood'],S.cam,i=>{S.cam=i;save();renderSettings()});if(G)opts('#pview',['Chase','Hood'],cams[0]?.mode??S.cam,i=>{cams.forEach(c=>c.mode=i);renderSettings()});
  $('#vol').value=S.vol;$('#sens').value=S.sens;opts('#aa',['Off','Light','Strong'],S.aa,i=>{S.aa=i;save();renderSettings()});$('#tset').style.display=TOUCH?'':'none';opts('#tsz',['Small','Medium','Large'],S.tsz,i=>{S.tsz=i;save();applyTsz();renderSettings()});$('#mus').value=S.mus;$('#mvol').value=S.mvol;
  const L={up:'Forward',down:'Reverse',left:'Steer left',right:'Steer right',fire:'Fire',item:'Use item',tl:'Turret left',tr:'Turret right',cam:'Camera'};
  [0,1].forEach(p=>$('#k'+(p+1)).innerHTML=Object.keys(L).map(k=>`<button data-b="${p},${k}" class="${bindTarget==p+','+k?'sel':''}">${L[k]}: ${bindTarget==p+','+k?'press a key…':S.keys[p][k].replace(/^Key|^Digit/,'')}</button>`).join(''))}
