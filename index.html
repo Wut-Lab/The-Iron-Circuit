@@ -447,7 +447,7 @@ const TRACKS=[
   trackside:{bar:'jersey',stands:0x1a6a8a,signs:0},decals:[],
   landmarks:[{k:'zig',i:130,s:1,d:60,c:0x1a5a7a},{k:'dome',i:40,s:-1,d:45,c:0x30a0c0},{k:'mast',i:330,s:1,d:40,c:0x40c0e0}],
   ambient:[{fx:'dust',r:2,c:0x60e0ff}],weather:null,sound:{type:'hum',vol:.03},rut:[0,.06]},
- pts:[[-180,-62],[-120,-60],[-60,-58],[0,-55],[60,-53],[120,-51],[180,-49],[239,-42],[263,0],[239,42],[170,60],[125,84],[80,66],[35,38],[-10,49],[-55,80],[-100,76],[-145,44],[-190,40],[-242,62],[-269,0],[-242,-62]],
+ pts:[[-180,-62],[-120,-60],[-60,-58],[0,-55],[60,-53],[120,-51],[180,-49],[239,-42],[263,0],[239,42],[170,60],[125,84],[80,66],[35,38],[-10,49],[-55,80],[-100,76],[-145,44],[-188,50],[-232,36],[-258,-6],[-240,-46],[-205,-62]],
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
 {id:'caldera',name:'Cinder Caldera',road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
@@ -561,6 +561,8 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(800,32,16),new THREE.ShaderMat
  vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform vec3 top,hor,sun;varying vec3 vP;void main(){float h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,.5));float s=max(dot(vP,normalize(sun)),0.);c+=vec3(1.,.9,.7)*(pow(s,900.)*3.+pow(s,10.)*.3);if(vP.y<0.)c=hor;gl_FragColor=vec4(c,1.);}'}));
 sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
+// the dome rides with whichever camera draws it, so its far side never falls past the far plane (which left a flat horizon-coloured patch)
+sky.onBeforeRender=(r,s,c)=>{sky.position.copy(c.position);sky.updateMatrixWorld()};
 const ENV={desert:{top:0x3f86d1,hor:0xf4cfa0,sun:[.6,.5,.35],sc:0xfff0d8,hs:0xa8c8ee,hg:0xb07a45,fn:160,ff:600,ex:1.12,si:1.25},
  snow:{top:0x5f92c8,hor:0xe3ebf2,sun:[-.4,.55,.5],sc:0xffffff,hs:0xd4e4f4,hg:0x8f9cab,fn:100,ff:460,ex:1,si:1.1},
  city:{top:0x2e3a55,hor:0xe3a274,sun:[.7,.25,-.4],sc:0xffc890,hs:0x8d93ab,hg:0x4a4038,fn:110,ff:480,ex:1.08,si:1},
@@ -924,6 +926,8 @@ const PK={
  prism:()=>({g:part(CO(2.2,5,4),0x24e0c8,0,2.5),m:NEON(),s:us(.7,1.8),sol:1.2}),
  pylon:()=>({g:merge([part(box(.6,12,.6),0x16324a,0,6),part(box(1.4,.5,1.4),0x40f0ff,0,12.2),part(box(1.1,.25,1.1),0x40f0ff,0,4)]),m:NEON(),s:us(.8,1.3),sol:.6}),
  ruin:()=>({g:merge([part(C7(1,1.1,6,8),0x9a9a84,0,3),part(box(2.6,.8,2.6),0x8a8a72,0,.4),part(IC(1).scale(1.1,.4,1.1),0x4f7a3a,0,6.1)]),s:us(.8,1.4),sol:1.2})};
+// footprint radius per prop kind at scale 1 (overlap test); grasses and ferns have none and may sit anywhere
+const FP={pine:1.8,tree:1.8,oak:2,bentpine:1.7,palm:1.4,birch:1.1,cactus:1.1,deadtree:1,spire:3.6,boulder:2.1,wreck:2.6,lamp:.6,hut:2.4,tiderock:2,rockpile:1.4,stump:.8,mossrock:2,cratepile:1.8,datacube:1.8,prism:2.2,pylon:.8,ruin:1.4,cstack:3.3,log:3.1,drift:3.5,bldg:.72,warehouse:13.5,shrub:1,bush:1.2,rubble:1.6,dwood:2,buoy:.8};
 // barrier kinds (one segment ≈3.8m along local x)
 const BAR={rail:()=>merge([part(box(3.8,.32,.1),0xc0c4c8,0,.72),part(box(3.8,.06,.12),0x8a8e92,0,.58),part(box(.14,.85,.14),0x5a5e62,-1.4,.42),part(box(.14,.85,.14),0x5a5e62,1.4,.42)]),
  tires:()=>{const a=[];for(const j of[-1.2,0,1.2])for(let k=0;k<3;k++)a.push(part(new THREE.TorusGeometry(.5,.22,4,7).rotateX(Math.PI/2),k==1?0xd8d8d8:0x222222,j,.22+k*.42));return merge(a)},
@@ -959,7 +963,8 @@ const LMK={
   for(let k=0;k<3;k++)for(let j=0;j<4-k;j++)a.push(part(C7(.5,.5,7,7),k%2?0x7a5636:0x6a4a2e,-3,.5+k*.88,6.2+j*1.02+k*.51,Math.PI/2));
   return{g:merge(a),r:12,sol:[[0,0,6],[-3.5,7,3]]}},
  mast:c=>{const a=[part(box(1.2,30,1.2),c,0,15),part(box(3.4,2.6,3),0x9aa0a6,3,1.3,0),part(box(3.8,.25,3.4),dk(c,.7),3,2.7,0)];for(let k=1;k<6;k++)a.push(part(box(4-k*.5,.15,.15),0xd8402e,0,k*5,0));return{g:merge(a),r:6,sol:[[0,0,1.2],[3,0,2]],tops:[[0,30.5,0,'lamp']]}},
- falls:c=>({g:merge([part(box(44,34,16),c,0,17,-10),part(DO(6),dk(c,.85),-16,3,0),part(DO(5),dk(c,.8),15,2.5,1),part(new THREE.CircleGeometry(10,20).rotateX(-Math.PI/2),0x3f7f9c,0,.3,4)]),r:24,sol:[[0,-10,20]],water:1,tops:[[0,1,3,'spray']]})};
+ falls:c=>({g:merge([part(box(10,34,14),c,0,17,-9),part(DO(13).scale(1,1.4,.8),dk(c,.95),-14,14,-10),part(DO(13).scale(1,1.35,.8),c,14,15,-10),part(DO(9),dk(c,.88),-21,6,-5),part(DO(9),dk(c,.9),21,5,-5),
+  part(DO(10).scale(2.4,.45,1.1),0x4f7a34,0,33,-10),part(IC(4.5),0x3d6e2e,-13,33,-12),part(IC(4),0x4a7a34,12,34,-12),part(IC(3.2),0x355f28,1,35.5,-14),part(DO(6),dk(c,.85),-16,3,0),part(DO(5),dk(c,.8),15,2.5,1),part(new THREE.CircleGeometry(10,20).rotateX(-Math.PI/2),0x3f7f9c,0,.3,4)]),r:24,sol:[[0,-10,20]],water:1,tops:[[0,1,3,'spray']]})};
 // decal kinds: color, opacity, size, alpha shape
 const DK={crack:[0x1a1a1a,.6,3,'c'],scorch:[0x111111,.55,4,'s'],puddle:[0x56687a,.75,4,'p'],sand:[0xe8c890,.55,5,'s'],drift:[0xffffff,.85,5,'s'],leaves:[0x4a5a20,.75,3,'l'],scree:[0x5a5650,.8,5,'l']};
 const dTex=t=>tex('d'+t,128,128,(u,v)=>{const r=Math.hypot(u-.5,v-.5)*2,n=fbm(u,v,4,4,31,4),e=Math.max(0,1-r);let a=0;
@@ -980,6 +985,7 @@ function horizon(h,E){const v=[],c=[],ph=[0,1,2,3].map(()=>sr()*TAU),hc=new THRE
 function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[TR.id];AMB=[];BIRDS=null;WTX=null;WA=0;for(const k in ambAcc)delete ambAcc[k];
  const face=(s,sg)=>Math.atan2(-sg*s.nx,-sg*s.nz),loc=(p,r,lx,lz)=>({x:p.x+lx*Math.cos(r)+lz*Math.sin(r),z:p.z-lx*Math.sin(r)+lz*Math.cos(r)});
  const cX=SM.reduce((a,s)=>a+s.x,0)/N,cZ=SM.reduce((a,s)=>a+s.z,0)/N;
+ const occ=(x,z,r)=>EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+r)**2);
  const near=(i,list,w)=>list.some(j=>{const d=Math.abs(i-j)%N;return Math.min(d,N-d)<w});
  const keyIdx=[0,...TR.ramps,...(TR.sc||[]),...(TR.bridge!=null?[TR.bridge]:[])];
  // 1 horizon
@@ -1004,12 +1010,14 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
   const fl=[];for(let i=N-20;i<N+20;i+=3)for(const o of[-RW-4,RW+4]){const p=at(i,o),s=SM[(i+N)%N];fl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tz,s.tx)})}
   const fm=inst(merge([part(C7(.08,.08,5,5),0xffffff,0,2.5),part(box(1.4,.8,.05),0xffffff,.7,4.5)]),vm,fl);fl.forEach((_,k)=>fm.setColorAt(k,tc.set(pal[k%5])));world.add(fm);
   // barriers
-  const bl=[];for(let i=0;i<N&&!TR.wall;i++){if(near(i,keyIdx,12)||TR.gz&&(TR.gz[i]||CV[i]))continue;const s=SM[i],a=SM[(i+5)%N],b=SM[(i+N-5)%N],cu=Math.abs(wrapA(a.a-b.a));if(cu<.3)continue;
+  const sIdx=[...TR.ramps.map(i=>i-14),...(TR.sc?[TR.sc[0]-10]:[]),...(E.trackside.signs==2?TR.rocks.map(i=>i-14):[])].map(i=>(i+N)%N);
+  const bl=[];for(let i=0;i<N&&!TR.wall;i++){if(near(i,keyIdx,12)||E.trackside.signs&&near(i,sIdx,4)||TR.gz&&(TR.gz[i]||CV[i]))continue;const s=SM[i],a=SM[(i+5)%N],b=SM[(i+N-5)%N],cu=Math.abs(wrapA(a.a-b.a));if(cu<.3)continue;
    const cx=(a.x+b.x)/2-s.x,cz=(a.z+b.z)/2-s.z,out=cx*s.nx+cz*s.nz>0?-1:1,off=RW+(TR.road=='asphalt'?3.2:2.5),p=at(i,out*off);
-   if(distAt(p.x,p.z)<off-.5||(TR.scS&&segD(p.x,p.z,...TR.scS)<8))continue;const r=Math.atan2(-s.tz,s.tx);bl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r});
+   if(distAt(p.x,p.z)<off-.5||(TR.scS&&segD(p.x,p.z,...TR.scS)<8)||occ(p.x,p.z,1.6))continue;const r=Math.atan2(-s.tz,s.tx);bl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r});
    for(const lx of[-1.1,1.1]){const q=loc(p,r,lx,0);solids.push({x:q.x,z:q.z,r:1.1})}}
+  for(const b of bl)EX.push({x:b.x,z:b.z,r:2.2});
   if(bl.length)world.add(inst(BAR[E.trackside.bar](),vm,bl.slice(0,300)));
-  if(E.trackside.signs){const sl=[];for(const i0 of[...TR.ramps.map(i=>i-14),...(TR.sc?[TR.sc[0]-10]:[]),...(E.trackside.signs==2?TR.rocks.map(i=>i-14):[])]){const i=(i0+N)%N,s=SM[i];for(const o of[-RW-3.5,RW+3.5]){const p=at(i,o);sl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tx,-s.tz)})}}
+  if(E.trackside.signs){const sl=[];for(const i of sIdx){const s=SM[i];for(const o of[-RW-3.5,RW+3.5]){const p=at(i,o);EX.push({x:p.x,z:p.z,r:1.8});sl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tx,-s.tz)})}}
    world.add(inst(merge([part(box(3.2,1.4,.12),0x1c1c1e,0,2.4),part(box(3,1.2,.16),0xf2a541,0,2.4),...[-.8,0,.8].flatMap(x=>[part(box(.18,.6,.2),0x1c1c1e,x-.08,2.55,0,.7),part(box(.18,.6,.2),0x1c1c1e,x-.08,2.25,0,-.7)]),part(box(.15,2,.15),0x55504a,-1.2,1),part(box(.15,2,.15),0x55504a,1.2,1)]),vm,sl))}}
  // 2 mid-field scatter (clustered)
  for(const e of E.scatter){const Pk=PK[e.k](),n=Math.round(e.n*[.35,.65,1][S.q]),L=[],cs=[];
@@ -1018,7 +1026,7 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
   let tries=0;while(L.length<n&&tries++<n*30){let x,z,r=sr()*TAU;
    if(e.cl===0){const s=SM[Math.floor(sr()*N)],sg=sr()<.5?-1:1,o=sg*srn(e.min,e.max);x=s.x+s.nx*o;z=s.z+s.nz*o;r=Math.atan2(sg*s.nz,-sg*s.nx)}
    else if(cs.length){const c=cs[Math.floor(sr()*cs.length)],rr=Math.sqrt(-2*Math.log(sr()+1e-6))*(e.sp||22),a=sr()*TAU;x=c[0]+Math.cos(a)*rr;z=c[1]+Math.sin(a)*rr}else{x=srn(-310,310);z=srn(-310,310)}
-   const d=ok(x,z);if(!d)continue;const [sx,sy,sz]=Pk.s();if(Pk.wr)r=WND.a0-Math.PI/2+srn(-.3,.3);L.push({x,z,y:Pk.fl?TR.sea-.2:H(x,z),sx,sy,sz,r});
+   const d=ok(x,z);if(!d)continue;const [sx,sy,sz]=Pk.s(),fr=(FP[e.k]||0)*Math.max(sx,sz);if(fr){if(occ(x,z,fr))continue;EX.push({x,z,r:fr})}if(Pk.wr)r=WND.a0-Math.PI/2+srn(-.3,.3);L.push({x,z,y:Pk.fl?TR.sea-.2:H(x,z),sx,sy,sz,r});
    if(Pk.sl&&d<60)for(const [lx,lz,rr] of Pk.sl){const q=loc({x,z},r,lx*sx,lz*sz);solids.push({x:q.x,z:q.z,r:rr*sz})}if(Pk.ex)EX.push({x,z,r:Pk.ex*sx});if(Pk.sol&&d<60)solids.push({x,z,r:(Pk.box?Math.max(sx,sz):sx)*Pk.sol});if(Pk.lamp)AMB.push({fx:'lamp',x:x+Math.cos(r)*1.7*sx,y:H(x,z)+6.7*sy,z:z-Math.sin(r)*1.7*sx})}
   if(!L.length)continue;const m=inst(Pk.g,Pk.m||vm,L);L.forEach((_,k)=>m.setColorAt(k,tc.set(e.t[Math.floor(sr()*e.t.length)]).multiplyScalar(srn(.8,1.05))));world.add(m)}
  // 4 ground detail: decals (slope-aligned), ruts, edge blend
@@ -1033,7 +1041,7 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
  ambMeshes();
  // 6 ambient life (q>0)
  if(Ev.night)for(const a of AMB)if(a.fx=='lamp'){const p=new THREE.Mesh(new THREE.CircleGeometry(9,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTex,color:0xffc070,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));p.position.set(a.x,H(a.x,a.z)+.3,a.z);world.add(p)}
- if(S.q>0){for(const a of AMB)if(a.fx=='lamp'){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd090,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.setScalar(Ev.night?9:5);sp.position.set(a.x,a.y,a.z);a.sp=sp;a.f=sr()<.25;world.add(sp)}
+ if(S.q>0){for(const a of AMB)if(a.fx=='lamp'){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd090,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:Ev.night?1:.3}));sp.scale.setScalar(Ev.night?9:4);sp.position.set(a.x,a.y,a.z);a.sp=sp;a.f=sr()<.25;world.add(sp)}
   const bd=E.ambient.find(a=>a.fx=='birds');if(bd){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.6,-1.5,.35,0,0,0,-.4, 0,0,.6,0,0,-.4,1.5,.35,0],3));g.computeVertexNormals();
    const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:bd.c,side:THREE.DoubleSide}),bd.n);m.frustumCulled=false;const ctr=E.landmarks[0]?.at||{x:0,z:0};
    BIRDS={m,b:[...Array(bd.n)].map(()=>({cx:ctr.x+srn(-30,30),cz:ctr.z+srn(-30,30),R:srn(25,70),h:srn(30,55),sp:srn(.25,.45)*(sr()<.5?-1:1),ph:sr()*TAU}))};world.add(m)}}}
@@ -1067,7 +1075,7 @@ function structs(at,loc,E){WND.a0=TR.wind?.a??0;const dm=mL(0xffffff,{vertexColo
  const cd=E.ambient.find(a=>a.fx=='cloud');if(cd){const m=new THREE.SpriteMaterial({map:cloudTex(),transparent:true,opacity:.55,depthWrite:false});
   for(let k=0;k<Math.round(cd.n*[.3,.6,1][S.q]);k++){const sp=new THREE.Sprite(m),s=SM[Math.floor(sr()*N)],c=srn(28,46);sp.position.set(s.x+srn(-30,30),H(s.x,s.z)+srn(3,10),s.z+srn(-30,30));sp.scale.set(c,c*.55,1);world.add(sp);CLD.push(sp)}}}
 function ambMeshes(){for(const a of AMB){if(a.fx=='sock'){const C=(r0,r1,c,x)=>part(new THREE.CylinderGeometry(r1,r0,1,8,1,true).rotateZ(Math.PI/2),c,x);a.m=new THREE.Mesh(merge([C(.45,.32,0xff7a20,.5),C(.32,.2,0xf4f4f4,1.5),C(.2,.1,0xff7a20,2.5)]),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}))}
- else if(a.fx=='beam'){const g=new THREE.ConeGeometry(7,110,14,1,true).rotateZ(Math.PI/2).translate(55,0,0);a.m=new THREE.Mesh(merge([part(g,0xffffff),part(g.clone().rotateY(Math.PI),0xffffff)]),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}))}
+ else if(a.fx=='beam'){const g=new THREE.ConeGeometry(7,110,14,1,true).rotateZ(Math.PI/2).translate(55,0,0);a.m=new THREE.Mesh(merge([part(g,0xffffff),part(g.clone().rotateY(Math.PI),0xffffff)]),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:ENV[TR.id].night?.1:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}))}
  else continue;a.m.position.set(a.x,a.y,a.z);world.add(a.m)}}
 function ambStep(dt){const E=TR?.env,c=cams[0]?.cam.position;if(!E||!c)return;AT+=dt;if(WTX)WTX.offset.y+=dt*1.4;
  const q=[.35,.7,1][S.q],W=E.weather,tick=(k,r)=>{ambAcc[k]=(ambAcc[k]||0)+r*dt;const n=Math.floor(ambAcc[k]);ambAcc[k]-=n;return n};
@@ -1122,10 +1130,11 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.road=='asphalt'){const km=mL(0xffffff,{map:kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
  {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const m=new THREE.Mesh(new THREE.PlaneGeometry(RW*2,2.6).rotateX(-Math.PI/2),mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5}));m.position.set(s.x,H(s.x,s.z)+.2,s.z);m.rotation.y=s.a;m.receiveShadow=true;world.add(m)}
  // shortcut strip
- if(TR.scS){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/3),dx=(b.x-a.x)/L,dz=(b.z-a.z)/L,v=[],ix=[];
-  for(let i=0;i<=n;i++){for(const o of [-4.5,4.5]){const x=a.x+dx*L*i/n+dz*o,z=a.z+dz*L*i/n-dx*o;v.push(x,H(x,z)+.15,z)}if(i<n){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}
-  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));sg.setIndex(ix);sg.computeVertexNormals();
-  world.add(new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:SURF.dirt.c,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3})));
+ if(TR.scS){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/1.5),dx=(b.x-a.x)/L,dz=(b.z-a.z)/L,v=[],uv=[],ix=[],W=6;
+  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const o=-4.5+9*j/W,x=a.x+dx*L*i/n+dz*o,z=a.z+dz*L*i/n-dx*o;v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:.14),z);uv.push(j/W,L*i/n/20)}
+   if(i<n)for(let j=0;j<W;j++){const k=i*(W+1)+j;ix.push(k,k+1,k+W+1,k+1,k+W+2,k+W+1)}}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));sg.setIndex(ix);sg.computeVertexNormals();
+  world.add(new THREE.Mesh(sg,mL(0xffffff,{map:roadTex('dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3})));
   // breakable fence across shortcut entrance + mud midway
   const m={x:lerp(a.x,b.x,.12),z:lerp(a.z,b.z,.12)};for(const o of [-3,0,3])addOb('fence',m.x+dz*o,m.z-dx*o,Math.atan2(dx,dz));
   TR.pt.push({x:lerp(a.x,b.x,.55),z:lerp(a.z,b.z,.55),r:5,t:'mud'})}
@@ -1142,8 +1151,8 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.rail)railWorks(at);
  if(TR.hb)harborWorks(at);
  buildEnv(at);
- const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);if(distAt(x,z)>RW+6&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<o.r*o.r))rk.push({x,z,y:H(x,z),sx:rnd(1,4),sy:rnd(.6,2.5),sz:rnd(1,4),r:rnd(0,3)})}
- for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx:rnd(.5,1.4),sy:rnd(.4,1),sz:rnd(.5,1.4),r:rnd(0,3)})}
+ const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr})}}
+ for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx:rnd(.5,1.4),sy:rnd(.4,1),sz:rnd(.5,1.4),r:rnd(0,3)})}
  world.add(inst(new THREE.DodecahedronGeometry(1,0),mL(TR.id=='snow'?0xdfe6ec:0x8a7a68),rk));
  // pickups
  PKM=mL(0xffffff,{map:boxTex(),emissive:0xffb040,emissiveMap:boxGlow(),emissiveIntensity:.3,metalness:.05,roughness:.8,flatShading:false});const bg=box(1.4,1.4,1.4),gg=new THREE.PlaneGeometry(3.4,3.4).rotateX(-Math.PI/2);
