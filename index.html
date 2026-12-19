@@ -1326,8 +1326,9 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
  if(o.pt){const c={B,T,BR,w,h,l,by,top,xs,tw,tl,th,L,r,HV,LK,box,C};for(const i of o.pt)PARTS[i].b(c)}
  // running gear: [z,y,r] per wheel, antennas
  const nw=LK.road,zs=-l/2+.32,zi=l/2-.3,span=l-1.25,rw=Math.min(.36,span/(nw-1)/2*.98),wd=[],cir=[[zs,.55,.3],[zi,.52,.27]];
- if(LK.bike)for(const c of cir){const e=Math.hypot(c[0]-Math.sign(c[0])*span/2,c[1]-rw-.1);c[2]=clamp(e-rw-.05,.12,c[2])}
- for(let i=0;i<nw;i++)cir.push([-span/2+i*span/(nw-1),rw+.1,rw]);for(let i=0;i<LK.rr;i++)cir.push([lerp(zs,zi,(i+1)/(LK.rr+1)),.76,.09]);
+ // bike: outer road wheels shrink (ro) and the raised end wheels shrink further, so no wheels overlap
+ const ro=LK.bike?rw*.78:rw;if(LK.bike)for(const c of cir){c[1]+=.1;const e=Math.hypot(c[0]-Math.sign(c[0])*span/2,c[1]-ro-.1);c[2]=clamp(e-ro-.03,.1,ro*.6)}
+ for(let i=0;i<nw;i++){const r=i%(nw-1)?rw:ro;cir.push([-span/2+i*span/(nw-1),r+.1,r])}for(let i=0;i<LK.rr;i++)cir.push([lerp(zs,zi,(i+1)/(LK.rr+1)),.76,.09]);
  if(HV)wd.push(...rot);else for(const s of [0,1])for(const c of cir)wd.push({i:s,x:(s*2-1)*xs,y:c[1],z:c[0],r:c[2]});
  const an=[{x:-tw*.36,z:-tl*.42,h:1.9},{x:tw*.36,z:-tl*.42,h:1.3}].slice(0,LK.ant);
  if(LK.mast){const x=-w*.32,z=-l*.4,b=top+.32,ty=top+(LK.bike||0);B.a(C(.05,.075,.22,8),'m',0x2a2a28,x,top+.21,z);B.a(C(.085,.085,.03,8),'m',0x1e1e1c,x,top+.11,z);an.push({x,z,y:b-ty,h:ty+yb+.25-b})}
