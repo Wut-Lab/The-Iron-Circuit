@@ -387,7 +387,7 @@ function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(ap
 const tkIdx=id=>Math.max(0,TANKS.findIndex(t=>t.id==id));
 if(!S.lo){S.lo={};for(const t of TANKS)S.lo[t.id]={p:S.paint||LOD.p,d:S.decal||LOD.d}}delete S.paint;delete S.decal;S.own=S.own||[];for(const id in S.lo)normEq(S.lo[id]);
 if(!S.lastTank||!S.tanks.includes(S.lastTank))S.lastTank=S.tanks[0];save();
-const SURF={asphalt:{g:1,s:1,c:0x48484b},dirt:{g:.8,s:.9,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236}};
+const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236}};
 const HSC={},HSURF=k=>HSC[k]??={g:SURF[k].g<.3?.5:.85,s:Math.max(.95,SURF[k].s)};
 const TRACKS=[
 // bank = max banking slope in the turns; wall = concrete wall offset from the centreline (both sides, impassable)
@@ -398,7 +398,7 @@ const TRACKS=[
   landmarks:[{k:'wtower',i:100,s:1,d:40,c:0x8a9aa0},{k:'mast',i:300,s:1,d:40,c:0x8a8e94},{k:'crane',i:200,s:-1,d:60,c:0xd8a030}],
   ambient:[{fx:'birds',n:6,c:0x2a2a2a},{fx:'dust',r:2,c:0xcccccc}],weather:null,sound:{type:'wind',vol:.03},rut:[0,.1]},
  pts:[[0,-165],[90,-142],[165,-122],[236,-84],[262,0],[236,84],[165,120],[0,122],[-165,120],[-236,84],[-262,0],[-236,-84],[-165,-122],[-90,-142]],
- ramps:[],patch:[],rocks:[]},
+ ramps:[],patch:[[60,2.5,4.5,'oil'],[250,-2,5,'puddle']],rocks:[]},
 {id:'desert',name:'Red Mesa Canyon',road:'asphalt',off:'sand',sky:0xf0c38e,gc:0xc68b4e,amp:5,can:.35,deco:'cactus',env:{horizon:{type:'mesa',c:0xa0583a,h:70},scatter:[{k:'cactus',n:200,min:9,max:260,cl:14,t:[0xffffff,0xd8e8c0]},{k:'shrub',n:260,min:8,max:200,cl:20,t:[0xffffff,0xd8c890]},{k:'spire',n:24,min:35,max:280,cl:5,t:[0xffffff,0xe0c0a0]},{k:'deadtree',n:36,min:12,max:200,cl:6,t:[0xffffff]},{k:'rockpile',n:110,min:9,max:160,cl:16,t:[0xd8a878,0xc89868]},{k:'cairn',n:24,min:12,max:200,cl:8,t:[0xd8a878,0xc89868]},{k:'billboard',n:5,min:18,max:20,cl:0,t:[0xd8c8a8,0xc8b090]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'arch',i:120,s:-1,d:50,c:0xb4683e},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:200,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-200],[140,-190],[220,-90],[170,10],[230,120],[120,210],[-20,170],[-120,220],[-220,120],[-180,-20],[-230,-130],[-120,-210]],
  sc:[78,112],ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
@@ -407,10 +407,10 @@ const TRACKS=[
  sc:[180,214],ramps:[45,330],patch:[[70,0,10,'ice'],[160,3,9,'ice'],[260,0,10,'ice'],[355,-2,9,'ice']],rocks:[110,290]},
 {id:'city',name:'Rustworks Ruins',road:'asphalt',off:'dirt',sky:0x9a9ea6,gc:0x6b6a62,amp:2,can:0,deco:'bldg',env:{horizon:{type:'skyline',c:0x3a3f4e,h:90},scatter:[{k:'bldg',n:110,min:25,max:300,cl:10,t:[0xffffff,0xd8c8b8,0xb8c0c8]},{k:'wreck',n:40,min:9,max:120,cl:8,t:[0xffffff,0x9aa0a8,0xc89070]},{k:'lamp',n:40,min:9,max:10.5,cl:0,t:[0xffffff]},{k:'rubble',n:90,min:8,max:150,cl:14,t:[0xffffff,0xd0c8c0]},{k:'cratepile',n:50,min:9,max:90,cl:10,t:[0xffffff,0xc8c0b0]},{k:'bush',n:90,min:9,max:200,cl:14,t:[0x9aa080,0xb0b890]},{k:'tuft',n:140,min:8,max:120,cl:20,sp:12,t:[0xa0a070,0xb8b088]},{k:'cone',n:40,min:9.5,max:14,cl:0,t:[0xffffff]},{k:'barrels',n:30,min:11,max:140,cl:10,t:[0xffffff,0xc8c0b0]},{k:'billboard',n:8,min:18,max:24,cl:0,t:[0x9a8a80,0x8a9aa0,0xa88a70]}],trackside:{bar:'jersey',stands:0x6a6f7a,signs:1},decals:[{k:'crack',n:60},{k:'scorch',n:40},{k:'puddle',n:30}],landmarks:[{k:'chimney',i:60,s:1,d:55,c:0x8a5a48},{k:'crane',i:200,s:-1,d:40,c:0xd8a030},{k:'wtower',i:300,s:1,d:35,c:0x9a9a8a},{k:'mast',i:130,s:-1,d:35,c:0x8a8e94}],ambient:[{fx:'dust',r:3,c:0x888888},{fx:'birds',n:8,c:0x1a1a1a}],weather:null,sound:{type:'hum',vol:.04},rut:[0,.14]},barrels:1,
  pts:[[-200,-200],[0,-215],[200,-200],[215,-40],[90,-20],[80,100],[210,120],[200,210],[0,215],[-200,200],[-215,40],[-100,0],[-215,-60]],
- sc:[340,374],ramps:[20,240],patch:[[100,2,6,'oil'],[200,-3,6,'oil'],[290,2,7,'water']],rocks:[]},
+ sc:[340,374],ramps:[20,240],patch:[[100,2,6,'oil'],[200,-3,6,'oil'],[290,2,6,'puddle'],[40,-2,5,'puddle']],rocks:[]},
 {id:'jungle',name:'Viridian Crossing',road:'dirt',off:'grass',sky:0x9cc7a0,gc:0x3f6b2e,amp:4,can:0,deco:'tree',env:{horizon:{type:'canopy',c:0x2d4a2a,h:45},scatter:[{k:'tree',n:200,min:9,max:280,cl:14,t:[0xffffff,0xc8e0b0]},{k:'palm',n:110,min:9,max:220,cl:10,t:[0xffffff,0xe0f0c0]},{k:'fern',n:280,min:8,max:150,cl:24,sp:14,t:[0xffffff,0xc0d8a0]},{k:'ruin',n:36,min:12,max:200,cl:6,t:[0xffffff,0xd8d8c0]},{k:'bush',n:160,min:8,max:180,cl:22,t:[0xffffff,0xc8e0a8]},{k:'mossrock',n:50,min:10,max:200,cl:8,t:[0xffffff,0xd8e0c8]},{k:'log',n:30,min:9,max:120,cl:8,t:[0xffffff]},{k:'flowers',n:140,min:9,max:160,cl:20,sp:10,t:[0xffffff]},{k:'mushroom',n:60,min:9,max:140,cl:14,sp:8,t:[0xffffff]}],trackside:{bar:'logs',stands:0x5a7a3a,signs:1},decals:[{k:'puddle',n:50},{k:'leaves',n:70}],landmarks:[{k:'zig',i:150,s:-1,d:60,c:0x9a9a80},{k:'falls',i:260,s:1,d:55,c:0x6a6a5a},{k:'plane',i:360,s:-1,d:45,c:0x5a6a4a},{k:'camp',i:60,s:1,d:40,c:0x6a7a4a}],ambient:[{fx:'birds',n:12,c:0x1a1a1a},{fx:'leaves',r:6,c:[0x5a7a2a,0x8a7a2a,0x4a6a22]}],weather:{type:'rain',r:220},sound:{type:'insects',vol:.035},rut:[0x2a1a0a,.2]},bridge:200,
  pts:[[0,-220],[180,-200],[240,-60],[140,0],[230,90],[180,220],[30,170],[-60,230],[-210,190],[-160,60],[-240,-40],[-190,-190]],
- sc:[90,124],ramps:[40,300],patch:[[70,2,9,'mud'],[320,-3,9,'mud']],rocks:[]},
+ sc:[90,124],ramps:[40,300],patch:[[70,2,9,'mud'],[320,-3,9,'mud'],[250,2,5.5,'puddle']],rocks:[]},
 {id:'gale',name:'Gale Pass',road:'asphalt',off:'snow',gc:0xe8edf2,amp:2,pu:1,os:.3,lat:.45,gd:26,fall:1,wind:{a:Math.PI,f:6,per:10},flags:26,
  env:{horizon:{type:'peaks',c:0x7d8ea6,h:160},scatter:[{k:'bentpine',n:240,min:10,max:220,cl:16,t:[0xffffff,0xd0e0d8]},{k:'boulder',n:80,min:10,max:250,cl:10,t:[0xffffff,0xd8dce4]},{k:'drift',n:70,min:9,max:140,cl:12,t:[0xffffff]},{k:'deadtree',n:24,min:12,max:200,cl:5,t:[0xe0e0e8]},{k:'rockpile',n:80,min:9,max:200,cl:12,t:[0xc8ccd2,0xb8bcc4]},{k:'cairn',n:40,min:10,max:200,cl:10,t:[0xc8ccd2,0xb8bcc4]}],trackside:{bar:'rail',stands:0x3a6a9a,signs:2},decals:[{k:'scree',n:60},{k:'drift',n:40}],landmarks:[{k:'station',i:16.5,s:-1,d:40,c:0xc8402e},{k:'sock',i:23.6,s:1,d:22,c:0x777777},{k:'dome',i:5,s:1,d:50,c:0xf0f4f8},{k:'mast',i:10.5,s:1,d:40,c:0x9aa0a8}],ambient:[{fx:'cloud',n:10},{fx:'dust',r:3,c:0xffffff}],weather:{type:'snow',r:35},sound:{type:'wind',vol:.1},rut:[0x3a4652,.18]},
  pts:[[-120,220,0],[30,225,1],[150,205,4],[215,160,7],[170,120,10],[60,115,14],[10,90,16],[60,60,19],[170,55,23],[225,25,26],[180,-10,29],[70,-15,33],[20,-45,36],[70,-80,40],[180,-90,44],[235,-140,47],[190,-205,50],[80,-230,53],[-30,-225,54],[-130,-215,52],[-210,-170,50],[-240,-90,44],[-235,10,30],[-220,110,14],[-200,190,4]],
@@ -428,7 +428,7 @@ const TRACKS=[
   ambient:[{fx:'birds',n:8,c:0x2a2a22},{fx:'leaves',r:5,c:[0xc8a040,0xa86a2a,0x7a8a2a]},{fx:'dust',r:2,c:0xe8f0e8}],weather:null,sound:{type:'wind',vol:.04},rut:[0x2a1a0a,.2],
   animals:{k:['deer','fox','boar'],gap:[4,9],max:2}},
  pts:[[-30,-230],[110,-215],[210,-150],[190,-40],[100,0],[150,90],[230,150],[160,230],[20,200],[-60,120],[-150,200],[-230,110],[-200,-20],[-140,-120]],
- ramps:[40,345],patch:[[190,2,8,'mud'],[290,-3,8,'mud']],rocks:[]},
+ ramps:[40,345],patch:[[190,2,8,'mud'],[290,-3,8,'mud'],[100,2,5,'puddle'],[240,-2,5.5,'puddle']],rocks:[]},
 // rail = main line end points (a timed train runs it; crossings are found where it meets the road);
 // yard = parked cars angled across the road [x, z, side, metres blocked from the edge]
 {id:'yard',name:'Coalgate Junction',road:'asphalt',off:'dirt',sky:0xa8aeb4,gc:0x6a665e,amp:1.5,can:0,deco:'bldg',rail:[[-330,40],[330,40]],yard:[[20,218,1,9],[-50,218,-1,9],[-120,212,1,9]],
@@ -439,7 +439,7 @@ const TRACKS=[
   landmarks:[{k:'chimney',i:150,s:-1,d:45,c:0x8a5a48},{k:'crane',i:235,s:1,d:40,c:0xd8a030},{k:'wtower',i:300,s:-1,d:35,c:0x8a9aa0},{k:'mast',i:330,s:1,d:35,c:0x8a8e94}],
   ambient:[{fx:'dust',r:3,c:0x888888},{fx:'birds',n:6,c:0x1a1a1a}],weather:null,sound:{type:'hum',vol:.04},rut:[0,.14]},
  pts:[[150,212],[40,218],[-70,218],[-160,205],[-220,140],[-212,60],[-205,-30],[-235,-120],[-170,-200],[-70,-195],[-20,-130],[40,-190],[140,-212],[225,-140],[212,-40],[205,60],[225,150]],
- ramps:[],patch:[[200,2,6,'oil']],rocks:[]},
+ ramps:[],patch:[[200,2,6,'oil'],[80,-2,5,'oil'],[300,2,5.5,'puddle'],[360,-3,5,'puddle']],rocks:[]},
 // hb = harbour: basin beyond z>q, canal |x-cx|<cw (drawbridges where the road meets it), dk = x-range of the dock run (sea wall
 // a few metres off the road, dense buildings inland); cranes = [x, z, side] swinging loads (side 1 = outer, -1 = inner)
 {id:'harbor',name:'Blackwater Harbor',road:'asphalt',off:'asphalt',sky:0x1a2438,gc:0x44464c,amp:.3,can:0,deco:'lamp',sea:-2,tide:0,fall:1,hb:{q:211,cx:40,cw:10,dk:[-190,140]},cranes:[[-110,198,-1],[130,-207,1]],
@@ -449,7 +449,7 @@ const TRACKS=[
   landmarks:[{k:'ship',i:30,s:0,d:70,c:0x3a2a2a},{k:'lighthouse',i:60,s:0,d:40,c:0xffffff},{k:'crane',i:250,s:0,d:40,c:0xd8a030},{k:'chimney',i:160,s:0,d:50,c:0x5a4a48}],
   ambient:[{fx:'dust',r:2,c:0x8090a0}],weather:null,sound:{type:'surf',vol:.05},rut:[0,.1]},
  pts:[[150,195],[40,198],[-80,195],[-185,180],[-225,110],[-200,30],[-120,0],[-60,-40],[-110,-110],[-205,-160],[-150,-218],[-40,-205],[60,-210],[170,-200],[225,-120],[190,-40],[120,0],[200,60],[230,140]],
- ramps:[],patch:[[170,2,6,'oil'],[330,-2,6,'water']],rocks:[]},
+ ramps:[],patch:[[170,2,6,'oil'],[250,-2,5,'oil'],[330,-2,6,'puddle'],[60,2,5.5,'puddle']],rocks:[]},
 // bobby-pin layout: a gentle straight, a tight closed hairpin, a long wavy return, then a wide flared turn; banked walls throughout
 {id:'grid',name:'Gridline Hairpin',road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
@@ -902,13 +902,16 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
  if(TR.creek!=null&&(vis||d>RW+1.5)){const s=SM[TR.creek],a=Math.abs((x-s.x)*s.tx+(z-s.z)*s.tz);if(a<CRK.w&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<CRK.l)h-=CRK.dp*(.5+.5*Math.cos(Math.PI*a/CRK.w))}
  for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,l=Math.abs(dx*r.dz-dz*r.dx);if(l<RW+1&&s>-10&&s<0)h+=(s+10)*.24}
  return h}
+const pf=(p,a)=>1+p.sh.reduce((v,[k,A,ph])=>v+A*Math.sin(k*a+ph),0);
+// is (x, z) inside patch p (grown by m metres)? burnt-out oil no longer counts
+function inPatch(p,x,z,m=0){if(p.t=='burnt')return 0;const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz,R=(p.sh?p.r*1.5:p.r)+m;if(d2>R*R)return 0;return!p.sh||Math.sqrt(d2)<p.r*pf(p,Math.atan2(dz,dx))+m}
 function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
  if(TR.gz&&d<RW&&TR.gz[idxAt(x,z)])return'wood';
  if(TR.sea!=null){const h=H(x,z);if(h<TR.seaL-.05)return'water';if(h<TR.seaL+.6)s='wetsand'}
  if(TR.scS){const [a,b]=TR.scS;if(segD(x,z,a,b)<4.5)s='dirt'}
- for(const p of TR.pt)if((x-p.x)**2+(z-p.z)**2<p.r*p.r)s=p.t;
+ for(const p of TR.pt)if(inPatch(p,x,z))s=p.t;
  if(bridge&&!bridge.down&&d<RW&&Math.abs(idxAt(x,z)-TR.bridge)<5)s='asphalt';
- if(TR.creek!=null){const c=SM[TR.creek],a=Math.abs((x-c.x)*c.tx+(z-c.z)*c.tz);if(d<RW+1&&a<7)return'wood';if(a<CRK.ww&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<CRK.l)s='water'}
+ if(TR.creek!=null){const c=SM[TR.creek],a=Math.abs((x-c.x)*c.tx+(z-c.z)*c.tz);if(d<RW+1&&a<7&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<RW+2)return'wood';if(a<CRK.ww&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<CRK.l)s='water'}
  return s}
 // creek channel: half-width, depth, half-length; water half-width
 const CRK={w:6.5,dp:2.6,l:80,ww:3.5};
@@ -1167,10 +1170,12 @@ function buildWorld(ti,mir){const rnd=srn;
  const at=(i,o=0)=>{const s=SM[(i+N)%N];return{x:s.x+s.nx*o,z:s.z+s.nz*o}};
  TR.gap=null;TR.stops=[];if(TR.hb)canalGaps();
  TR.bk=null;if(TR.bank){const k=SM.map((_,i)=>wrapA(SM[(i+6)%N].a-SM[(i+N-6)%N].a));TR.bk=new Float32Array(N);
-  for(let i=0;i<N;i++){let a=0;for(let j=-12;j<=12;j++)a+=k[(i+j+N)%N];TR.bk[i]=-Math.sign(a)*Math.min(TR.bank,Math.abs(a/25)*1.6)}}
+  for(let i=0;i<N;i++){let a=0;for(let j=-12;j<=12;j++)a+=k[(i+j+N)%N];TR.bk[i]=-Math.sign(a)*Math.min(TR.bank,Math.abs(a/25)*1.6)}
+  // start/finish and the grid sit on level ground: banking eases in from 18 to 48 samples either side of the line
+  for(let i=0;i<N;i++)TR.bk[i]*=clamp((Math.min(i,N-i)-18)/30,0,1)}
  prepTrack(at);
  for(const i of TR.ramps){const s=SM[i];TR.rp.push({x:s.x,z:s.z,dx:s.tx,dz:s.tz,i})}
- for(const [i,o,r,t] of TR.patch)TR.pt.push({...at(i,o),r,t});
+ for(const [i,o,r,t] of TR.patch)TR.pt.push({...at(i,o),r,t,sh:[[2,.16],[3,.12],[4,.08],[5,.06],[7,.04]].map(([k,A])=>[k,A*rnd(.5,1),rnd(0,TAU)])});
  if(TR.bridge!=null)for(let o=-54;o<=54;o+=10)TR.pt.push({...at(TR.bridge,o),r:8,t:'water'});
  TR.scS=TR.sc?[at(TR.sc[0]),at(TR.sc[1])]:null;
  // ground
@@ -1182,7 +1187,8 @@ function buildWorld(ti,mir){const rnd=srn;
  // road ribbon (+start line stripes)
  ribbon(-RW,RW,.12,mL(0xffffff,{map:roadTex(TR.road),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'?.75:.95}),20);
  if(TR.road=='asphalt'){const km=mL(0xffffff,{map:kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
- {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const m=new THREE.Mesh(new THREE.PlaneGeometry(RW*2,2.6).rotateX(-Math.PI/2),mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5}));m.position.set(s.x,H(s.x,s.z)+.2,s.z);m.rotation.y=s.a;m.receiveShadow=true;world.add(m)}
+ {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const g=new THREE.PlaneGeometry(RW*2,2.6,14,2).rotateX(-Math.PI/2).rotateY(s.a),pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.16);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
  // shortcut strip
  if(TR.scS){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/1.5),dx=(b.x-a.x)/L,dz=(b.z-a.z)/L,v=[],uv=[],ix=[],W=6;
   for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const o=-4.5+9*j/W,x=a.x+dx*L*i/n+dz*o,z=a.z+dz*L*i/n-dx*o;v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:.14),z);uv.push(j/W,L*i/n/20)}
@@ -1192,13 +1198,16 @@ function buildWorld(ti,mir){const rnd=srn;
   // breakable fence across shortcut entrance + mud midway
   const m={x:lerp(a.x,b.x,.12),z:lerp(a.z,b.z,.12)};for(const o of [-3,0,3])addOb('fence',m.x+dz*o,m.z-dx*o,Math.atan2(dx,dz));
   TR.pt.push({x:lerp(a.x,b.x,.55),z:lerp(a.z,b.z,.55),r:5,t:'mud'})}
- for(const p of TR.pt){const d=new THREE.Mesh(new THREE.CircleGeometry(p.r,24).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:SURF[p.t].c,roughness:{water:.08,oil:.05,ice:.12}[p.t]??.95,metalness:p.t=='water'||p.t=='ice'?.35:0,transparent:p.t=='water',opacity:.85,polygonOffset:true,polygonOffsetFactor:-4}));d.position.set(p.x,H(p.x,p.z)+.25,p.z);world.add(d)}
+ for(const p of TR.pt){const g=patchGeo(p),wet=p.t=='water'||p.t=='puddle',m=new THREE.MeshStandardMaterial({color:SURF[p.t].c,roughness:{water:.08,puddle:.04,oil:.03,ice:.12}[p.t]??.95,metalness:wet||p.t=='ice'?.35:p.t=='oil'?.6:0,transparent:wet||p.t=='oil',opacity:p.t=='oil'?.92:.8,polygonOffset:true,polygonOffsetFactor:-4,flatShading:false});
+  p.m=new THREE.Mesh(g,m);world.add(p.m);if(p.t=='oil'){p.gl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5}));p.gl.position.y=.06;p.gl.visible=false;world.add(p.gl)}}
  // ramps
  for(const r of TR.rp){const m=new THREE.Mesh(box(RW*2,.3,10.3),mL(0xbbbbbb,{map:metalTex(),metalness:.5,roughness:.45}));m.position.set(r.x-r.dx*5,H(r.x-r.dx*5.5,r.z-r.dz*5.5)-.2,r.z-r.dz*5);m.rotation.set(0,SM[r.i].a,0);m.rotateX(-Math.atan(2.4/10));world.add(m);
   const st=new THREE.Mesh(box(RW*2,.5,.5),mL(0xffffff,{map:hazTex()}));st.position.set(r.x,H(r.x-r.dx,r.z-r.dz)+.1,r.z);st.rotation.y=SM[r.i].a;world.add(st)}
  // start gantry
- {const s=SM[0],gy=H(s.x,s.z),gm2=mL(0x333333);for(const o of [-RW-1,RW+1]){const p=new THREE.Mesh(box(.6,8,.6),gm2);p.position.set(s.x+s.nx*o,gy+4,s.z+s.nz*o);world.add(p)}
-  const b=new THREE.Mesh(box(RW*2+3,1.4,.6),mL(0xffffff,{map:hazTex()}));b.position.set(s.x,gy+8,s.z);b.rotation.y=s.a;world.add(b)}
+ // each post stands on the ground under it (sunk 0.6 m, with a footing) and reaches the beam, which sits 8 m above the higher post
+ {const s=SM[0],gm2=mL(0x333333),P=[-RW-1,RW+1].map(o=>{const x=s.x+s.nx*o,z=s.z+s.nz*o;return{x,z,y:H(x,z)}}),top=Math.max(...P.map(q=>q.y))+8;
+  for(const q of P){const h=top-q.y+.6,m=new THREE.Mesh(box(.6,h,.6),gm2);m.position.set(q.x,q.y-.6+h/2,q.z);world.add(m);const f=new THREE.Mesh(box(1.3,.35,1.3),mL(0x8a8a86));f.position.set(q.x,q.y+.05,q.z);f.rotation.y=s.a;world.add(f);solids.push({x:q.x,z:q.z,r:.5})}
+  const b=new THREE.Mesh(box(RW*2+3,1.4,.6),mL(0xffffff,{map:hazTex()}));b.position.set(s.x,top,s.z);b.rotation.y=s.a;world.add(b)}
  // obstacles: crates on edges
  for(let k=0;k<14;k++){const i=(k*29+11)%N,o=(k%2?1:-1)*rnd(4,RW+2),p=at(i,o);addOb('crate',p.x,p.z,rnd(0,3))}
  if(TR.barrels)for(let k=0;k<14;k++){const p=at((k*27+5)%N,(k%2?1:-1)*rnd(3,RW));addOb('barrel',p.x,p.z,0)}
@@ -1225,6 +1234,11 @@ function buildWorld(ti,mir){const rnd=srn;
  obst=obst.filter(b=>{const bad=inSol(b.x,b.z,b.r)||TR.wall&&distAt(b.x,b.z)+b.r>TR.wall-.3;if(bad)world.remove(b.m);return!bad});
  pickups=pickups.filter(q=>{const bad=inSol(q.x,q.z,1)||obst.some(b=>Math.hypot(b.x-q.x,b.z-q.z)<b.r+1);if(bad)world.remove(q.m,q.h,...(q.gl?[q.gl]:[]));return!bad});
 }
+// patch mesh: centre + two rings (half and full outline), each vertex lifted just above the ground under it
+function patchGeo(p){const n=40,v=[p.x,H(p.x,p.z)+.16,p.z],ix=[],R=a=>p.sh?p.r*pf(p,a):p.r;
+ for(const f of[.5,1])for(let k=0;k<n;k++){const a=k/n*TAU,x=p.x+Math.cos(a)*R(a)*f,z=p.z+Math.sin(a)*R(a)*f;v.push(x,H(x,z)+.16,z)}
+ for(let k=0;k<n;k++){const a=1+k,b=1+(k+1)%n,c=1+n+k,d=1+n+(k+1)%n;ix.push(0,b,a,a,b,d,a,d,c)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return g}
 // pu:1 tracks give feature positions in control-point units (3.5 = halfway from pt 3 to pt 4); 3rd pt value = elevation
 function prepTrack(at){const rng=(a,b,f)=>{for(let i=a;;i=(i+1)%N){f(i);if(i==b)break}};
  if(TR.pu&&!TR.cv){const L=TR.pts.length,pi=TR.pts.map(p=>{let b=0,bd=1e12;SM.forEach((s,i)=>{const d=(s.x-p[0])**2+(s.z-p[1])**2;if(d<bd){bd=d;b=i}});return b}),
@@ -1669,7 +1683,7 @@ function stepShells(dt){for(const s of shells){if(!s.on)continue;
  for(const b of obst)if(b.on&&Math.hypot(b.x-s.x,b.z-s.z)<b.r+.4){hitOb(b,s.dmg,s.o);hit=1;hk='woodhit'}
  if(G.fr&&!hit&&frHit(s)){hit=1;hk='armor'}
  if(TRAIN&&trainSpan(s.x,s.z,0)){hit=1;hk='rico'}for(const o of solids)if((o.x-s.x)**2+(o.z-s.z)**2<o.r*o.r){hit=1;hk='rico'}
- if(hit){s.on=0;s.m.visible=false;emit(s.x,y,s.z,8,{c:0xffaa44,v:4,l:.4,s:1.3});emit(s.x,y,s.z,5,{c:0x555555,v:2,l:1.2,s:2,gr:2,a:.5});sfx(hk||(surfAt(s.x,s.z,distAt(s.x,s.z))=='water'?'splashS':'thud'),s.x,s.z)}}}
+ if(hit){s.on=0;s.m.visible=false;igniteAt(s.x,s.z,s.o);emit(s.x,y,s.z,8,{c:0xffaa44,v:4,l:.4,s:1.3});emit(s.x,y,s.z,5,{c:0x555555,v:2,l:1.2,s:2,gr:2,a:.5});sfx(hk||(surfAt(s.x,s.z,distAt(s.x,s.z))=='water'?'splashS':'thud'),s.x,s.z)}}}
 // lifetime stats; toast the moment an upgrade unlocks
 function unlockCheck(t){for(const x of UPG)if(!G.ul.includes(x.k)&&upOk(x.k)){G.ul.push(x.k);(G.nu||(G.nu=[])).push(x.n);if(t)toast(t,'Upgrade unlocked: '+x.n);else toastAll('Upgrade unlocked: '+x.n);save()}}
 function statHit(t){S.stats.hits++;unlockCheck(t);const c=ctAdd('hits');if(c)toast(t,'Contract complete: '+c)}
@@ -1678,9 +1692,15 @@ function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.
  t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
- if(by&&by!=t)by.kills++;emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);G.shake(t,1)}
+ if(by&&by!=t)by.kills++;igniteAt(t.x,t.z,by,3);emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);G.shake(t,1)}
+function igniteAt(x,z,by,m=1.5){if(!G)return;for(const p of TR.pt)if(p.t=='oil'&&!p.fire&&inPatch(p,x,z,m)){p.fire=9;p.by=by;p.gl.visible=true;sfx('boomS',p.x,p.z);emit(p.x,H(p.x,p.z)+1,p.z,30,{c:0xff8a2a,v:6,up:7,l:.7,s:2.4})}}
+function stepFire(dt){for(const p of TR.pt){if(!p.fire)continue;p.fire=Math.max(0,p.fire-dt);const k=Math.min(1,p.fire/2),y=H(p.x,p.z);p.gl.material.opacity=(.45+.2*Math.sin(G.t*23+p.x))*k;
+  for(let n=0;n<Math.ceil(p.r*p.r*.25*dt*k*10);n++){const a=Math.random()*TAU,f=Math.sqrt(Math.random())*.95,R=p.r*pf(p,a)*f,x=p.x+Math.cos(a)*R,z=p.z+Math.sin(a)*R;
+   emit(x,H(x,z)+.4,z,1,{c:Math.random()<.5?0xff7a1a:0xffc040,v:.6,up:4+Math.random()*3,l:.6,s:2.6,gr:-.6,a:.95});if(Math.random()<.25)emit(x,H(x,z)+2.5,z,1,{c:0x2a2422,v:.5,up:3,l:2.2,s:3,gr:2,a:.45})}
+  for(const t of G.tanks)if(!t.dead&&t.shield<=0&&inPatch(p,t.x,t.z,.5)){t.hp-=16*dt*(1-(t.st.dr||0))*k;t.hitT=G.t;if(Math.random()<dt*8)emit(t.x,t.y+1.2,t.z,2,{c:0xff8a2a,v:2,up:3,l:.4,s:1.2});if(t.hp<=0)kill(t,p.by!=t?p.by:null)}
+  if(!p.fire){p.t='burnt';p.gl.visible=false;p.m.material.color.set(0x16110e);p.m.material.roughness=.95;p.m.material.metalness=0;p.m.material.opacity=.85}}}
 function hitOb(b,dmg,by){b.hp-=dmg;if(b.hp<=0&&b.on){b.on=0;world.remove(b.m);emit(b.x,1+H(b.x,b.z),b.z,14,{c:b.t=='barrel'?0xff6622:0x9b7440,v:5,up:6,l:.8,s:1.2,g:10});sfx('crash',b.x,b.z);
- if(b.t=='barrel'){emit(b.x,1+H(b.x,b.z),b.z,30,{c:0xffaa33,v:7,up:8,l:.7,s:2.2});sfx('boomS',b.x,b.z);for(const t of G.tanks)if(Math.hypot(t.x-b.x,t.z-b.z)<10)damage(t,30,by,t.x-b.x,t.z-b.z)}}}
+ if(b.t=='barrel'){emit(b.x,1+H(b.x,b.z),b.z,30,{c:0xffaa33,v:7,up:8,l:.7,s:2.2});sfx('boomS',b.x,b.z);igniteAt(b.x,b.z,by,6);for(const t of G.tanks)if(Math.hypot(t.x-b.x,t.z-b.z)<10)damage(t,30,by,t.x-b.x,t.z-b.z)}}}
 function useItem(t){const it=t.item;t.item=null;if(G.tut&&t.pi==0)G.tut.used=1;sfx('pick',t.x,t.z);const fx=Math.sin(t.h),fz=Math.cos(t.h);
  if(it=='nitro'){t.nitro=3;sfx('nitro',t.x,t.z)}else if(it=='repair'){t.hp=Math.min(t.st.arm,t.hp+t.st.arm*.5);for(const k in t.zn)t.zn[k]=Math.min(1,t.zn[k]+.5)}
  else if(it=='shield')t.shield=5;
@@ -1706,10 +1726,10 @@ function collide(dt){const T=G.tanks;G.bump??={};
   for(const o of solids){const dx=a.x-o.x,dz=a.z-o.z,rr=o.r+ra*.8;if(Math.abs(dx)>rr||Math.abs(dz)>rr)continue;const d=Math.hypot(dx,dz);if(d<rr&&d>.01){const nx=dx/d,nz=dz/d;a.x=o.x+nx*rr;a.z=o.z+nz*rr;const vn=a.vx*nx+a.vz*nz;if(vn<0){if(vn<-4)sfx('scrape',a.x,a.z);a.vx-=nx*vn*1.3;a.vz-=nz*vn*1.3;if(vn<-8){damage(a,-vn*.6,null,-nx,-nz);sfx('crash',a.x,a.z)}}}}
   for(const b of obst){if(!b.on)continue;const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz),rr=b.r+ra*.7;if(d>=rr)continue;const sp=Math.hypot(a.vx,a.vz);
    if(sp*a.st.mass>9||b.t=='fence'){hitOb(b,999,a);a.vx*=.82;a.vz*=.82}else{const nx=dx/d,nz=dz/d;a.x=b.x+nx*rr;a.z=b.z+nz*rr}}
-  for(const m of G.mines){if(m.arm>0||m.o==a&&m.age<1)continue;if(Math.hypot(m.x-a.x,m.z-a.z)<2.2){m.dead=1;damage(a,32,m.o,0,0);a.vy=9;a.y+=.2;emit(m.x,a.y+.5,m.z,30,{c:0xff7733,v:6,up:8,l:.6,s:2});sfx('boomS',m.x,m.z)}}
+  for(const m of G.mines){if(m.arm>0||m.o==a&&m.age<1)continue;if(Math.hypot(m.x-a.x,m.z-a.z)<2.2){m.dead=1;damage(a,32,m.o,0,0);igniteAt(m.x,m.z,m.o,4);a.vy=9;a.y+=.2;emit(m.x,a.y+.5,m.z,30,{c:0xff7733,v:6,up:8,l:.6,s:2});sfx('boomS',m.x,m.z)}}
   for(const p of pickups){if(p.t>0||a.item)continue;if(Math.hypot(p.x-a.x,p.z-a.z)<2.8){p.t=8;p.m.visible=false;p.f=0;a.item=G.tut?'nitro':PICK[Math.floor(Math.random()*PICK.length)];if(a.pi>=0)sfx('pick')}}
   for(const h of hazR)if(h.b&&Math.hypot(h.b.x-a.x,h.b.z-a.z)<h.b.r+ra*.6&&!h.b.hit?.has(a)){(h.b.hit??=new Set).add(a);damage(a,28,null,h.b.vx,h.b.vz);a.vx+=h.b.vx*.5;a.vz+=h.b.vz*.5;sfx('crash',a.x,a.z)}}}
-function stepWorld(dt){
+function stepWorld(dt){stepFire(dt);
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
  ambStep(dt);aniStep(dt);if(TRAIN)trainStep(dt);if(HARB)harborStep(dt);
