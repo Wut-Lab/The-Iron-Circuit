@@ -932,8 +932,8 @@ const PK={
  boulder:()=>({g:merge([part(DO(2),0x8c949c,0,1),part(DO(1.3).scale(1.2,.5,1.2),0xf4f8fb,0,2.3)]),s:us(.7,1.6),sol:1.8}),
  drift:()=>({g:part(new THREE.SphereGeometry(3,9,5,0,TAU,0,Math.PI/2).scale(1.6,.45,1),0xf2f6fa),s:us(.7,1.5)}),
  wreck:()=>({g:merge([part(box(4.2,1.1,2),0x7a4a2e,0,.75),part(box(2.2,.9,1.8),0x5f3a26,-.3,1.7),part(box(.9,.9,.4),0x222222,1.3,.45,1),part(box(.9,.9,.4),0x222222,-1.3,.45,-1)]),s:us(.9,1.1),sol:2.2}),
- lamp:()=>({g:merge([part(C7(.15,.2,7,6),0x3a3d44,0,3.5),part(box(2,.2,.2),0x3a3d44,.9,7),part(box(.7,.25,.5),0xffe6a8,1.7,6.85)]),s:us(.95,1.05),lamp:1}),
- rubble:()=>({g:merge([part(DO(1.4),0x7c7a74,0,.5),part(box(2.4,.8,1.2),0x8a7f70,1.2,.3,.5,.3),part(DO(.8),0x6a665f,-1,.3,.6),part(box(.3,.3,3),0x5a3a2a,.2,.5,-.8,.6)]),s:us(.7,1.5)}),
+ lamp:()=>({g:merge([part(C7(.15,.2,7,6),0x3a3d44,0,3.5),part(box(2,.2,.2),0x3a3d44,.9,7),part(box(.7,.25,.5),0xffe6a8,1.7,6.85)]),s:us(.95,1.05),lamp:1,sol:.3}),
+ rubble:()=>({g:merge([part(DO(1.4),0x7c7a74,0,.5),part(box(2.4,.8,1.2),0x8a7f70,1.2,.3,.5,.3),part(DO(.8),0x6a665f,-1,.3,.6),part(box(.3,.3,3),0x5a3a2a,.2,.5,-.8,.6)]),s:us(.7,1.5),sol:.9}),
  palm:()=>{const a=[];for(let k=0;k<5;k++)a.push(part(C7(.32-.03*k,.36-.03*k,1.6,6),0x7a5a3a,k*k*.08,.8+k*1.5,0,-k*.06));
   for(let k=0;k<6;k++)a.push(part(box(4,.12,.9).translate(2,0,0).rotateZ(-.35).rotateY(k*TAU/6),k%2?0x3f7d32:0x4f9a3a,1.6,8));return{g:merge(a),s:us(.8,1.4),sol:.6}},
  fern:()=>{const a=[];for(let k=0;k<5;k++)a.push(part(CO(.5,2.2,4).translate(0,1.1,0).rotateZ(.7).rotateY(k*TAU/5),k%2?0x4e8a3a:0x3a7030));return{g:merge(a),s:us(.6,1.3)}},
@@ -948,13 +948,13 @@ const PK={
  hut:()=>{const a=[part(box(3,2.2,2.6),0xffffff,0,2.5),part(box(2,.15,3.2),0xb05a40,-.8,4.05,0,.55),part(box(2,.15,3.2),0xb05a40,.8,4.05,0,-.55),part(box(.8,1.4,.06),0x5a3a2a,0,2.3,1.31),part(box(.9,.15,.9),0x6a5038,0,.7,1.8)];
   for(const x of[-1.2,1.2])for(const z of[-1,1])a.push(part(C7(.12,.12,1.4,5),0x5a4632,x,.7,z));return{g:merge(a),s:us(.9,1.2),sol:2}},
  dgrass:()=>{const a=[];for(let k=0;k<7;k++)a.push(part(CO(.14,srn(1,1.8),3).rotateZ(srn(-.4,.4)),k%2?0x9aa860:0xb8b070,srn(-.6,.6),.6,srn(-.6,.6)));return{g:merge(a),s:us(.7,1.4)}},
- dwood:()=>({g:merge([part(C7(.22,.3,4,6),0xb8b0a4,0,.2,0,Math.PI/2),part(C7(.12,.16,1.6,5),0xa8a094,.8,.35,.5,1.1)]),s:us(.7,1.3)}),
+ dwood:()=>({g:merge([part(C7(.22,.3,4,6),0xb8b0a4,0,.2,0,Math.PI/2),part(C7(.12,.16,1.6,5),0xa8a094,.8,.35,.5,1.1)]),s:us(.7,1.3),sl:[[-1.3,0,.35],[0,0,.35],[1.3,0,.35]]}),
  tiderock:()=>({g:merge([part(DO(1.6).scale(1.3,.6,1),0x4a4642,0,.4),part(DO(1).scale(1,.7,1.2),0x5a5650,1.8,.3,.6),part(new THREE.CircleGeometry(.9,10).rotateX(-Math.PI/2),0x2f6a7a,-1.6,.12,.4),part(IC(.4),0x3a6a30,.4,.9,-.3)]),s:us(.7,1.5),sol:1.5}),
  buoy:()=>({g:merge([part(CO(.7,1.6,8),0xd8402e,0,.6),part(C7(.72,.72,.3,8),0xf4f4f0,0,.1),part(C7(.05,.05,1,4),0x333333,0,1.8)]),s:us(.9,1.3),fl:1}),
  rockpile:()=>({g:merge([part(DO(1.1),0x8a847c,0,.6),part(DO(.7),0x7a746c,1.2,.35,.4),part(DO(.55),0x958f86,-.9,.3,.5),part(DO(.4),0x847e76,.3,.25,-1)]),s:us(.7,1.6),sol:1}),
  bush:()=>({g:merge([part(IC(1.2),0x3f7a32,0,.9),part(IC(.9),0x4a8a3a,1,.7,.3),part(IC(.8),0x356a2c,-.9,.6,-.3),part(IC(.6),0x52923e,.2,1.6,0)]),s:us(.6,1.4)}),
  stump:()=>({g:merge([part(C7(.55,.7,1,8),0x6a4a2e,0,.5),part(C7(.5,.5,.06,8),0xc8a878,0,1.02),part(C7(.12,.2,1.2,5),0x5a3e26,.7,.15,0,1.4)]),s:us(.7,1.3),sol:.7}),
- log:()=>({g:merge([part(C7(.45,.5,6,8),0x6a4a2e,0,.45,0,Math.PI/2),part(C7(.42,.42,.06,8),0xc8a878,3.02,.45,0,Math.PI/2),part(IC(.5).scale(1.4,.5,1),0x4f7a3a,-1,.85,0)]),s:us(.8,1.3)}),
+ log:()=>({g:merge([part(C7(.45,.5,6,8),0x6a4a2e,0,.45,0,Math.PI/2),part(C7(.42,.42,.06,8),0xc8a878,3.02,.45,0,Math.PI/2),part(IC(.5).scale(1.4,.5,1),0x4f7a3a,-1,.85,0)]),s:us(.8,1.3),sl:[[-2.2,0,.55],[0,0,.55],[2.2,0,.55]]}),
  oak:()=>({g:merge([part(C7(.4,.6,4,7),0x5b4330,0,2),part(C7(.15,.25,2.4,5),0x5b4330,.9,3.6,0,-.8),part(IC(2.4),0x4a7a2e,0,5.6),part(IC(1.9),0x5a8a34,1.7,5,.6),part(IC(1.7),0x3e6a28,-1.5,5.1,-.5),part(IC(1.5),0x557f30,.2,6.8,-.8)]),s:us(.8,1.5),sol:1.1}),
  birch:()=>{const a=[part(C7(.18,.24,7,6),0xeeeae0,0,3.5)];for(let k=0;k<5;k++)a.push(part(box(.4,.08,.4),0x2a2a2a,0,1+k*1.2));a.push(part(IC(1.5).scale(1,1.4,1),0x8aa84a,0,7.2),part(IC(1.1),0x9ab852,.7,6.2,.3));return{g:merge(a),s:us(.8,1.4),sol:.4}},
  mossrock:()=>({g:merge([part(DO(1.8).scale(1.2,.75,1),0x7a7c74,0,.9),part(DO(1.3).scale(1.1,.4,1),0x4f7a34,0,1.9),part(DO(.8),0x6e706a,1.6,.4,.6)]),s:us(.7,1.5),sol:1.6}),
@@ -1056,7 +1056,7 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
   for(const [i,sgn] of [[10,1],[N-18,-1]]){const s=SM[i],o=sgn*(RW+13),p=at(i,o);if(distAt(p.x,p.z)<RW+9||TR.sea!=null&&H(p.x,p.z)<TR.sea+1)continue;const r=face(s,sgn);SL.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r});EX.push({x:p.x,z:p.z,r:14});
    for(const lx of[-6,0,6]){const q=loc(p,r,lx,-3);solids.push({x:q.x,z:q.z,r:4})}}
   if(SL.length)world.add(inst(sgeo,vm,SL));
-  const fl=[];for(let i=N-20;i<N+20;i+=3)for(const o of[-RW-4,RW+4]){const p=at(i,o),s=SM[(i+N)%N];fl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tz,s.tx)})}
+  const fl=[];for(let i=N-20;i<N+20;i+=3)for(const o of[-RW-4,RW+4]){const p=at(i,o),s=SM[(i+N)%N];fl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tz,s.tx)});solids.push({x:p.x,z:p.z,r:.25})}
   const fm=inst(merge([part(C7(.08,.08,5,5),0xffffff,0,2.5),part(box(1.4,.8,.05),0xffffff,.7,4.5)]),vm,fl);fl.forEach((_,k)=>fm.setColorAt(k,tc.set(pal[k%5])));world.add(fm);
   // barriers
   const sIdx=[...TR.ramps.map(i=>i-14),...(TR.sc?[TR.sc[0]-10]:[]),...(E.trackside.signs==2?TR.rocks.map(i=>i-14):[])].map(i=>(i+N)%N);
@@ -1066,7 +1066,7 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
    for(const lx of[-1.1,1.1]){const q=loc(p,r,lx,0);solids.push({x:q.x,z:q.z,r:1.1})}}
   for(const b of bl)EX.push({x:b.x,z:b.z,r:2.2});
   if(bl.length)world.add(inst(BAR[E.trackside.bar](),vm,bl.slice(0,300)));
-  if(E.trackside.signs){const sl=[];for(const i of sIdx){const s=SM[i];for(const o of[-RW-3.5,RW+3.5]){const p=at(i,o);EX.push({x:p.x,z:p.z,r:1.8});sl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tx,-s.tz)})}}
+  if(E.trackside.signs){const sl=[];for(const i of sIdx){const s=SM[i];for(const o of[-RW-3.5,RW+3.5]){const p=at(i,o);EX.push({x:p.x,z:p.z,r:1.8});for(const lx of[-1.2,1.2]){const q=loc(p,Math.atan2(-s.tx,-s.tz),lx,0);solids.push({x:q.x,z:q.z,r:.3})}sl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tx,-s.tz)})}}
    world.add(inst(merge([part(box(3.2,1.4,.12),0x1c1c1e,0,2.4),part(box(3,1.2,.16),0xf2a541,0,2.4),...[-.8,0,.8].flatMap(x=>[part(box(.18,.6,.2),0x1c1c1e,x-.08,2.55,0,.7),part(box(.18,.6,.2),0x1c1c1e,x-.08,2.25,0,-.7)]),part(box(.15,2,.15),0x55504a,-1.2,1),part(box(.15,2,.15),0x55504a,1.2,1)]),vm,sl))}}
  // 2 mid-field scatter (clustered)
  for(const e of E.scatter){const Pk=PK[e.k](),n=Math.round(e.n*[.35,.65,1][S.q]),L=[],cs=[];
@@ -1075,8 +1075,8 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
   let tries=0;while(L.length<n&&tries++<n*30){let x,z,r=sr()*TAU;
    if(e.cl===0){const s=SM[Math.floor(sr()*N)],sg=sr()<.5?-1:1,o=sg*srn(e.min,e.max);x=s.x+s.nx*o;z=s.z+s.nz*o;r=Math.atan2(sg*s.nz,-sg*s.nx)}
    else if(cs.length){const c=cs[Math.floor(sr()*cs.length)],rr=Math.sqrt(-2*Math.log(sr()+1e-6))*(e.sp||22),a=sr()*TAU;x=c[0]+Math.cos(a)*rr;z=c[1]+Math.sin(a)*rr}else{x=srn(-310,310);z=srn(-310,310)}
-   const d=ok(x,z);if(!d)continue;const [sx,sy,sz]=Pk.s(),fr=(FP[e.k]||0)*Math.max(sx,sz);if(fr){if(occ(x,z,fr))continue;EX.push({x,z,r:fr})}if(Pk.wr)r=WND.a0-Math.PI/2+srn(-.3,.3);L.push({x,z,y:Pk.fl?TR.sea-.2:H(x,z),sx,sy,sz,r});
-   if(Pk.sl&&d<60)for(const [lx,lz,rr] of Pk.sl){const q=loc({x,z},r,lx*sx,lz*sz);solids.push({x:q.x,z:q.z,r:rr*sz})}if(Pk.ex)EX.push({x,z,r:Pk.ex*sx});if(Pk.sol&&d<60)solids.push({x,z,r:(Pk.box?Math.max(sx,sz):sx)*Pk.sol});if(Pk.lamp)AMB.push({fx:'lamp',x:x+Math.cos(r)*1.7*sx,y:H(x,z)+6.7*sy,z:z-Math.sin(r)*1.7*sx})}
+   const d=ok(x,z);if(!d)continue;const [sx,sy,sz]=Pk.s(),fr=(FP[e.k]||0)*Math.max(sx,sz);if(Pk.sol&&d-(Pk.box?Math.max(sx,sz):sx)*Pk.sol<RW+1.5)continue;if(fr){if(occ(x,z,fr))continue;EX.push({x,z,r:fr})}if(Pk.wr)r=WND.a0-Math.PI/2+srn(-.3,.3);L.push({x,z,y:Pk.fl?TR.sea-.2:H(x,z),sx,sy,sz,r});
+   if(Pk.sl)for(const [lx,lz,rr] of Pk.sl){const q=loc({x,z},r,lx*sx,lz*sz);solids.push({x:q.x,z:q.z,r:rr*sz})}if(Pk.ex)EX.push({x,z,r:Pk.ex*sx});if(Pk.sol)solids.push({x,z,r:(Pk.box?Math.max(sx,sz):sx)*Pk.sol});if(Pk.lamp)AMB.push({fx:'lamp',x:x+Math.cos(r)*1.7*sx,y:H(x,z)+6.7*sy,z:z-Math.sin(r)*1.7*sx})}
   if(!L.length)continue;const m=inst(Pk.g,Pk.m||vm,L);L.forEach((_,k)=>m.setColorAt(k,tc.set(e.t[Math.floor(sr()*e.t.length)]).multiplyScalar(srn(.8,1.05))));world.add(m)}
  // 4 ground detail: decals (slope-aligned), ruts, edge blend
  for(const e of E.decals){const [c,op,sz,sh]=DK[e.k],n=Math.round(e.n*[.5,.8,1][S.q]),m=new THREE.InstancedMesh(new THREE.PlaneGeometry(sz,sz).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:c,alphaMap:dTex(sh),transparent:true,opacity:op,depthWrite:false,roughness:sh=='p'?.1:1,metalness:sh=='p'?.4:0,polygonOffset:true,polygonOffsetFactor:-6}),n);
@@ -1200,8 +1200,8 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.rail)railWorks(at);
  if(TR.hb)harborWorks(at);
  buildEnv(at);
- const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr})}}
- for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx:rnd(.5,1.4),sy:rnd(.4,1),sz:rnd(.5,1.4),r:rnd(0,3)})}
+ const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
+ for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});const sx=rnd(.5,1.4),sz=rnd(.5,1.4);rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx,sy:rnd(.4,1),sz,r:rnd(0,3)});solids.push({x:p.x,z:p.z,r:Math.max(sx,sz)*.85})}
  world.add(inst(new THREE.DodecahedronGeometry(1,0),mL(TR.id=='snow'?0xdfe6ec:0x8a7a68),rk));
  // pickups
  PKM=mL(0xffffff,{map:boxTex(),emissive:0xffb040,emissiveMap:boxGlow(),emissiveIntensity:.3,metalness:.05,roughness:.8,flatShading:false});const bg=box(1.4,1.4,1.4),gg=new THREE.PlaneGeometry(3.4,3.4).rotateX(-Math.PI/2);
@@ -1215,6 +1215,10 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.wall)speedwayWalls(at);
  fallenTrees(at);
  if(TR.bridge!=null){const s=SM[TR.bridge],m=new THREE.Mesh(box(RW*2+1,.6,14),mL(0xffffff,{map:woodTex()}));m.position.set(s.x,H(s.x,s.z)+.35,s.z);m.rotation.y=s.a;world.add(m);bridge={m,down:false,y:m.position.y}}
+ // last pass: crates and pickup boxes placed early never sit inside a wall or a solid placed after them (rails, parked cars, props)
+ const inSol=(x,z,r)=>solids.some(o=>(o.x-x)**2+(o.z-z)**2<(o.r+r)**2);
+ obst=obst.filter(b=>{const bad=inSol(b.x,b.z,b.r)||TR.wall&&distAt(b.x,b.z)+b.r>TR.wall-.3;if(bad)world.remove(b.m);return!bad});
+ pickups=pickups.filter(q=>{const bad=inSol(q.x,q.z,1)||obst.some(b=>Math.hypot(b.x-q.x,b.z-q.z)<b.r+1);if(bad)world.remove(q.m,q.h,...(q.gl?[q.gl]:[]));return!bad});
 }
 // pu:1 tracks give feature positions in control-point units (3.5 = halfway from pt 3 to pt 4); 3rd pt value = elevation
 function prepTrack(at){const rng=(a,b,f)=>{for(let i=a;;i=(i+1)%N){f(i);if(i==b)break}};
