@@ -461,15 +461,15 @@ MEDAL=['','Bronze','Silver','Gold','Platinum'],MCOL=['','#c07a3e','#c9ccd0','#f2
 // time trial: platinum = about the best hard-AI lap; other tiers are this multiple of it
 TPAR={oval:53,desert:71,snow:95,city:71,jungle:77,gale:101,coast:57,forest:77,yard:78,harbor:84},TTIER=[0,1.45,1.25,1.1,1],
 // championship cups: 3 races each on fixed layouts r = [[track id, mirrored?]]; trophies per cup and difficulty;
-// $ / u = one-time first-win bonus and exclusive cosmetic
+// $ / u = one-time first-win bonus and exclusive cosmetics (every cup awards its own paint)
 // ico = emblem glyph (see cupIco); d = briefing shown on the cup picker
-CUPS=[{id:'sun',n:'Sunscorch Cup',ico:'sun',col:'#f0923a',$:1500,u:'d:laurel',r:[['oval'],['desert'],['city']],
+CUPS=[{id:'sun',n:'Sunscorch Cup',ico:'sun',col:'#f0923a',$:1500,u:['p:#b5562a','d:laurel'],r:[['oval'],['desert'],['city']],
   d:'A heat-blasted opening campaign that starts on banked concrete before heading out over sunbaked rock and scorched streets. Fast ground rewards a heavy right foot, and loose ground punishes the greedy. Recruits earn their first stripes here.'},
- {id:'summit',n:'Summit Cup',ico:'peak',col:'#8cc4ee',$:2500,u:'p:#1f7a3a',r:[['snow'],['gale'],['snow',1]],
+ {id:'summit',n:'Summit Cup',ico:'peak',col:'#8cc4ee',$:2500,u:['p:#1f7a3a'],r:[['snow'],['gale'],['snow',1]],
   d:'A high-altitude campaign fought on ice, snowpack and wind-scoured switchbacks. Grip is scarce, the gusts never let up, and the final leg sends crews back over familiar ground the wrong way round.'},
- {id:'wild',n:'Wildwood Cup',ico:'pine',col:'#5cb85c',$:4000,u:'p:#c8ccd0',r:[['jungle'],['forest'],['jungle',1]],
+ {id:'wild',n:'Wildwood Cup',ico:'pine',col:'#5cb85c',$:4000,u:['p:#c8ccd0'],r:[['jungle'],['forest'],['jungle',1]],
   d:'A war of attrition under the canopy, where mud, rain and fallen timber choke the racing line. Expect wildlife on the road and rivals lurking in the trees. Only veteran crews come out the other side.'},
- {id:'ind',n:'Industry Cup',ico:'gear',col:'#e0b83a',$:5500,u:'p:#3d4248',r:[['yard'],['city',1],['harbor']],
+ {id:'ind',n:'Industry Cup',ico:'gear',col:'#e0b83a',$:5500,u:['p:#3d4248'],r:[['yard'],['city',1],['harbor']],
   d:'A grinding campaign through rail lines, factory streets and floodlit docks. Heavy machinery keeps its own schedule, so timing counts as much as speed. The final leg is fought after dark.'}],
 // reward-only cosmetics (never sold): w = how it is earned; r = rank index; m(c) = medal milestone test
 UNL=[{k:'p:#b89b6a',n:'Desert tan paint',t:'p',v:'#b89b6a',r:1},{k:'d:tiger',n:'Tiger stripe decal',t:'d',v:'tiger',r:2},{k:'p:#2b2f3a',n:'Night ops paint',t:'p',v:'#2b2f3a',r:3},
@@ -477,13 +477,15 @@ UNL=[{k:'p:#b89b6a',n:'Desert tan paint',t:'p',v:'#b89b6a',r:1},{k:'d:tiger',n:'
  {k:'p:#b08d57',n:'Brass paint',t:'p',v:'#b08d57',r:7},{k:'p:#7a0f12',n:'Command crimson paint',t:'p',v:'#7a0f12',r:8},
  {k:'p:#8c5a2b',n:'Bronze paint',t:'p',v:'#8c5a2b',w:'Earn 5 medals',m:c=>c.n>=5},{k:'p:#d4af37',n:'Gold leaf paint',t:'p',v:'#d4af37',w:'Earn 3 gold medals',m:c=>c.g>=3},
  {k:'p:#a9d6e5',n:'Ice platinum paint',t:'p',v:'#a9d6e5',w:'Earn a platinum medal',m:c=>c.p>=1},
- {k:'d:laurel',n:'Laurel decal',t:'d',v:'laurel',w:'Win the Sunscorch Cup'},{k:'p:#1f7a3a',n:'Victory green paint',t:'p',v:'#1f7a3a',w:'Win the Summit Cup'},{k:'p:#c8ccd0',n:'Champion chrome paint',t:'p',v:'#c8ccd0',w:'Win the Wildwood Cup'},{k:'p:#3d4248',n:'Gunmetal paint',t:'p',v:'#3d4248',w:'Win the Industry Cup'}];
+ {k:'p:#b5562a',n:'Sunscorch copper paint',t:'p',v:'#b5562a',w:'Win the Sunscorch Cup'},{k:'d:laurel',n:'Laurel decal',t:'d',v:'laurel',w:'Win the Sunscorch Cup'},{k:'p:#1f7a3a',n:'Victory green paint',t:'p',v:'#1f7a3a',w:'Win the Summit Cup'},{k:'p:#c8ccd0',n:'Champion chrome paint',t:'p',v:'#c8ccd0',w:'Win the Wildwood Cup'},{k:'p:#3d4248',n:'Gunmetal paint',t:'p',v:'#3d4248',w:'Win the Industry Cup'}];
 for(const u of UNL)if(u.r)u.w='Reach the rank of '+RANKS[u.r][0];
 // save v2 cups: S.cups[id][diff] = best placing (1 = won), S.cupPaid = cups whose first-win bonus is paid, S.cupRun[id] = cup in
 // progress (the next race's launch cfg). Old saves had one 4-race championship per difficulty (S.tro, kept as is): each old
 // trophy carries over as a Sunscorch Cup trophy at the same difficulty, and an old win marks the cup with the same reward paid.
 if(S.cups==null){S.cups={};S.cupPaid=[];for(const d in S.tro){if(!S.tro[d])continue;(S.cups.sun??=[])[d]=S.tro[d];if(S.tro[d]==1&&CUPS[d])S.cupPaid.push(CUPS[d].id)}save()}
 S.cupPaid??=[];S.cupRun??={};
+// cups already won get any reward added since (e.g. the Sunscorch paint)
+for(const c of CUPS)if(S.cupPaid.includes(c.id))for(const k of c.u)S.own.includes(k)||S.own.push(k);
 /* cup emblem: riveted steel hex plate with a stencilled glyph in the cup colour (stencil bridges cut through the glyph) */
 const CICO={sun:'<circle r="7.5"/><path d="M-1.6-17h3.2v6h-3.2zM-1.6 11h3.2v6h-3.2zM-17-1.6h6v3.2h-6zM11-1.6h6v3.2h-6z"/>'+[45,135,225,315].map(a=>`<path d="M-1.6-17h3.2v6h-3.2z" transform="rotate(${a})"/>`).join(''),
  peak:'<path d="M-19 13L-6-12 1 1 6-6 19 13Z"/><path d="M-6-12l4.2 8.4-2.6-1.6-1.6 2.4-1.8-2.6-2.4 1.6Z" fill="#e8ecef"/>',
@@ -1972,7 +1974,7 @@ function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.
 // end of a cup: trophy (best placing per cup); first win pays a bonus and unlocks the cup's exclusive cosmetic
 const placeName=i=>['Champion','Runner-up','Third place'][i]||`Finished ${i+1}th`;
 function cupEnd(c,d,pl,rw){const T=S.cups[c.id]??=[],prev=T[d];if(prev==null||pl+1<prev){T[d]=pl+1;rw.news.push(`🏆 <b>${c.n}</b> (${DIFF[d].n}) trophy: ${placeName(pl)}`)}
- if(pl==0&&!S.cupPaid.includes(c.id)){S.cupPaid.push(c.id);S.money+=c.$;rw.L.push([`${c.n} first win`,c.$]);const g=grant(c.u);if(g)rw.news.push(`Unlocked <b>${g}</b>`)}}
+ if(pl==0&&!S.cupPaid.includes(c.id)){S.cupPaid.push(c.id);S.money+=c.$;rw.L.push([`${c.n} first win`,c.$]);for(const k of c.u){const g=grant(k);if(g)rw.news.push(`Unlocked <b>${g}</b>`)}}}
 const payHTML=r=>`<h3>Payout</h3><table class=pay>${r.L.map(([n,v])=>`<tr><td>${n}</td><td>$${v}</td></tr>`).join('')}<tr class=tot><td>Total</td><td>$${r.L.reduce((a,l)=>a+l[1],0)}</td></tr></table>
  <p class=hint>Bank $${S.money} · +${r.xp} XP</p>${rankHTML()}${r.news.map(n=>`<p class=unl>${n}</p>`).join('')}`;
 const showRes=()=>show2('results');
@@ -2007,7 +2009,7 @@ $('#cupList').addEventListener('click',e=>{const m=e.target.closest('.emb');if(m
  const b=e.target.closest('[data-cup]');if(!b)return;const id=b.dataset.cup,a=b.dataset.act;sfx(a=='abandon'?'back':'sel');
  if(a=='resume')launch(S.cupRun[id]);else if(a=='abandon'){delete S.cupRun[id];save();cupsRender();mToast(`${cupOf(id).n} abandoned`)}else{selCup=id;mode='champ';selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')}});
 // mode notes on the setup screen: cup trophies, time-trial medal targets, free-roam rules
-function setupInfo(m){if(m=='champ'){const c=cupOf(selCup),u=UNL.find(x=>x.k==c.u);return`<p class=hint><b style="color:${c.col}">${cupIco(c,20)} ${c.n}</b>: ${c.r.map(cupName).join(' · ')}. Most points over ${c.r.length} races wins.<br>${troHTML(c)}<br>${S.cupPaid.includes(c.id)?'First-win bonus already claimed.':`First win pays $${c.$} and unlocks ${u?.n||'a reward'}.`}</p>`}
+function setupInfo(m){if(m=='champ'){const c=cupOf(selCup),u=c.u.map(k=>UNL.find(x=>x.k==k)?.n).filter(Boolean).join(' and ');return`<p class=hint><b style="color:${c.col}">${cupIco(c,20)} ${c.n}</b>: ${c.r.map(cupName).join(' · ')}. Most points over ${c.r.length} races wins.<br>${troHTML(c)}<br>${S.cupPaid.includes(c.id)?'First-win bonus already claimed.':`First win pays $${c.$} and unlocks the ${u}.`}</p>`}
  if(m=='trial'){const p=TPAR[TRACKS[selTrack].id];return`<p class=hint>Lap targets: ${[1,2,3,4].map(i=>`${mdl(i)} ${MEDAL[i]} ${fmt(p*TTIER[i])}`).join(' · ')}</p>`}
  if(m=='free')return`<p class=hint>No rivals, no laps, no clock. Collect scrap ($${FR.val} each, up to $${FR.val*FR.cap} per session), try items and shoot the target dummies. No medals or records here.</p>`;
  return MMODES[m]?`<p class=hint>Top 3 earn a medal for this circuit (bronze, silver, gold).</p>`:''}
