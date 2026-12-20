@@ -1315,7 +1315,7 @@ const TKLOOK={
  // 'rifle' = no turret: gun mount with a side ammo box; bike = narrow raised spine (tank hump, saddle, windscreen)
  rabbit:{tur:'rifle',bike:.32,th:.22,sk:0,fume:0,brake:'flash',road:4,rr:1,ant:0,mast:1,bin:0},
  // 'slot' = no turret: armored casemate, the cannon runs out through a slot in the dozer blade
- dozer:{tur:'slot',th:.55,sk:1,fume:1,brake:'box',road:7,rr:3,ant:1,bin:0,blade:1}};
+ dozer:{tur:'slot',th:.55,sk:1,fume:1,brake:'box',road:7,rr:3,ant:1,bin:0,blade:1,stack:1}};
 const QY=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2),QZ=new THREE.Quaternion().setFromAxisAngle(UP,-Math.PI/2);
 // inward-facing copy of an open cylinder (duct liners)
 function flipG(g){g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i+=3)for(const a of[p,n]){const x=a.getX(i+1),y=a.getY(i+1),z=a.getZ(i+1);a.setXYZ(i+1,a.getX(i+2),a.getY(i+2),a.getZ(i+2));a.setXYZ(i+2,x,y,z)}for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));return g}
@@ -1458,6 +1458,12 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
    const h0=[s*.9,top+.02,l*.3],h1=P(s*.9,y1-.3,zr(y1-.3)),m=h0.map((v,k)=>v+(h1[k]-v)*.55);bar(h0,h1,0,0x8a8a84,.07);bar(h0,m,0,bc,.12);
    const xo=s*(cw+.35),sb=P(xo,ym+.2,zr(ym+.2)-.25*Math.sin(.35)),sh0=[s*(w/2+.02),top-.12,l*.02];bar(sh0,sb,.2,0x55554f);
    for(const q of[sb,sh0])B.a(box(.34,.34,.08),'m',bc,q[0],q[1],q[2])}}
+ // smokestack: rear-right exhaust stack with a heat shield, clamp bands, flared lip and a hinged rain cap; SK = stack top for smoke
+ let SK=null;if(LK.stack){const x=w*.34,z=-l*.36,hh=1.5,y=top+hh/2;B.a(box(.5,.12,.5),'m',0x3a3b36,x,top+.06,z);
+  B.a(C(.15,.17,hh,10),'m',0x2a2826,x,y,z);B.a(C(.22,.15,.16,10),'m',0x2a2826,x,top+hh+.06,z);
+  for(const yy of[top+.35,top+hh*.72])B.a(C(.19,.19,.07,10),'m',0x55554f,x,yy,z);
+  B.a(OC(.23,.23,hh*.45),'c',0xe0e0e0,x,top+hh*.42,z);
+  B.a(box(.34,.03,.34),'m',0x3a3b36,x,top+hh+.2,z-.12,-.55);SK=[x,top+hh+.15,z]}
  // turret
  const RF=LK.tur=='rifle'||LK.tur=='slot',tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=LK.tur=='slot'?th*.5:RF?th*.75:th*.55,bz=LK.tur=='slot'?tl*.5:RF?tl*.55:tl/2+.25;let sx=.9;
  if(LK.tur=='rifle'){T.a(box(tw*.34,th,tl*.6),'m',0x4a4a46,0,th*.5,tl*.25);
@@ -1499,7 +1505,7 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
  if(HV)wd.push(...rot);else for(const s of [0,1])for(const c of cir)wd.push({i:s,x:(s*2-1)*xs,y:c[1],z:c[0],r:c[2]});
  const an=[{x:-tw*.36,z:-tl*.42,h:1.9},{x:tw*.36,z:-tl*.42,h:1.3}].slice(0,LK.ant);
  if(LK.mast){const x=-w*.32,z=-l*.4,b=top+.32,ty=top+(LK.bike||0);B.a(C(.05,.075,.22,8),'m',0x2a2a28,x,top+.21,z);B.a(C(.085,.085,.03,8),'m',0x1e1e1c,x,top+.11,z);an.push({x,z,y:b-ty,h:ty+yb+.25-b})}
- return TKC[k]={body:tkBake(B.L,1),dmg:tkBake(B.L,1,'sk'),tur:tkBake(T.L),brl:tkBake(BR.L),belt:HV?null:tkBelt(cir,LK.bike?.44:.62),glow:HV?tkGlow(gl):null,hov:HV?st.hov:0,wd,an,ty:top+(LK.bike||0),yb,bz,th}}
+ return TKC[k]={body:tkBake(B.L,1),dmg:tkBake(B.L,1,'sk'),tur:tkBake(T.L),brl:tkBake(BR.L),belt:HV?null:tkBelt(cir,LK.bike?.44:.62),glow:HV?tkGlow(gl):null,hov:HV?st.hov:0,wd,an,ty:top+(LK.bike||0),yb,bz,th,sk:SK}}
 function makeTank(ci,color,decal,o={}){const st=TANKS[ci],col=new THREE.Color(color),hex=col.getHexString(),num=10+parseInt(hex,16)%89,K=tkGeo(ci,decal,col.getHex(),num,o),F=FIN[o.fin||0],g=new THREE.Group(),body=new THREE.Group();g.add(body);
  const mat=new THREE.MeshStandardMaterial({map:tkAtlas(hex),vertexColors:true,roughness:F.r,metalness:F.m,emissive:0xffffff,emissiveMap:tkEmi(),emissiveIntensity:1.5});mat.userData.c=0xffffff;
  const bm=new THREE.Mesh(K.body,mat);body.add(bm);const tur=new THREE.Group();tur.position.y=K.ty;body.add(tur);tur.add(new THREE.Mesh(K.tur,mat));
@@ -1531,6 +1537,8 @@ function tkVis(t,dd,dh,rdt){const D=t.V,K=D.K,W=(t.st?.sz[0]??2.6)/2+.2,live=G&&
  if(D.gm)D.gm.opacity=t.dead?0:(.45+.35*Math.abs(t.inp.th)+(t.nitro>0?.5:0)+(t.chg>0?.35:0))*(hf<.2&&Math.random()<.4?.12:1)*(.92+.08*Math.sin(tt*40));
  const wd=hf<.2;if(wd!=D.dmg){D.dmg=wd;D.bm.geometry=wd?K.dmg:K.body;if(wd)emit(t.x,t.y+.8,t.z,8,{c:0x55554f,v:4,up:4,l:.7,s:.5,g:12})}
  const fx=Math.sin(t.h),fz=Math.cos(t.h),L=st.sz[2]/2,ey=t.y+K.ty;
+ // smokestack puffs, more at speed
+ if(!t.dead&&K.sk&&Math.random()<rdt*(5+Math.hypot(t.vx,t.vz)*.35)*[.5,.8,1][S.q]){const[x,y,z]=K.sk,c=Math.cos(t.h),sn=Math.sin(t.h);emit(t.x+x*c+z*sn,t.y+y,t.z-x*sn+z*c,1,{c:0x3a3836,v:.3,up:3,l:1.3,s:.6,gr:2,a:.5})}
  if(!t.dead){if(hf<.5&&Math.random()<(.55-hf)*.9)emit(t.x-fx*L*.5,ey+.2,t.z-fz*L*.5,1,{c:0x2a2826,v:.4,up:2,l:1.6,s:1.4,gr:2.5,a:.55});
   if(wd&&Math.random()<.12)emit(t.x+rnd(-1,1),t.y+.7,t.z+rnd(-1,1),3,{c:0xffb040,v:4,up:3,l:.3,s:.25,g:12,a:1});
   if(K.hov&&!t.air){const sp=Math.hypot(t.vx,t.vz);if(Math.random()<(.3+sp*.02)*[.4,.7,1][S.q]){const a=Math.random()*TAU,r=st.sz[2]*.5,w=t.surf=='water',gy=Math.max(t.y,TR.seaL??-99),x=t.x+Math.sin(a)*r,z=t.z+Math.cos(a)*r;
