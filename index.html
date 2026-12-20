@@ -1428,7 +1428,7 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   B.a(box(w*.3,.05,.03),'m',0x0a0a0a,0,top+bh*.6,l*.33-l*.08*.6+.015,-.69);
   for(const s of[-1,1])B.a(C(.025,.025,w*.3,5),'m',0x1e1e1c,s*w*.26,top+bh+.04,l*.3,0,0,Math.PI/2)}
  // dozer blade: curved moldboard (strips on an arc) with a gun slot, wings folded back, cutting edge, top lip, push arms and rams
- if(LK.blade){const zb=l/2+.5,y0=.28,y1=top+.5,yc=top+LK.th*.5,sw=.3,sh=.26,cw=.8,ww=(w*1.2-cw*2)/2,wa=.38,n=7,R=1.9,f=Math.asin((y1-y0)/2/R),ym=(y0+y1)/2,bc=0x3a3b36,hz=0xf2c230;
+ if(LK.blade){const zb=l/2+.5,y0=.28,y1=top+.5,yc=top+LK.th*.5,sw=.3,sh=.26,cw=.8,ww=(w*1.2-cw*2)/2,wa=.38,n=7,R=1.9,f=Math.asin((y1-y0)/2/R),ym=(y0+y1)/2,bc=0x3a3b36,hz=0xf2c230,i0=B.L.length;
   // one blade strip: x0..x1 across the section, k = strip index; pivot (px,pz) and yaw ry for the wings
   const strip=(x0,x1,k,px,ry,reg='c',col=0xffffff,t=.2)=>{const p=-f+(k+.5)*2*f/n,y=ym+R*Math.sin(p),z=R-R*Math.cos(p),g=box(x1-x0,2*R*Math.sin(f/n)+.02,t).rotateX(p),lx=(x0+x1)/2;
    B.a(g,reg,col,px+lx*Math.cos(ry)+z*Math.sin(ry),y,zb-lx*Math.sin(ry)+z*Math.cos(ry),0,ry,0)};
@@ -1439,12 +1439,22 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
    B.a(box(ww+.04,.16,.3),'m',bc,s*(cw+ww/2*Math.cos(wa))+zc*Math.sin(s*wa),y0+.06,zb-ww/2*Math.sin(wa)+zc*Math.cos(wa)+.04,0,s*wa,0);
    B.a(box(ww,.08,.34),'m',bc,s*(cw+ww/2*Math.cos(wa))+zc*Math.sin(s*wa),y1,zb-ww/2*Math.sin(wa)+zc*Math.cos(wa)+.08,-.4,s*wa,0);
    B.a(box(.12,y1-y0,.34),'m',bc,s*(cw+ww*Math.cos(wa)),ym,zb-ww*Math.sin(wa)-.12,0,s*wa,0);
-   B.a(box(.22,.22,zb-l*.12),'m',bc,s*(w/2-.12),1.12,(zb+l*.12)/2-.2,.06);
-   const dz=zb-.4-l*.3,dy=y1-.3-top,L=Math.hypot(dz,dy),ra=Math.atan2(dz,dy);B.a(C(.07,.07,L,8),'m',0x8a8a84,s*.9,top+dy/2,l*.3+dz/2,ra);B.a(C(.12,.12,L*.55,8),'m',bc,s*.9,top+dy*.27,l*.3+dz*.27,ra);
    for(const yy of[ym-.45,ym+.25])if(D)B.a(C(.05,.05,.06,6),'m',bc,s*(sw+.22),yy,zb+.1+R-R*Math.cos(Math.asin((yy-ym)/R)),Math.PI/2)}
   const zc=R-R*Math.cos(f);B.a(box(cw*2+.04,.16,.3),'m',bc,0,y0+.06,zb+zc+.04);B.a(box(cw*2,.08,.34),'m',bc,0,y1,zb+zc+.08,-.4);
   const zs=R-R*Math.cos(Math.asin((yc-ym)/R));B.a(box(sw*2+.12,sh*2+.12,.08),'m',0x0a0a0a,0,yc,zb+zs-.16);for(const s of[-1,1])B.a(box(.07,sh*2+.08,.3),'m',bc,s*(sw+.035),yc,zb+zs);B.a(box(sw*2+.14,.07,.3),'m',bc,0,yc+sh+.03,zb+zs);
-  const zh=R-R*Math.cos(Math.asin((y0+.36-ym)/R));for(let i=0;i<8;i++)B.a(box(.12,.26,.02),'w',i%2?0x151515:hz,(i-3.5)*.19,y0+.36,zb+zh+.115,0,0,.6)}
+  const zh=R-R*Math.cos(Math.asin((y0+.36-ym)/R));for(let i=0;i<8;i++)B.a(box(.12,.26,.02),'w',i%2?0x151515:hz,(i-3.5)*.19,y0+.36,zb+zh+.115,0,0,.6);
+  // rake: the plate leans back by rk, pivoting on the gun slot so the barrel still runs through it
+  const rk=.3,zp=zb+zs,cr=Math.cos(rk),sr=Math.sin(rk),P=(x,y,z)=>[x,yc+(y-yc)*cr+(z-zp)*sr,zp-(y-yc)*sr+(z-zp)*cr];
+  for(let k=i0;k<B.L.length;k++)B.L[k].g.translate(0,-yc,-zp).rotateX(-rk).translate(0,yc,zp);
+  // bar between two points: box (or cylinder with rr) along p->q, bracket plates at both ends
+  const bar=(p,q,t,col,rr)=>{const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L=Math.hypot(...d),g=(rr?C(rr,rr,L,8).rotateX(Math.PI/2):box(t,t,L)).rotateX(-Math.atan2(d[1],Math.hypot(d[0],d[2]))).rotateY(Math.atan2(d[0],d[2]));
+   B.a(g,'m',col,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2)};
+  const zr=y=>zb+R-R*Math.cos(Math.asin(clamp((y-ym)/R,-1,1)))-.16;
+  for(const s of[-1,1]){const xa=s*(w/2-.12);
+   bar([xa,1.12,l*.12],P(xa,y0+.35,zr(y0+.35)),.22,bc);
+   const h0=[s*.9,top+.02,l*.3],h1=P(s*.9,y1-.3,zr(y1-.3)),m=h0.map((v,k)=>v+(h1[k]-v)*.55);bar(h0,h1,0,0x8a8a84,.07);bar(h0,m,0,bc,.12);
+   const xo=s*(cw+.35),sb=P(xo,ym+.2,zr(ym+.2)-.25*Math.sin(.35)),sh0=[s*(w/2+.02),top-.12,l*.02];bar(sh0,sb,.2,0x55554f);
+   for(const q of[sb,sh0])B.a(box(.34,.34,.08),'m',bc,q[0],q[1],q[2])}}
  // turret
  const RF=LK.tur=='rifle'||LK.tur=='slot',tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=LK.tur=='slot'?th*.5:RF?th*.75:th*.55,bz=LK.tur=='slot'?tl*.5:RF?tl*.55:tl/2+.25;let sx=.9;
  if(LK.tur=='rifle'){T.a(box(tw*.34,th,tl*.6),'m',0x4a4a46,0,th*.5,tl*.25);
