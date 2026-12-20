@@ -358,7 +358,9 @@ const TANKS=[
 {id:'wisp',name:'Wisp',d:'Hover scout: rapid-fire, drifts, skims water at full speed',spd:33,acc:22,turn:2.6,arm:65,mass:.9,trav:4.6,rel:.3,heat:110,hps:10,dmg:5,sp:150,rng:75,sz:[2.3,.75,3.5],bl:1.7,br:.09,tw:.5,hov:.6,hg:.36,wind:2},
 {id:'tempest',name:'Tempest',d:'Heavy hover gunship: charged rail shot',spd:31,acc:17,turn:2,arm:140,mass:2.2,trav:2.4,rel:2.4,heat:100,hps:34,dmg:40,sp:230,rng:140,sz:[3,1.05,4.6],bl:3.6,br:.14,tw:.62,hov:.5,hg:.48,wind:2,chg:.6},
 // fix: turretless, the rifle points where the hull points; light recoil and muzzle effects
-{id:'rabbit',name:'Jack Rabbit',d:'Turretless sprinter: fixed rapid-fire rifle, aim with the hull',spd:34.5,acc:24,turn:2.8,arm:60,mass:.85,trav:0,rel:.2,heat:100,hps:7,dmg:3,sp:170,rng:70,sz:[1.5,.95,3.3],bl:1.8,br:.04,tw:.34,fix:1}];
+{id:'rabbit',name:'Jack Rabbit',d:'Turretless sprinter: fixed rapid-fire rifle, aim with the hull',spd:34.5,acc:24,turn:2.8,arm:60,mass:.85,trav:0,rel:.2,heat:100,hps:7,dmg:3,sp:170,rng:70,sz:[1.5,.95,3.3],bl:1.8,br:.04,tw:.34,fix:1},
+// fix:2 = heavy fixed cannon; fa = share of damage the front armor stops; ram = damage multiplier when ramming blade-first
+{id:'dozer',name:'Breacher',d:'Dozer-blade assault gun: the blade stops half of frontal damage and hits hard in rams; fixed heavy cannon, aim with the hull',spd:29.5,acc:15,turn:1.85,arm:160,mass:2.7,trav:0,rel:1.9,heat:100,hps:30,dmg:30,sp:140,rng:105,sz:[3.1,1.15,4.6],bl:3,br:.21,tw:.62,fix:2,fa:.5,ram:1.8}];
 /* ---------- loadouts, garage & shop ---------- */
 // per-tank loadout defaults; dm = decal mask (0 native, 1 hull, 2 turret, 3 both); dc/p2 null = native colors
 const PAINTS=['#c9a227','#5b6b3a','#8c2f1f','#2f4f6f','#d8d4c8','#222222','#d2691e','#6b3fa0'],TRIMS=['#e9e6dc','#222222','#c9a227','#8c2f1f','#3f8fd2','#5b6b3a','#7fe8ff'],
@@ -386,7 +388,7 @@ PARTS=[{k:'arm',lv:1,n:'side armor plates',b:c=>{for(const s of[-1,1])c.B.a(c.bo
  {k:'rea',lv:1,n:'hex plate panels',b:c=>{for(const s of[-1,1])for(let i=0;i<3;i++)c.B.a(c.C(.2,.2,.06,6),'c',0xb8bcc0,s*(c.w*.5+.12),c.by+c.h*.55,-c.l*.22+i*c.l*.2,0,0,Math.PI/2)}},
  {k:'slp',lv:1,n:'rear-deck air fins',b:c=>{for(const s of[-1,1])c.B.a(c.box(.05,.45,.6),'c',0xdcdcdc,s*c.w*.3,c.top+.22,-c.l*.4,0,0,s*.12)}},
  {k:'trk',lv:1,n:'track skirts / hover vanes',b:c=>{for(const s of[-1,1]){if(c.HV)c.B.a(tb(.05,.6,.75,{ft:.45}),'c',0xf0f0f0,s*c.w*.4,c.top+.3,-c.l*.44);else if(!c.LK.sk)c.B.a(c.box(.07,.42,c.l*.92),'c',0xf0f0f0,s*(c.xs+.36),.78,0,0,0,s*.08)}}}],
-LOCKC={heavy:'Finish a championship to unlock',arty:'Reach a championship podium to unlock',rabbit:'Win a race and set its fastest lap to unlock'},
+LOCKC={heavy:'Finish a championship to unlock',arty:'Reach a championship podium to unlock',rabbit:'Win a race and set its fastest lap to unlock',dozer:'Score 3 takedowns in one race to unlock'},
 LOD={p:'#c9a227',p2:null,fin:0,d:'stripe',dm:0,dc:null};
 // eq: fitted upgrade keys (max SLOTS). Old saves fitted all four: keep the highest levels, ties by UPG order
 function normEq(l){const k=UPG.map(u=>u.k).filter(k=>(!l.eq||l.eq[k])&&S.up[k]>0).sort((a,b)=>S.up[b]-S.up[a]).slice(0,SLOTS);l.eq=Object.fromEntries(k.map(k=>[k,1]))}
@@ -766,6 +768,7 @@ const SFX={
  f_medium:{l:[['n',.42,1100,'lowpass',.8,280],['t',150,45,.3,.6],['n',.06,5000,'highpass',.2]],rv:.2},
  f_heavy:{l:[['n',.75,750,'lowpass',.95,110],['t',90,28,.8,.85],['t',52,30,1.2,.45,'triangle']],rv:.35,duck:.4},
  f_arty:{l:[['n',.5,3200,'bandpass',.6,380,1.4],['t',950,120,.22,.28,'sawtooth'],['t',120,38,.45,.55]],rv:.3},
+ f_dozer:{l:[['n',.85,600,'lowpass',1,90],['t',70,22,1,.95],['t',40,24,1.4,.5,'triangle']],rv:.4,duck:.45},
  f_rabbit:{l:[['n',.04,3200,'bandpass',.4,900,1],['t',900,260,.05,.18,'square']]},
  f_wisp:{l:[['t',1900,520,.08,.2,'square'],['n',.045,5200,'highpass',.22],['t',3800,1200,.05,.06,'sawtooth']]},
  rail:{l:[['t',2600,140,.4,.28,'sawtooth'],['n',.26,3600,'highpass',.5],['t',70,34,.45,.65],['n',.6,900,'bandpass',.2,4000,2,.05]],rv:.35},
@@ -1310,7 +1313,9 @@ const TKLOOK={
  tempest:{tur:'weld',th:.55,hov:'skirt',fume:0,brake:'rail',ant:2,bin:1},
  // mast = hull antenna, rear right: thick base with a thin whip to just above the gun
  // 'rifle' = no turret: gun mount with a side ammo box; bike = narrow raised spine (tank hump, saddle, windscreen)
- rabbit:{tur:'rifle',bike:.32,th:.22,sk:0,fume:0,brake:'flash',road:4,rr:1,ant:0,mast:1,bin:0}};
+ rabbit:{tur:'rifle',bike:.32,th:.22,sk:0,fume:0,brake:'flash',road:4,rr:1,ant:0,mast:1,bin:0},
+ // 'slot' = no turret: armored casemate, the cannon runs out through a slot in the dozer blade
+ dozer:{tur:'slot',th:.55,sk:1,fume:1,brake:'box',road:7,rr:3,ant:1,bin:0,blade:1}};
 const QY=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2),QZ=new THREE.Quaternion().setFromAxisAngle(UP,-Math.PI/2);
 // inward-facing copy of an open cylinder (duct liners)
 function flipG(g){g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i+=3)for(const a of[p,n]){const x=a.getX(i+1),y=a.getY(i+1),z=a.getZ(i+1);a.setXYZ(i+1,a.getX(i+2),a.getY(i+2),a.getZ(i+2));a.setXYZ(i+2,x,y,z)}for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));return g}
@@ -1422,10 +1427,29 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   B.a(tb(w*.38,bh*.55,l*.26,{ft:.06,bt:.04,sx:.85}),'m',0x2c2a26,0,top+bh*.28,-l*.2);B.a(box(w*.4,.06,l*.24),'m',0x1e1e1c,0,top+bh*.58,-l*.2);
   B.a(box(w*.3,.05,.03),'m',0x0a0a0a,0,top+bh*.6,l*.33-l*.08*.6+.015,-.69);
   for(const s of[-1,1])B.a(C(.025,.025,w*.3,5),'m',0x1e1e1c,s*w*.26,top+bh+.04,l*.3,0,0,Math.PI/2)}
+ // dozer blade: curved moldboard (strips on an arc) with a gun slot, wings folded back, cutting edge, top lip, push arms and rams
+ if(LK.blade){const zb=l/2+.5,y0=.28,y1=top+.5,yc=top+LK.th*.5,sw=.3,sh=.26,cw=.8,ww=(w*1.2-cw*2)/2,wa=.38,n=7,R=1.9,f=Math.asin((y1-y0)/2/R),ym=(y0+y1)/2,bc=0x3a3b36,hz=0xf2c230;
+  // one blade strip: x0..x1 across the section, k = strip index; pivot (px,pz) and yaw ry for the wings
+  const strip=(x0,x1,k,px,ry,reg='c',col=0xffffff,t=.2)=>{const p=-f+(k+.5)*2*f/n,y=ym+R*Math.sin(p),z=R-R*Math.cos(p),g=box(x1-x0,2*R*Math.sin(f/n)+.02,t).rotateX(p),lx=(x0+x1)/2;
+   B.a(g,reg,col,px+lx*Math.cos(ry)+z*Math.sin(ry),y,zb-lx*Math.sin(ry)+z*Math.cos(ry),0,ry,0)};
+  for(let k=0;k<n;k++){const p=-f+(k+.5)*2*f/n,y=ym+R*Math.sin(p);
+   if(Math.abs(y-yc)<sh)for(const s of[-1,1])strip(s<0?-cw:sw,s<0?-sw:cw,k,0,0);else strip(-cw,cw,k,0,0);
+   for(const s of[-1,1])strip(s<0?-ww:0,s<0?0:ww,k,s*cw,s*wa)}
+  for(const s of[-1,1]){const zc=R-R*Math.cos(f);
+   B.a(box(ww+.04,.16,.3),'m',bc,s*(cw+ww/2*Math.cos(wa))+zc*Math.sin(s*wa),y0+.06,zb-ww/2*Math.sin(wa)+zc*Math.cos(wa)+.04,0,s*wa,0);
+   B.a(box(ww,.08,.34),'m',bc,s*(cw+ww/2*Math.cos(wa))+zc*Math.sin(s*wa),y1,zb-ww/2*Math.sin(wa)+zc*Math.cos(wa)+.08,-.4,s*wa,0);
+   B.a(box(.12,y1-y0,.34),'m',bc,s*(cw+ww*Math.cos(wa)),ym,zb-ww*Math.sin(wa)-.12,0,s*wa,0);
+   B.a(box(.22,.22,zb-l*.12),'m',bc,s*(w/2-.12),1.12,(zb+l*.12)/2-.2,.06);
+   const dz=zb-.4-l*.3,dy=y1-.3-top,L=Math.hypot(dz,dy),ra=Math.atan2(dz,dy);B.a(C(.07,.07,L,8),'m',0x8a8a84,s*.9,top+dy/2,l*.3+dz/2,ra);B.a(C(.12,.12,L*.55,8),'m',bc,s*.9,top+dy*.27,l*.3+dz*.27,ra);
+   for(const yy of[ym-.45,ym+.25])if(D)B.a(C(.05,.05,.06,6),'m',bc,s*(sw+.22),yy,zb+.1+R-R*Math.cos(Math.asin((yy-ym)/R)),Math.PI/2)}
+  const zc=R-R*Math.cos(f);B.a(box(cw*2+.04,.16,.3),'m',bc,0,y0+.06,zb+zc+.04);B.a(box(cw*2,.08,.34),'m',bc,0,y1,zb+zc+.08,-.4);
+  const zs=R-R*Math.cos(Math.asin((yc-ym)/R));B.a(box(sw*2+.12,sh*2+.12,.08),'m',0x0a0a0a,0,yc,zb+zs-.16);for(const s of[-1,1])B.a(box(.07,sh*2+.08,.3),'m',bc,s*(sw+.035),yc,zb+zs);B.a(box(sw*2+.14,.07,.3),'m',bc,0,yc+sh+.03,zb+zs);
+  const zh=R-R*Math.cos(Math.asin((y0+.36-ym)/R));for(let i=0;i<8;i++)B.a(box(.12,.26,.02),'w',i%2?0x151515:hz,(i-3.5)*.19,y0+.36,zb+zh+.115,0,0,.6)}
  // turret
- const RF=LK.tur=='rifle',tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=RF?th*.75:th*.55,bz=RF?tl*.55:tl/2+.25;let sx=.9;
+ const RF=LK.tur=='rifle'||LK.tur=='slot',tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=LK.tur=='slot'?th*.5:RF?th*.75:th*.55,bz=LK.tur=='slot'?tl*.5:RF?tl*.55:tl/2+.25;let sx=.9;
  if(LK.tur=='rifle'){T.a(box(tw*.34,th,tl*.6),'m',0x4a4a46,0,th*.5,tl*.25);
   T.a(box(.18,.2,.3),'c',0xe0e0e0,tw*.42,.1,-tl*.05);T.a(C(.012,.012,.32,4),'m',0x1e1e1c,tw*.2,.12,tl*.05,0,0,Math.PI/2+.5);T.a(box(.04,.07,.12),'m',0x2a2a2a,0,th*1.3,-tl*.05)}
+ else if(LK.tur=='slot'){T.a(tb(tw*.9,th,tl*1.2,{ft:tl*.3,bt:tl*.05,sx:.8}),'c',0xffffff,0,th/2,-tl*.05);T.a(C(.26,.29,.2),'c',0xf0f0f0,tw*.2,th+.1,-tl*.25);T.a(C(.23,.23,.05),'m',0x3a3b36,tw*.2,th+.22,-tl*.25);T.a(C(.3,.34,.4),'m',0x3a3b36,0,yb,bz-.2,Math.PI/2)}
  else if(LK.tur=='wedge'){T.a(tb(tw,th,tl,{ft:tl*.32,bt:tl*.05,sx:.7}),'c',0xffffff,0,th/2,0);T.a(tb(tw*.7,th*.75,tl*.35,{sx:.8,bt:.05}),'c',0xf0f0f0,0,th*.4,-tl*.62);sx=.85}
  else if(LK.tur=='cast'){const g=C(tw*.4,tw*.5,th,sg+4);g.scale(1,1,tl/tw*1.05);T.a(g,'c',0xffffff,0,th/2,0);T.a(tb(tw*.72,th*.75,tl*.4,{sx:.85,bt:.06}),'c',0xf0f0f0,0,th*.42,-tl*.62);sx=.88}
  else if(LK.tur=='weld'){T.a(tb(tw,th,tl,{ft:tl*.16,bt:tl*.06,sx:.82}),'c',0xffffff,0,th/2,0);for(const s of [-1,1])T.a(tb(.24,th*.85,tl*.5,{ft:tl*.25,sx:.6}),'c',0xf4f4f4,s*(tw/2+.05),th*.45,tl*.18);T.a(tb(tw*.85,th*.8,tl*.45,{sx:.85,bt:.08}),'c',0xf0f0f0,0,th*.42,-tl*.66);sx=.86}
@@ -1656,7 +1680,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  t.tw=st.fix?t.h:wrapA(t.tw);
  // weapons
  if(t.pi>=0&&t.rel>0&&t.rel<=dt&&st.rel>=1)sfx('click');t.rel-=dt;t.heat=Math.max(0,t.heat-st.heat*.22*dt);if(t.over>0)t.over-=dt;
- const rdy=t.rel<=0&&t.over<=0&&t.emp<=0&&G.t>=0,shoot=()=>{fire(t,null);t.rel=st.rel*(1.4-.4*t.zn.tur);t.heat+=st.hps;if(t.heat>=st.heat){t.over=2;t.heat=st.heat;sfx('hiss',t.x,t.z)}const k=st.fix?.995:.93;t.vx*=k;t.vz*=k};
+ const rdy=t.rel<=0&&t.over<=0&&t.emp<=0&&G.t>=0,shoot=()=>{fire(t,null);t.rel=st.rel*(1.4-.4*t.zn.tur);t.heat+=st.hps;if(t.heat>=st.heat){t.over=2;t.heat=st.heat;sfx('hiss',t.x,t.z)}const k=st.fix==1?.995:.93;t.vx*=k;t.vz*=k};
  if(st.chg){if(I.fire&&rdy&&!t.chg){t.chg=1e-3;sfx('charge',t.x,t.z)}
   if(t.chg){t.chg+=dt;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;if(Math.random()<.8)emit(t.x+dx*o,t.y+st.sz[1]+1+st.hov,t.z+dz*o,1,{c:0x7fe8ff,v:.5,up:.4,l:.25,s:.4+t.chg*2.5,gr:-.6,a:.95});if(t.emp>0)t.chg=0;else if(t.chg>=st.chg){t.chg=0;shoot()}}}
  else if(I.fire&&rdy)shoot();
@@ -1697,7 +1721,7 @@ function wallHit(t){const s=SM[idxAt(t.x,t.z)],sd=(t.x-s.x)*s.nx+(t.z-s.z)*s.nz,
 function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
 function fire(t,home){const st=t.st,s=shells.find(s=>!s.on);if(!s)return;s.fb=0;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;
  Object.assign(s,{on:1,x:t.x+dx*o,z:t.z+dz*o,vx:dx*st.sp,vz:dz*st.sp,o:t,life:st.rng/st.sp,dmg:st.dmg,trav:0,home,close:st.close,rail:!!st.chg});const my=t.y+st.sz[1]+1+(st.hov||0);s.m.visible=true;t.shots++;
- emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(!st.fix)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix?.05:.25)}
+ emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(st.fix!=1)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix==1?.05:.25)}
 function stepShells(dt){for(const s of shells){if(!s.on)continue;
  if(s.home&&!s.home.dead){const a=Math.atan2(s.home.x-s.x,s.home.z-s.z),c=Math.atan2(s.vx,s.vz),n=c+clamp(wrapA(a-c),-3*dt,3*dt),v=Math.hypot(s.vx,s.vz);s.vx=Math.sin(n)*v;s.vz=Math.cos(n)*v;emit(s.x,s.m.position.y,s.z,1,{c:0xff8844,v:.3,l:.4,s:.6})}
  s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;s.trav+=Math.hypot(s.vx,s.vz)*dt;const y=H(s.x,s.z)+1.5;s.m.position.set(s.x,y,s.z);s.m.rotation.y=Math.atan2(s.vx,s.vz);emit(s.x,y,s.z,1,{c:s.home?0xff6a3a:s.rail?0x8fefff:0xffc070,v:.3,up:.3,l:s.rail?1.4:.6,s:s.rail?1.6:2.2,gr:1.5,a:.95});
@@ -1711,7 +1735,9 @@ function stepShells(dt){for(const s of shells){if(!s.on)continue;
 function unlockCheck(t){for(const x of UPG)if(!G.ul.includes(x.k)&&upOk(x.k)){G.ul.push(x.k);(G.nu||(G.nu=[])).push(x.n);if(t)toast(t,'Upgrade unlocked: '+x.n);else toastAll('Upgrade unlocked: '+x.n);save()}}
 function statHit(t){S.stats.hits++;unlockCheck(t);const c=ctAdd('hits');if(c)toast(t,'Contract complete: '+c)}
 function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}
- dmg*=1-(t.st.dr||0);t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,.4);const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l,z=dot>.5?'eng':dot<-.5?'tur':'trk';
+ const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l;
+ dmg*=1-(t.st.dr||0);if(t.st.fa&&dot<-.5){dmg*=1-t.st.fa;emit(t.x+fx*2.6,t.y+1.2,t.z+fz*2.6,5,{c:0xffdd88,v:4,l:.2,s:.6})}
+ t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,.4);const z=dot>.5?'eng':dot<-.5?'tur':'trk';
  t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
@@ -1734,6 +1760,8 @@ function useItem(t){const it=t.item;t.item=null;if(G.tut&&t.pi==0)G.tut.used=1;s
  else if(it=='homing'){let b=null,bd=200;for(const o of G.tanks){if(o==t||o.dead)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.2){bd=d;b=o}}const tw=t.tw;if(b)t.tw=Math.atan2(b.x-t.x,b.z-t.z);fire(t,b);t.tw=tw}}
 // tank bumps: e = restitution, dv = max speed change per hit, cd = per-pair cooldown (no stacked bounces), fr = scrape friction
 const BMP={e:.25,dv:6,cd:.25,fr:.35};
+// ram multiplier: st.ram when the other tank is inside the blade's front cone
+const blade=(t,nx,nz)=>t.st.ram&&Math.sin(t.h)*nx+Math.cos(t.h)*nz>.6?t.st.ram:1;
 function collide(dt){const T=G.tanks;G.bump??={};
  for(let i=0;i<T.length;i++){const a=T[i];if(a.dead>0)continue;const ra=a.st.sz[2]*.5;
   for(let j=i+1;j<T.length;j++){const b=T[j];if(b.dead>0)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),rr=ra+b.st.sz[2]*.5;if(d>=rr||d<.01)continue;
@@ -1742,7 +1770,8 @@ function collide(dt){const T=G.tanks;G.bump??={};
    if(rv>0){G.bump[key]=G.t;const jn=(fresh?1+BMP.e:1)*rv/(1/ma+1/mb),da=Math.min(jn/ma,BMP.dv),db=Math.min(jn/mb,BMP.dv);
     a.vx-=da*nx;a.vz-=da*nz;b.vx+=db*nx;b.vz+=db*nz;
     if(fresh&&rv>3)for(const t of[a,b])if(t.pi>=0)G.shake(t,clamp(rv/30,.05,.5));
-    if(rv>6&&G.t>2&&G.t-(a.rc||-9)>.6&&G.t-(b.rc||-9)>.6){a.rc=b.rc=G.t;damage(b,rv*1.1*ma/mb,a,nx,nz);damage(a,rv*1.1*mb/ma,b,-nx,-nz);sfx('crash',a.x,a.z);emit(a.x+nx*ra,a.y+1,a.z+nz*ra,8,{c:0xffdd88,v:4,l:.3,s:.8})}}
+    const bla=blade(a,nx,nz),blb=blade(b,-nx,-nz);if(fresh&&rv>3){b.vx+=nx*rv*.35*(bla-1);b.vz+=nz*rv*.35*(bla-1);a.vx-=nx*rv*.35*(blb-1);a.vz-=nz*rv*.35*(blb-1)}
+    if(rv>6&&G.t>2&&G.t-(a.rc||-9)>.6&&G.t-(b.rc||-9)>.6){a.rc=b.rc=G.t;damage(b,rv*1.1*ma/mb*bla,a,nx,nz);damage(a,rv*1.1*mb/ma*blb,b,-nx,-nz);sfx('crash',a.x,a.z);emit(a.x+nx*ra,a.y+1,a.z+nz*ra,8,{c:0xffdd88,v:4,l:.3,s:.8})}}
    // side-by-side scraping: shared tangential friction slows both a little and throws sparks
    const tv=(a.vx-b.vx)*-nz+(a.vz-b.vz)*nx;if(Math.abs(tv)>2){const k=1-BMP.fr*dt;a.vx*=k;a.vz*=k;b.vx*=k;b.vz*=k;
     if(Math.random()<dt*12)emit(a.x+nx*ra,a.y+.8,a.z+nz*ra,2,{c:0xffcc66,v:3,l:.25,s:.5})}}
@@ -2241,6 +2270,7 @@ function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.
   if(clean)add('Clean race: no hull damage',PAY.clean);if(fl)add('Fastest lap of the race',PAY.flap);if(cb)add(`Comeback: P${p.grid} to P${pi+1}`,PAY.comeback);
   if(won&&!S.stats.winsByTrack[TR.id])add('First win on this circuit',PAY.first);
   if(won&&fl&&!S.tanks.includes('rabbit')){S.tanks.push('rabbit');news.push('🔓 Unlocked new tank: <b>Jack Rabbit</b> (pick it in the Garage)')}
+  if(p.kills>=3&&!S.tanks.includes('dozer')){S.tanks.push('dozer');news.push('🔓 Unlocked new tank: <b>Breacher</b> (pick it in the Garage)')}
   xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode]){const tier=p.fin&&pi<3?3-pi:0,n0=news.length;medalAward(C.mode,TR.key,tier,news);if(tier){S.mc??={g:0,s:0,b:0};const k='bsg'[tier-1];S.mc[k]=(S.mc[k]||0)+1;if(news.length==n0)news.push(`${mdl(tier)} <b>${MEDAL[tier]} medal</b> (${S.mc[k]} total)`)}}
   for(const [k,n] of[['fin',+fin],['win',+won],['winC',+(won&&C.mode=='combat')],['kills',p.kills],['pod',+(pi<3)],['clean',+clean],['flap',+fl]]){const c=ctAdd(k,n);if(c)news.push(`Contract complete: <b>${c}</b> (claim it from the main menu)`)}}
  const [rb]=addXP(xp,news);if(rb)L.push(['Promotion bonus',rb]);return{L,news,xp}}
