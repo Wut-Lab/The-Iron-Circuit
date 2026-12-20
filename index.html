@@ -1443,6 +1443,9 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   const zc=R-R*Math.cos(f);B.a(box(cw*2+.04,.16,.3),'m',bc,0,y0+.06,zb+zc+.04);B.a(box(cw*2,.08,.34),'m',bc,0,y1,zb+zc+.08,-.4);
   const zs=R-R*Math.cos(Math.asin((yc-ym)/R));B.a(box(sw*2+.12,sh*2+.12,.08),'m',0x0a0a0a,0,yc,zb+zs-.16);for(const s of[-1,1])B.a(box(.07,sh*2+.08,.3),'m',bc,s*(sw+.035),yc,zb+zs);B.a(box(sw*2+.14,.07,.3),'m',bc,0,yc+sh+.03,zb+zs);
   const zh=R-R*Math.cos(Math.asin((y0+.36-ym)/R));for(let i=0;i<8;i++)B.a(box(.12,.26,.02),'w',i%2?0x151515:hz,(i-3.5)*.19,y0+.36,zb+zh+.115,0,0,.6);
+  // hazard band continues across both wings, following their fold-back angle
+  for(const s of[-1,1]){const ry=s*wa,nz=zh+.115;for(let i=0;i<Math.round(ww/.19);i++){const lx=s*(.095+i*.19);
+   B.a(box(.12,.26,.02),'w',(i+(s<0?1:0))%2?0x151515:hz,s*cw+lx*Math.cos(ry)+nz*Math.sin(ry),y0+.36,zb-lx*Math.sin(ry)+nz*Math.cos(ry),0,ry,.6)}}
   // rake: the plate leans back by rk, pivoting on the gun slot so the barrel still runs through it
   const rk=.3,zp=zb+zs,cr=Math.cos(rk),sr=Math.sin(rk),P=(x,y,z)=>[x,yc+(y-yc)*cr+(z-zp)*sr,zp-(y-yc)*sr+(z-zp)*cr];
   for(let k=i0;k<B.L.length;k++)B.L[k].g.translate(0,-yc,-zp).rotateX(-rk).translate(0,yc,zp);
