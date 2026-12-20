@@ -1607,7 +1607,7 @@ function startRace(cfg){
  if(RV){const u=aiUp(2);for(const k in u)u[k]=Math.min(5,u[k]+RV.b);const d={...DIFF[RV.di],sm:DIFF[RV.di].sm+RV.b*.045,er:DIFF[RV.di].er*(1-RV.b*.2)},t=newTank(tkIdx(RV.tk),{col:RV.p,decal:RV.d,u,name:RV.n,
   ai:{pers:RV.pers,d,tm:0,lane:rnd(-2,2),wf:rnd(.2,.4),ph:rnd(0,6),useSc:true,inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-.5,.5)}});t.rival=1;
   const mk=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0xe7466a}));mk.position.y=4.4;t.g.add(mk);t.rvM=mk;tanks.push(t)}
- for(let k=RV?1:0;k<nai;k++){const ci=k%TANKS.length,d=DIFF[cfg.diff];tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u:aiUp(cfg.diff),name:pack[(k+(cfg.seed||0))%pack.length],
+ const t0=Math.floor(Math.random()*TANKS.length);for(let k=RV?1:0;k<nai;k++){const ci=(t0+k)%TANKS.length,d=DIFF[cfg.diff];tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u:aiUp(cfg.diff),name:pack[(k+(cfg.seed||0))%pack.length],
   ai:{pers:PERS[k%4],d,tm:0,lane:rnd(-3,3),wf:rnd(.2,.5),ph:rnd(0,6),useSc:Math.random()<(k%4==0?.6:.3),inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-1,1)}}))}
  // grid: player(s) start mid-pack
  const order=[...tanks.slice(hum.length)];order.splice(Math.min(order.length,Math.floor(order.length/2)),0,...hum);
@@ -2383,7 +2383,7 @@ function champQuit(id){const rb=$('#rBtns'),old=[...rb.children];rb.innerHTML='<
  mk('Abandon',()=>{sfx('back');delete S.cupRun[id];save();toMenu()},'pri');mk('Cancel',()=>{sfx('back');rb.replaceChildren(...old);old[0].focus()}).focus()}
 
 /* ---------- menus ---------- */
-let mode='quick',mir=0,selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,aiN=6,rbOn=true,garageBack=null;
+let mode='quick',mir=0,selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,aiN=6,rbOn=true,garageBack=null,shopBack=null;
 function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$('#tut').hidden=!(G?.tut&&!id);$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: ${cash(S.money)}`;if(id=='main')mainRender();if(id&&!TOUCH)$(`#${id} .pri`)?.focus({preventScroll:true})}
 function toMenu(){if(G){G.bettys.forEach(killBetty);G.anvils.forEach(killAnvil);G.crates.forEach(killCrate);G.bolts.forEach(killBolt);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);if(G.fr)scene.remove(G.fr.g);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
  buildWorld(0);show2('main')}
@@ -2445,10 +2445,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
  const from=$('.ov.on')?.id;if(g!='back'){if(from=='modes')hubBack='modes';else if(from=='main')hubBack=''}
  if(g=='back'&&from=='tlist'){if(!$('#tdet').hidden)tkDet(-1);else show2('tanks');return}
  if(g=='modes'||g=='tanks'){show2(g);return}if(g=='tlist'){tkRender();show2('tlist');return}
- if(g=='back'){if(G?.paused&&$('#settings').classList.contains('on')){show2('pause');return}if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}if(mode=='champ'&&$('#setup').classList.contains('on')){cupsRender();show2('cups');return}if(hubBack&&from!=hubBack){show2(hubBack);return}hubBack='';show2('main');return}
+ if(g=='back'){if(G?.paused&&$('#settings').classList.contains('on')){show2('pause');return}if(shopBack&&$('#shop').classList.contains('on')){const f=shopBack;shopBack=null;f();return}if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}if(mode=='champ'&&$('#setup').classList.contains('on')){cupsRender();show2('cups');return}if(hubBack&&from!=hubBack){show2(hubBack);return}hubBack='';show2('main');return}
  if(g=='champ'){mode=g;cupsRender();show2('cups');return}
  if(g=='rivals'){rvRender();show2('rivals');return}
- if(g=='garage'){garageBack=from=='tanks'?()=>show2('tanks'):null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){openSettings();return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
+ if(g=='garage'){garageBack=from=='tanks'?()=>show2('tanks'):null;openGarage();return}if(g=='shop'){shopBack=null;stOpen('shop');return}if(g=='settings'){openSettings();return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
  mode=g;if(!S.tracks.includes(TRACKS[selTrack].id))selTrack=0;selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
 $('#goRace').onclick=()=>{S.lastTank=TANKS[selTank[0]].id;save();const p=mode=='split'?[selTank[0],selTank[1]]:[selTank[0]];
  let cfg={mode,mir,track:selTrack,p,laps:mode=='free'?1e9:laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
@@ -2475,7 +2475,7 @@ function tkDet(i){const d=$('#tdet'),g=$('#tkg');if(i<0){d.hidden=true;g.hidden=
  const mx=TKSTAT.map(([,f])=>Math.max(...TANKS.map(f)));
  d.innerHTML=own||t.$?`<img alt="" src="${P.on}"><div><h3>${t.name}</h3><p>${t.d}</p><div class="tst">${TKSTAT.map(([n,f],k)=>`<span>${n}</span><i><b style="width:${Math.round(100*f(t)/mx[k])}%"></b></i>`).join('')}</div>${own?'':`<button class="pri tbuy">${ico('crate')} Buy in the Shop ${cash(t.$)}</button>`}<button class="bk2">${ico('back')} Back to tanks</button></div>`
   :`<img alt="" src="${P.off}"><div><h3>???</h3><p class="lkd">${ico('lock')} Locked</p><button class="bk2">${ico('back')} Back to tanks</button></div>`;
- const tb=d.querySelector('.tbuy');if(tb)tb.onclick=()=>{sfx('sel');stOpen('shop');ST.tab.shop=0;stTank(0,i)};
+ const tb=d.querySelector('.tbuy');if(tb)tb.onclick=()=>{sfx('sel');shopBack=()=>{show2('tlist');tkDet(i)};stOpen('shop');ST.tab.shop=0;stTank(0,i)};
  d.querySelector('.bk2').onclick=()=>{sfx('back');tkDet(-1);$(`#tkg [data-i="${i}"]`)?.focus()};d.querySelector('.bk2').focus()}
 /* ---------- garage & shop: shared 3D stage (own scene, same renderer) ---------- */
 const ST={on:0,sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(32,1,.3,120),m:null,mk:'',ci:0,rot:.7,vel:.25,idle:9,zoom:1,fade:1,fl:0,try:null,gh:null,tab:{garage:0,shop:0},sel:-1,ptr:{},pd:0,menu:''};
@@ -2523,7 +2523,7 @@ function stKey(code,sh,pad){if(code=='Escape'){const b=$('.ov.on [data-go=back]'
  if(code=='Tab'||code=='PageUp'||code=='PageDown'){const n=ST.menu=='garage'?4:3;ST.tab[ST.menu]=(ST.tab[ST.menu]+(code=='PageUp'||sh?n-1:1))%n;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender();return 1}
  if(code=='ArrowUp'||code=='ArrowDown'){const L=[...document.querySelectorAll('.ov.on .pan button:not([disabled])')],i=L.indexOf(document.activeElement);(L[i<0?0:(i+(code=='ArrowUp'?L.length-1:1))%L.length]||L[0])?.focus();return 1}
  if(code=='Enter'&&pad){document.activeElement?.click?.();return 1}return 0}
-function stTank(dl,abs){ST.ci=abs!=null?abs:(ST.ci+dl+TANKS.length)%TANKS.length;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender()}
+function stTank(dl,abs){ST.ci=abs!=null?abs:(ST.ci+dl+TANKS.length)%TANKS.length;ST.try=null;ST.cf=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender()}
 function stOpen(id){ST.menu=id;ST.ci=tkIdx(S.lastTank);ST.try=null;ST.sel=-1;ST.gh=null;ST.idle=9;ST.zoom=1;stRender();show2(id)}
 function stRender(){const ci=ST.ci,id=TANKS[ci].id,lk=!S.tanks.includes(id);stBuild();
  $('#stNames').innerHTML=TANKS.map((t,i)=>`<button class="opt ${i==ci?'sel':''}" data-ti=${i}>${S.tanks.includes(t.id)?'':t.$?'🛒 ':'🔒 '}${t.name}</button>`).join('');$('#stNames .sel')?.scrollIntoView?.({block:'nearest',inline:'center'});
@@ -2555,15 +2555,18 @@ function shopRender(){const tb=ST.tab.shop,v=stView();tabs('#sTabs',['Tanks','Up
  $('#sStats').innerHTML=statsHTML(ST.ci,upOf(LO(TANKS[ST.ci].id)),ST.try?v.u:null);
  $('#sBody').innerHTML=shopItems(tb).map(it=>{const sel=tb?it.i==ST.sel:it.ci==ST.ci,can=S.money>=it.$;
   return`<button class="card ${sel?'sel':''} ${it.lk?'lk':''}" data-it=${it.i}><span><b>${it.n}</b><small>${it.d}</small></span><span class="pr ${it.own||it.lock||can?'':'no'}">${it.mx?'MAX':it.own?'✓ Owned':it.lock?'🔒':cash(it.$)}</span></button>`+
-   (sel&&(tb||it.tk)&&!it.own?`<button class="pri buy ${can?'':'dis'}" aria-disabled=${!can} data-buy=${it.i}>${can?'Buy':'Need'} ${cash(it.$)}</button>`:'')}).join('')}
+   (sel&&(tb||it.tk)&&!it.own?`<button class="pri buy ${can?'':'dis'}" aria-disabled=${!can} data-buy=${it.i}>${ST.cf==tb+':'+it.i?'Tap again to buy':can?'Buy':'Need'} ${cash(it.$)}</button>`:'')}).join('')}
+// confirm step for big buys: first tap arms the button (ST.cf), a second tap within 3 s buys
+const CONFIRM=1000;
 function shopBuy(i){const tb=ST.tab.shop,it=shopItems(tb).find(x=>x.i==i);if(!it||it.own)return;if(S.money<it.$){sfx('lock');return}
+ if(it.$>=CONFIRM&&ST.cf!=tb+':'+i){ST.cf=tb+':'+i;sfx('sel');clearTimeout(ST.cft);ST.cft=setTimeout(()=>{ST.cf=null;if(ST.menu=='shop')stRender()},3000);stRender();return}ST.cf=null;
  const l=LO(TANKS[ST.ci].id);S.money-=it.$;if(it.tk){S.tanks.push(it.tk);mToast(`${it.n} is yours: pick it in the Garage`)}else if(it.up){S.up[it.up]++;if(!l.eq[it.up]){if(nEq(l)<SLOTS)l.eq[it.up]=1;else mToast(`${TANKS[ST.ci].name}: all ${SLOTS} slots full, fit it in the Garage`)}}else{S.own.push(it.c.k);l[it.c.t]=it.c.v;if(it.c.t=='d')l.dm=0}
  save();sfx('buy');ST.fl=1;ST.try=null;ST.sel=-1;stRender()}
 $('#stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tk)stTank(+b.dataset.tk);else if(b.dataset.ti)stTank(0,+b.dataset.ti)});
 for(const id of['garage','shop'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const D=b.dataset,l=LO(TANKS[ST.ci].id);
  if(D.tab){ST.tab[id]=+D.tab;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender();return}
  if(id=='shop'){if(D.buy)return shopBuy(+D.buy);if(D.it){const it=shopItems(ST.tab.shop).find(x=>x.i==+D.it);sfx('sel');if(ST.tab.shop==0){if(ST.ci!=it.ci)stTank(0,it.ci);return}
-   if(it.own||it.lock||ST.sel==it.i){ST.sel=-1;ST.try=null}else{ST.sel=it.i;ST.try=it.up?{up:it.up}:{lo:{[it.c.t]:it.c.v,...(it.c.t=='d'?{dm:0}:{})}}}stRender()}return}
+   ST.cf=null;if(it.own||it.lock||ST.sel==it.i){ST.sel=-1;ST.try=null}else{ST.sel=it.i;ST.try=it.up?{up:it.up}:{lo:{[it.c.t]:it.c.v,...(it.c.t=='d'?{dm:0}:{})}}}stRender()}return}
  if(b.id=='gUse'){S.lastTank=TANKS[ST.ci].id;selTank[0]=ST.ci;save();sfx('sel');stRender();return}
  let ch=1;if(D.p)l.p=D.p;else if(D.p2!=null)l.p2=D.p2||null;else if(D.fin)l.fin=+D.fin;else if(D.d){l.d=D.d;l.dm=0}else if(D.dm)l.dm=+D.dm;else if(D.dc!=null)l.dc=D.dc||null;else if(D.eq){if(l.eq[D.eq])delete l.eq[D.eq];else if(nEq(l)>=SLOTS){mToast(`All ${SLOTS} slots full, unequip one first`);sfx('lock');return}else l.eq[D.eq]=1;ST.gh=null}else ch=0;
  if(ch){save();sfx('sel');stRender()}});
