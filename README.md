@@ -1,8 +1,8 @@
 # The Iron Circuit
 
-A 3D tank racing game that runs in the browser: race armored and hover tanks around twelve circuits, shoot rivals, and customize your tank in the Garage and Shop.
+A 3D tank racing game that runs in the browser: race various tanks around different tracks, pick up items, shoot rivals, and customize your tank in the Garage and Shop.
 
-### [▶ Play The Iron Circuit in your browser](https://wut-lab.github.io/The-Iron-Circuit/)
+### [▶ Play ](https://wut-lab.github.io/The-Iron-Circuit/)
 
 ![Gameplay: racing on Ironside Speedway, Gridline Hairpin, Tidebreak Coast and Cinder Caldera](docs/gameplay.gif)
 
