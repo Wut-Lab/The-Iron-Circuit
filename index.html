@@ -1329,15 +1329,15 @@ const TKLOOK={
  dozer:{tur:'slot',th:.55,sk:1,fume:1,brake:'box',road:7,rr:3,ant:1,bin:0,blade:1,stack:1},
  // 'heat' = no turret: low housing with a thermostat dial and carry handle; grille = glowing heater coils on the nose; fuel = rear tanks
  heater:{tur:'heat',th:.5,sk:0,fume:0,brake:'ring',road:5,rr:2,ant:1,bin:0,grille:1,fuel:1},
- // plug = giant spark plug on the turret (hex nut, ribbed insulator, terminal, glowing electrode); bolts leave from its tip
- spark:{tur:'cast',th:.48,sk:0,fume:0,brake:'rail',road:5,rr:2,ant:1,bin:0,plug:1}};
+ // coils = two Tesla coils angled off the turret's back; bolts leave from their tips, alternating
+ spark:{tur:'cast',th:.48,sk:0,fume:0,brake:'rail',road:5,rr:2,ant:1,bin:0,coils:1}};
 const QY=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2),QZ=new THREE.Quaternion().setFromAxisAngle(UP,-Math.PI/2);
 // inward-facing copy of an open cylinder (duct liners)
 function flipG(g){g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i+=3)for(const a of[p,n]){const x=a.getX(i+1),y=a.getY(i+1),z=a.getZ(i+1);a.setXYZ(i+1,a.getX(i+2),a.getY(i+2),a.getZ(i+2));a.setXYZ(i+2,x,y,z)}for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));return g}
 function tkRotorGeo(){const k='rg'+S.q;if(TKC[k])return TKC[k];const B=tkPL(),n=S.q?5:3,M=new THREE.Matrix4();B.a(new THREE.CylinderGeometry(.22,.22,1.22,S.q?8:5),'m',0x3c3c38,0,0,0,0,0,Math.PI/2);
  for(let i=0;i<n;i++)B.a(box(.12,.95,.26),'m',0x6a6a64,0,.5,0,0,.35,0).applyMatrix4(M.makeRotationX(i/n*TAU));return TKC[k]=tkBake(B.L)}
 // thruster glow sheet: d = disc facing down, b = disc facing back, u = rectangle under the hull
-function tkGlow(L){const P=[],U=[];for(const [x,y,z,r,k,l] of L){const g=(k=='u'?new THREE.PlaneGeometry(r*2,l*2).rotateX(Math.PI/2):new THREE.CircleGeometry(r,14).rotateX(k=='d'?Math.PI/2:0).rotateY(k=='b'?Math.PI:0)).toNonIndexed();g.translate(x,y,z);
+function tkGlow(L){const P=[],U=[];for(const [x,y,z,r,k,l] of L){const g=(k=='u'?new THREE.PlaneGeometry(r*2,l*2).rotateX(Math.PI/2):k=='f'?new THREE.PlaneGeometry(r*2,l*2):new THREE.CircleGeometry(r,14).rotateX(k=='d'?Math.PI/2:0).rotateY(k=='b'?Math.PI:0)).toNonIndexed();g.translate(x,y,z);
  P.push(...g.attributes.position.array);U.push(...g.attributes.uv.array)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return G}
 const glowW=(()=>{let t;return()=>t??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})()})();
 const EU=new THREE.Euler(),TKC={},XA=new THREE.Vector3(1,0,0),TM=[0,0,0,0].map(()=>new THREE.Matrix4());let PAT=null;
@@ -1480,10 +1480,13 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   B.a(OC(.23,.23,hh*.45),'c',0xe0e0e0,x,top+hh*.42,z);
   B.a(box(.34,.03,.34),'m',0x3a3b36,x,top+hh+.2,z-.12,-.55);SK=[x,top+hh+.15,z]}
  // space heater: nose grille (dark back panel, glowing coils, guard bars, chrome frame); rear fuel tanks with straps and a feed hose
- if(LK.grille){const gz=l/2+.02,g0=by+h*.3,g1=top-.04,gh=g1-g0,gw=w*.78,fr=0xd8d8d8;B.a(box(gw,gh,.08),'m',0x151515,0,g0+gh/2,gz-.04);
-  for(let i=0;i<4;i++)B.a(C(.06,.06,gw-.16,8),'w',0xff6a20,0,g0+gh*(.18+i*.21),gz+.02,0,0,Math.PI/2);
-  for(let i=0;i<9;i++)B.a(box(.035,gh,.035),'m',0x2a2a28,(i-4)*gw/9,g0+gh/2,gz+.1);
-  B.a(box(gw+.14,.1,.16),'w',fr,0,g1+.05,gz+.04);B.a(box(gw+.14,.1,.16),'w',fr,0,g0-.05,gz+.04);for(const s of[-1,1])B.a(box(.1,gh+.2,.16),'w',fr,s*(gw/2+.02),g0+gh/2,gz+.04)}
+ // space heater: a barbecue-style grill grate standing off the nose on two brackets, faint orange glow behind the bars (gl 'f' plane)
+ if(LK.grille){const gz=l/2+.3,g0=by+h*.25,g1=top+.02,gh=g1-g0,gw=w*.8,ym=g0+gh/2,bar=0x5a3424,rim=0x2a2a28;
+  for(let i=0;i<7;i++)B.a(C(.03,.03,gw,6),'w',bar,0,g0+gh*(.08+i*.14),gz,0,0,Math.PI/2);
+  for(const s of[-1,1]){B.a(C(.045,.045,gh+.06,6),'m',rim,s*gw/2,ym,gz);B.a(box(.12,.12,.42),'m',rim,s*gw*.3,ym,gz-.22)}
+  for(const y of[g0-.03,g1+.03])B.a(C(.045,.045,gw+.06,6),'m',rim,0,y,gz,0,0,Math.PI/2);
+  for(const x of[-gw*.17,gw*.17])B.a(C(.025,.025,gh,6),'m',rim,x,ym,gz+.035);
+  gl.push([0,ym,gz-.06,gw*.62,'f',gh*.75])}
  if(LK.fuel){for(const s of[-1,1]){const x=s*w*.22,y=top+.24,z=-l*.3;B.a(C(.22,.22,l*.3,10),'w',0xc8302a,x,y,z,Math.PI/2);for(const e of[-1,1])B.a(C(.16,.22,.08,10),'w',0xb02820,x,y,z+e*l*.16,Math.PI/2);
    for(const k of[-1,1])B.a(box(.5,.05,.06),'m',0x2a2a28,x,y+.2,z+k*l*.09);B.a(C(.03,.03,l*.2,5),'m',0x1e1e1c,x*.6,top+.1,z+l*.2,Math.PI/2)}
   if(D)B.a(box(.24,.12,.02),'w',0xf2c230,w*.22,top+.24,-l*.3+l*.16+.05)}
@@ -1504,9 +1507,11 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
  if(D){for(let i=0;i<4;i++){const a=i/4*TAU+.4;T.a(box(.07,.08,.07),'m',0x15181a,tw*.22+Math.sin(a)*.27,th+.16,-tl*.1+Math.cos(a)*.27)}
   for(const s of [-1,1])for(let i=0;i<3;i++)T.a(C(.05,.05,.24,6),'m',dk,s*(tw*.42),th*.7+i*.08,tl*.22,-.7,s*.45);
   T.a(C(.025,.025,.75,5),'m',0x222222,-tw*.2,th+.24,tl*.05+.2,Math.PI/2);T.a(box(.1,.12,.25),'m',0x2a2a2a,-tw*.2,th+.2,-.05);T.a(box(.04,.18,.04),'m',0x2a2a2a,-tw*.2,th+.1,-.05)}
- if(LK.plug){const z=-tl*.15,y0=th;T.a(C(.26,.26,.2,6),'m',0x8a8a84,0,y0+.1,z);T.a(C(.12,.12,.16,8),'m',0x6a6a64,0,y0+.28,z);
-  for(let i=0;i<5;i++)T.a(C(.17-i*.012,.17-i*.012,.1,10),'w',0xf2f0ea,0,y0+.42+i*.13,z);T.a(C(.1,.14,.25,10),'w',0xf2f0ea,0,y0+1.04,z);T.a(C(.09,.09,.14,8),'m',0x6a6a64,0,y0+1.24,z);
-  T.a(new THREE.SphereGeometry(.09,8,6),'w',0x7fe8ff,0,y0+1.38,z);T.a(box(.04,.18,.04),'m',0x8a8a84,.1,y0+1.4,z);T.a(box(.12,.04,.04),'m',0x8a8a84,.05,y0+1.5,z);PL=[y0+1.42,z]}
+ // tesla coils: base drum, copper winding with dark bands, chrome toroid and a glowing tip; each leans back (rx) and out (rz)
+ if(LK.coils){PL=[];for(const s of[-1,1]){const x=s*tw*.24,y=th,z=-tl*.32,rx=-.5,rz=-s*.38,E=new THREE.Euler(rx,0,rz),at=(g,yl,reg,c)=>T.a(g.translate(0,yl,0),reg,c,x,y,z,rx,0,rz);
+  at(C(.17,.21,.16,10),0,'m',0x3a3b36);at(C(.1,.1,.78,10),.47,'w',0xc07a3a);for(let i=0;i<6;i++)at(C(.115,.115,.025,10),.16+i*.12,'m',0x5a3a1e);
+  at(new THREE.TorusGeometry(.2,.065,6,14).rotateX(Math.PI/2),.95,'w',0xd8d8d8);at(new THREE.SphereGeometry(.075,8,6),1.06,'w',0x7fe8ff);
+  const v=new THREE.Vector3(0,1.08,0).applyEuler(E);PL.push([x+v.x,y+v.y,z+v.z])}}
  if(LK.bin){T.a(box(tw*.86,th*.5,tl*.28),'c',0xc8c8c0,0,th*.35,-tl*.95);if(D)T.a(C(.13,.13,tw*.8,8),'w',0x8a7a55,0,th*.75,-tl*.92,0,0,Math.PI/2)}
  const sideX=tw/2*sx+.03;
  for(const s of [-1,1]){const x=s*sideX;
@@ -1533,7 +1538,7 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
  if(HV)wd.push(...rot);else for(const s of [0,1])for(const c of cir)wd.push({i:s,x:(s*2-1)*xs,y:c[1],z:c[0],r:c[2]});
  const an=[{x:-tw*.36,z:-tl*.42,h:1.9},{x:tw*.36,z:-tl*.42,h:1.3}].slice(0,LK.ant);
  if(LK.mast){const x=-w*.32,z=-l*.4,b=top+.32,ty=top+(LK.bike||0);B.a(C(.05,.075,.22,8),'m',0x2a2a28,x,top+.21,z);B.a(C(.085,.085,.03,8),'m',0x1e1e1c,x,top+.11,z);an.push({x,z,y:b-ty,h:ty+yb+.25-b})}
- return TKC[k]={body:tkBake(B.L,1),dmg:tkBake(B.L,1,'sk'),tur:tkBake(T.L),brl:tkBake(BR.L),belt:HV?null:tkBelt(cir,LK.bike?.44:.62),glow:HV?tkGlow(gl):null,hov:HV?st.hov:0,wd,an,ty:top+(LK.bike||0),yb,bz,th,sk:SK,plug:PL}}
+ return TKC[k]={body:tkBake(B.L,1),dmg:tkBake(B.L,1,'sk'),tur:tkBake(T.L),brl:tkBake(BR.L),belt:HV?null:tkBelt(cir,LK.bike?.44:.62),glow:gl.length?tkGlow(gl):null,gc:LK.grille?0xff6a20:0,gs:LK.grille?.4:1,hov:HV?st.hov:0,wd,an,ty:top+(LK.bike||0),yb,bz,th,sk:SK,coils:PL}}
 function makeTank(ci,color,decal,o={}){const st=TANKS[ci],col=new THREE.Color(color),hex=col.getHexString(),num=10+parseInt(hex,16)%89,K=tkGeo(ci,decal,col.getHex(),num,o),F=FIN[o.fin||0],g=new THREE.Group(),body=new THREE.Group();g.add(body);
  const mat=new THREE.MeshStandardMaterial({map:tkAtlas(hex),vertexColors:true,roughness:F.r,metalness:F.m,emissive:0xffffff,emissiveMap:tkEmi(),emissiveIntensity:1.5});mat.userData.c=0xffffff;
  const bm=new THREE.Mesh(K.body,mat);body.add(bm);const tur=new THREE.Group();tur.position.y=K.ty;body.add(tur);tur.add(new THREE.Mesh(K.tur,mat));
@@ -1542,7 +1547,7 @@ function makeTank(ci,color,decal,o={}){const st=TANKS[ci],col=new THREE.Color(co
  const wi=new THREE.InstancedMesh(K.hov?tkRotorGeo():tkWheelGeo(),mat,K.wd.length+K.an.length);wi.frustumCulled=false;body.add(wi);
  const sh=new THREE.Mesh(new THREE.SphereGeometry(Math.max(st.sz[0],st.sz[2])*.75,16,10),new THREE.MeshBasicMaterial({color:0x5ec2b7,transparent:true,opacity:.25,depthWrite:false}));sh.position.y=1;sh.visible=false;g.add(sh);
  g.traverse(o=>{if(o.isMesh)o.castShadow=S.q>0});sh.castShadow=false;let gm=null;
- if(K.glow){gm=new THREE.MeshBasicMaterial({map:glowW(),color:col.clone().lerp(new THREE.Color(0x7fe8ff),.5),transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});const o=new THREE.Mesh(K.glow,gm);o.renderOrder=2;body.add(o)}
+ if(K.glow){gm=new THREE.MeshBasicMaterial({map:glowW(),color:K.gc?new THREE.Color(K.gc):col.clone().lerp(new THREE.Color(0x7fe8ff),.5),transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});const o=new THREE.Mesh(K.glow,gm);o.renderOrder=2;body.add(o)}
  const v={g,body,tur,sh,mat,V:{K,bm,brl,tm,wi,gm,fa:0,bk:0,ph:Math.random()*TAU,ang:[0,0],bo:0,bv:0,pk:0,pf:0,sx:0,sv:0,sz:0,szv:0,rc:0,dmg:0}};tkVis(v,0,0,.016);return v}
 // per-frame tank animation: tracks, wheels, antennas, suspension, recoil, damage, exhaust
 function tkVis(t,dd,dh,rdt){const D=t.V,K=D.K,W=(t.st?.sz[0]??2.6)/2+.2,live=G&&!G.paused&&t.st;
@@ -1562,7 +1567,7 @@ function tkVis(t,dd,dh,rdt){const D=t.V,K=D.K,W=(t.st?.sz[0]??2.6)/2+.2,live=G&&
  else{t.body.position.y=D.bo+.018*Math.sin(t.md*9)*Math.min(1,Math.abs(fwd)/20);t.body.rotation.x+=D.pk}
  D.rc=Math.max(0,D.rc-rdt*5);D.brl.position.z=K.bz-D.rc*st.bl*.13;
  if(!t.dead){t.mat.color.setScalar(hf<.5?.45+1.1*hf:1);t.mat.emissiveIntensity=1.5}else t.mat.emissiveIntensity=0;
- if(D.gm)D.gm.opacity=t.dead?0:(.45+.35*Math.abs(t.inp.th)+(t.nitro>0?.5:0)+(t.chg>0?.35:0))*(hf<.2&&Math.random()<.4?.12:1)*(.92+.08*Math.sin(tt*40));
+ if(D.gm)D.gm.opacity=t.dead?0:(K.gs||1)*(.45+.35*Math.abs(t.inp.th)+(t.nitro>0?.5:0)+(t.chg>0?.35:0))*(hf<.2&&Math.random()<.4?.12:1)*(.92+.08*Math.sin(tt*40));
  const wd=hf<.2;if(wd!=D.dmg){D.dmg=wd;D.bm.geometry=wd?K.dmg:K.body;if(wd)emit(t.x,t.y+.8,t.z,8,{c:0x55554f,v:4,up:4,l:.7,s:.5,g:12})}
  const fx=Math.sin(t.h),fz=Math.cos(t.h),L=st.sz[2]/2,ey=t.y+K.ty;
  // smokestack puffs, more at speed
@@ -1799,7 +1804,7 @@ function jag(B){const{a,b}=B,n=BOLT.n,d=Math.hypot(b[0]-a[0],b[2]-a[2]),j=d*.05,
  B.S.forEach((seg,k)=>seg.forEach((m,i)=>{const p=P2[i],q=P2[i+1],r=k?.2:.07;m.position.copy(p);m.lookAt(q);m.scale.set(r,r,p.distanceTo(q))}))}
 function stepBolts(dt){G.bolts=G.bolts.filter(B=>{B.age+=dt;if(B.age>ZP.life){killBolt(B);return false}const f=1-B.age/ZP.life;B.S.forEach((seg,k)=>seg.forEach(m=>m.material.opacity=f*(k?.45:.95)));if(Math.random()<.6)jag(B);return true})}
 function killBolt(B){for(const seg of B.S)for(const m of seg){world.remove(m);m.material.dispose()}}
-function zap(t){const st=t.st,K=t.V.K,c=K.plug||[K.yb,K.bz],tw=t.tw,sx=Math.sin(tw),sz=Math.cos(tw),o=[t.x+sx*c[1],t.y+K.ty+c[0],t.z+sz*c[1]];
+function zap(t){const st=t.st,K=t.V.K,tw=t.tw,sx=Math.sin(tw),sz=Math.cos(tw),c=K.coils?K.coils[(t.zc=(t.zc||0)^1)]:[0,K.yb,K.bz],o=[t.x+c[0]*sz+c[2]*sx,t.y+K.ty+c[1],t.z-c[0]*sx+c[2]*sz];
  sfx('f_spark',t.x,t.z);t.shots++;t.V.rc=.5;let best=null,bw=1e9;
  for(const q of G.tanks){if(q==t||q.dead>0)continue;const ex=q.x-t.x,ez=q.z-t.z,d=Math.hypot(ex,ez);if(d>st.rng)continue;const da=Math.abs(wrapA(Math.atan2(ex,ez)-tw));if(da>ZP.cone+2/d)continue;const w=d*(1+da*4);if(w<bw){bw=w;best=q}}
  if(!best){const L=st.rng*.55,x=o[0]+sx*L,z=o[2]+sz*L,y=H(x,z)+.3;zapBolt(o,[x,y,z]);emit(x,y,z,6,{c:0x9ff0ff,v:3,l:.3,s:.8});return}
