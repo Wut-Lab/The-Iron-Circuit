@@ -59,6 +59,11 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;t
 .mm{position:absolute;right:12px;top:12px;width:150px;height:150px;background:rgba(20,22,27,.72);border:1px solid var(--ln);border-radius:14px}
 .msg{position:absolute;left:0;right:0;top:30%;text-align:center;font:700 46px var(--d);color:var(--y);text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .msg small{display:block;font:500 18px var(--b);color:#fff}
+.cd{display:block;font:400 clamp(84px,19vh,170px)/1 var(--d);color:var(--y);-webkit-text-stroke:6px #2b2d31;paint-order:stroke fill;text-shadow:0 0 16px rgba(255,255,255,.5),0 0 44px rgba(255,255,255,.22);animation:cdPop .9s cubic-bezier(.2,1.4,.4,1) both}
+.cd.go{color:#9be86a;animation-duration:.7s}
+@keyframes cdPop{0%{transform:scale(1.9);opacity:0}30%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:.85}}
+.medals{display:flex;gap:10px;padding:4px 10px;border:1px solid var(--ln);background:rgba(0,0,0,.3);font:500 14px var(--b);color:#e8e5de;font-variant-numeric:tabular-nums}
+.medals span{display:flex;align-items:center;gap:5px}.medals .md{width:14px;height:14px;margin:0}
 .dm{display:grid;grid-template-columns:7px 20px 7px;grid-template-rows:12px 16px 9px;gap:2px;float:right}
 .dm i{background:#5c5;border-radius:2px}.dm .t{grid-row:1/4}.dm .u{grid-column:2;grid-row:1/3}.dm .e{grid-column:2;grid-row:3}
 .it{display:block;margin-top:6px;padding:4px 8px;border:1px solid var(--y);border-radius:6px;color:var(--y);text-align:center}
@@ -171,8 +176,19 @@ body.touch kbd{display:none}
 .dock button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:66px;padding:8px 4px;font-size:13px}.dock b{font-weight:500;white-space:nowrap}.dock .ico{color:var(--y)}
 .hubFt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:12px}.hubFt .hint{margin:0;font-size:12px}
 .lnk{min-height:32px;padding:2px 8px;background:none!important;border:0!important;color:var(--mut);font-size:12px;text-decoration:underline;text-underline-offset:3px}.lnk:hover{color:var(--y)}
-body.touch .tile[data-go=split]{display:none}body.touch #ctlHint{visibility:hidden}
-body.touch .tiles .tile:last-child{grid-column:span 2}
+body.touch .tile[data-go=split]{display:none}body.touch #ctlHint{display:none}.hubFt .hint{min-width:0}.hubFt .lnk{flex:none;margin-left:auto}
+.box.sub{max-width:640px;width:100%}.box.sub.wide{max-width:820px}
+.subT{grid-template-columns:repeat(2,1fr)}.subT .tile{min-height:110px}
+.tkg[hidden],#tdet[hidden]{display:none!important}.tkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding-bottom:6px}
+.tkc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 6px 8px;text-align:left;text-transform:none;letter-spacing:0;transition:transform .12s,border-color .12s}
+.tkc img,#tdet img{display:block;width:100%;aspect-ratio:8/5;object-fit:contain;background:radial-gradient(ellipse at 50% 45%,#3a4038,#1a1c1b 80%);border:1px solid rgba(0,0,0,.5)}
+.tkc b{font:400 13px/1.2 var(--d);letter-spacing:.03em;text-transform:uppercase}.tkc small{font-size:12px;color:var(--mut)}
+.tkc.lk b{color:var(--mut)}.tkc:hover{transform:translateY(-2px)}.tkc.cur img{border-color:var(--y)}
+#tdet{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}#tdet h3{margin:0;font:400 26px var(--d);color:var(--y)}#tdet p{margin:4px 0 10px;color:var(--mut)}
+.tst{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px}.tst i{display:block;height:8px;background:rgba(255,255,255,.08)}.tst i b{display:block;height:100%;background:var(--y)}
+#tdet .lkd{grid-column:1/-1;font:400 22px var(--d);text-align:center;color:var(--mut);margin:4px 0}
+#tdet .bk2{margin-top:12px}
+@media(max-width:560px){#tdet{grid-template-columns:1fr}.tkg{grid-template-columns:repeat(2,1fr)}}
 #tutOffer{margin:0 0 10px}
 /* --- setup: track picture cards --- */
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
@@ -195,12 +211,12 @@ body.touch .tiles .tile:last-child{grid-column:span 2}
 button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 0 0 5px rgba(242,179,27,.18)}
 /* --- small screens --- */
 @media(max-width:700px){.hd{padding:16px 16px 10px}.bd{padding:0 16px 12px}.ft{padding:10px 16px 12px}.tabs{padding:0 16px}.tile.big b{font-size:22px}}
-@media(max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}body.touch .tiles .tile:last-child{grid-column:1/-1}.dock b{font-size:11px}.chips{align-items:flex-start}.ftInfo{flex-basis:100%}.go{flex:1}}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}.subT .tile{min-height:96px}.dock b{font-size:11px}.chips{align-items:flex-start}.ftInfo{flex-basis:100%}.go{flex:1}}
 @media(max-height:520px){.ov{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}.ov:has(.scr) .box.scr{max-height:calc(100dvh - 20px - env(safe-area-inset-top))}
  .hub{max-width:none;padding:14px 16px 12px}.hub h1{font-size:28px}.hub .sub{font-size:11px}.hubTop{margin-bottom:8px}
  .tiles{grid-template-columns:repeat(8,1fr);gap:6px}.tile{min-height:70px;padding:8px;gap:2px}.tile small{display:none}.tile b{font-size:11px;letter-spacing:0;overflow-wrap:anywhere}.tile .ico{width:22px;height:22px}
  .tile.big{grid-column:span 2;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;min-height:70px}.tile.big .ico{width:26px;height:26px}.tile.big b{font-size:16px}
- body.touch .tiles{grid-template-columns:repeat(7,1fr)}body.touch .tiles .tile:last-child{grid-column:auto}
+ .hubT .tile b{font-size:10.5px;overflow-wrap:normal;white-space:nowrap}.hubT .tile.big b{font-size:16px}.subT{grid-template-columns:repeat(3,1fr)}.subT .tile{min-height:64px}.subT .tile small{display:block;font-size:11px}#tdet{grid-template-columns:1fr 1fr}.tkg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
  .dock{margin-top:6px}.dock button{flex-direction:row;justify-content:center;min-height:44px;gap:8px}.hubFt{margin-top:6px}
  .hd{padding:12px 16px 8px}.ft{padding:8px 16px}.ftInfo{font-size:12px}.go{min-height:44px}.tcards{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 </style></head><body>
@@ -211,23 +227,16 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 <button class="tb" id="tfire">Fire</button><button class="tb" id="titem">Item</button><button class="tb sm" id="tpause">Pause</button><button class="tb sm" id="tcam">Cam</button></div>
 <div class="ov on" id="main"><div class="box hub">
 <header class="hubTop"><div><h1>The Iron <span>Circuit</span></h1><p class="sub">Armored racing. Out-drive them, or shell them off the line.</p></div>
-<div class="chips"><div id="mRank"></div><span class="chip" id="money"></span></div></header>
+<div class="chips"><div class="medals" id="mMed" title="Race medals: gold, silver, bronze"></div><div id="mRank"></div><span class="chip" id="money"></span></div></header>
 <div id="tutOffer" hidden><p>New to the Circuit? Learn the controls in one short guided lap.</p><div class="row"><button class="pri" data-go="tut">Start tutorial</button><button id="tutNo">No thanks</button></div></div>
-<nav class="tiles">
+<nav class="tiles hubT">
 <button class="tile big pri" data-go="quick"><svg data-i="flag"></svg><span><b>Quick race</b><small>Pick a circuit and a tank, then go.</small></span></button>
-<button class="tile" data-go="champ"><svg data-i="cup"></svg><b>Championship</b><small>Three-race cups</small></button>
-<button class="tile" data-go="rivals"><svg data-i="vs"></svg><b>Rivals</b><small>Grudge races</small></button>
-<button class="tile" data-go="trial"><svg data-i="clock"></svg><b>Time trial</b><small>Beat the clock</small></button>
-<button class="tile" data-go="combat"><svg data-i="aim"></svg><b>Combat race</b><small>Points for takedowns</small></button>
+<button class="tile" data-go="modes"><svg data-i="modes"></svg><b>Race modes</b><small>Cups, rivals, combat, trials</small></button>
 <button class="tile" data-go="free"><svg data-i="map"></svg><b>Free roam</b><small>Drive and explore</small></button>
-<button class="tile" data-go="split"><svg data-i="split"></svg><b>Split screen</b><small>Two players, one keyboard</small></button>
-<button class="tile" data-go="tut"><svg data-i="help"></svg><b>Tutorial</b><small>One guided lap</small></button>
-</nav>
-<nav class="dock">
-<button data-go="garage"><svg data-i="wrench"></svg><b>Garage</b></button>
-<button data-go="shop"><svg data-i="crate"></svg><b>Shop</b></button>
-<button data-go="contracts" id="mCt"><svg data-i="doc"></svg><b>Contracts</b></button>
-<button data-go="settings"><svg data-i="gear"></svg><b>Settings</b></button>
+<button class="tile" data-go="tanks"><svg data-i="tank"></svg><b>Tanks</b><small>Your tanks and the garage</small></button>
+<button class="tile" data-go="shop"><svg data-i="crate"></svg><b>Shop</b><small>Tanks, parts and paint</small></button>
+<button class="tile" data-go="contracts" id="mCt"><svg data-i="doc"></svg><b>Contracts</b><small>Daily orders for pay</small></button>
+<button class="tile" data-go="settings"><svg data-i="gear"></svg><b>Settings</b><small>Controls, audio, graphics</small></button>
 </nav>
 <footer class="hubFt"><p class="hint" id="ctlHint">Drive W A S D · aim with mouse · fire click or Space · item E · camera C · pause Esc. Gamepads work too.</p><button class="lnk" data-go="credits">Credits</button></footer>
 <div id="mt" role="status" aria-live="polite"></div>
@@ -289,6 +298,19 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 </div></div>
 <div class="ov" id="contracts"><div class="box scr"><header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Contracts</h2></header><div class="bd"><p class="sub">Three new orders every day. Complete them in any mode, then claim the pay here.</p>
 <div id="ctBody"></div></div></div></div>
+<div class="ov" id="modes"><div class="box scr sub"><header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Race modes</h2></header><div class="bd"><nav class="tiles subT">
+<button class="tile" data-go="tut"><svg data-i="help"></svg><b>Tutorial</b><small>One guided lap</small></button>
+<button class="tile" data-go="champ"><svg data-i="cup"></svg><b>Championship</b><small>Three-race cups</small></button>
+<button class="tile" data-go="rivals"><svg data-i="vs"></svg><b>Rivals</b><small>Grudge races</small></button>
+<button class="tile" data-go="combat"><svg data-i="aim"></svg><b>Combat race</b><small>Points for takedowns</small></button>
+<button class="tile" data-go="trial"><svg data-i="clock"></svg><b>Time trials</b><small>Beat the clock</small></button>
+<button class="tile" data-go="split"><svg data-i="split"></svg><b>Split screen</b><small>Two players, one keyboard</small></button>
+</nav></div></div></div>
+<div class="ov" id="tanks"><div class="box scr sub"><header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Tanks</h2></header><div class="bd"><nav class="tiles subT">
+<button class="tile" data-go="tlist"><svg data-i="tank"></svg><b>Your tanks</b><small>Every tank, and what it does</small></button>
+<button class="tile" data-go="garage"><svg data-i="wrench"></svg><b>Garage</b><small>Paint, parts and upgrades</small></button>
+</nav></div></div></div>
+<div class="ov" id="tlist"><div class="box scr sub wide"><header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Your tanks</h2></header><div class="bd"><div class="tkg" id="tkg"></div><div id="tdet" hidden></div></div></div></div>
 <div class="ov" id="credits"><div class="box scr cred"><header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Credits</h2></header><div class="bd">
 <h3><b>Game Design &amp; Development</b></h3><p>Created by the developer of The Iron Circuit.</p>
 <h3><b>AI-Assisted Development</b></h3><p>Claude, by Anthropic</p>
@@ -314,7 +336,7 @@ const fmt=t=>t==null||!isFinite(t)?'--':`${Math.floor(t/60)}:${(t%60).toFixed(2)
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const KEYDEF=[{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',item:'KeyE',tl:'KeyQ',tr:'KeyR',cam:'KeyC'},
 {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',fire:'Slash',item:'Period',tl:'KeyN',tr:'KeyM',cam:'Comma'}];
-const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1,xp:0,med:{},tro:{},ct:null,tutDone:0,tutPaid:0,rv:0};
+const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1,xp:0,med:{},mc:{g:0,s:0,b:0},tro:{},ct:null,tutDone:0,tutPaid:0,rv:0};
 let S;try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('ironCircuit1')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast','forest','oval','yard','harbor','grid','caldera'])S.tracks.includes(k)||S.tracks.push(k);
 const save=()=>{try{localStorage.setItem('ironCircuit1',JSON.stringify(S))}catch(e){}};
@@ -555,7 +577,7 @@ const rankOf=xp=>{let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][1])i++;return i
 const O=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
 const ICO={back:'M15 5l-7 7 7 7',flag:'M5 21V3M5 4h12l-3 4.5 3 4.5H5',cup:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 5M17 6h3a3 3 0 0 1-3 5M12 14v4M8 21h8M9 18h6',
  clock:O(12,13,8)+'M12 13V9M10 2h4M12 2v3',aim:O(12,12,7)+O(12,12,1.5)+'M12 1v6M12 17v6M1 12h6M17 12h6',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
- split:'M3 5h8v14H3zM13 5h8v14h-8z',help:O(12,12,9)+'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7V14M12 17v.5',
+ split:'M3 5h8v14H3zM13 5h8v14h-8z',modes:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',tank:'M3 15h18l-2 4H5zM6 15l1-4h9l1 4M10 11V8h4v3M14 9.5h7',help:O(12,12,9)+'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7V14M12 17v.5',
  wrench:'M14.5 6.5a4 4 0 0 0-5 5L3 18l3 3 6.5-6.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z',crate:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
  doc:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',gear:'M4 6h3M11 6h9M4 12h9M17 12h3M4 18h1M9 18h11'+O(9,6,2)+O(15,12,2)+O(7,18,2),lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',vs:'M4 4l11 11M20 4L9 15M6 13l5 5M18 13l-5 5M3 21l4-4M21 21l-4-4'};
 const ico=n=>`<svg class=ico viewBox="0 0 24 24" aria-hidden=true><path d="${ICO[n]}"/></svg>`;
@@ -1159,7 +1181,7 @@ function ambStop(){ambGn=null;if(ambN)for(const n of ambN)try{n.stop()}catch(e){
 
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];bridge=null;TRAIN=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1208,6 +1230,7 @@ function buildWorld(ti,mir){const rnd=srn;
  {const s=SM[0],gm2=mL(0x333333),P=[-RW-1,RW+1].map(o=>{const x=s.x+s.nx*o,z=s.z+s.nz*o;return{x,z,y:H(x,z)}}),top=Math.max(...P.map(q=>q.y))+8;
   for(const q of P){const h=top-q.y+.6,m=new THREE.Mesh(box(.6,h,.6),gm2);m.position.set(q.x,q.y-.6+h/2,q.z);world.add(m);const f=new THREE.Mesh(box(1.3,.35,1.3),mL(0x8a8a86));f.position.set(q.x,q.y+.05,q.z);f.rotation.y=s.a;world.add(f);solids.push({x:q.x,z:q.z,r:.5})}
   const b=new THREE.Mesh(box(RW*2+3,1.4,.6),mL(0xffffff,{map:hazTex()}));b.position.set(s.x,top,s.z);b.rotation.y=s.a;world.add(b)}
+ buildCheckpoints();
  // obstacles: crates on edges
  for(let k=0;k<14;k++){const i=(k*29+11)%N,o=(k%2?1:-1)*rnd(4,RW+2),p=at(i,o);addOb('crate',p.x,p.z,rnd(0,3))}
  if(TR.barrels)for(let k=0;k<14;k++){const p=at((k*27+5)%N,(k%2?1:-1)*rnd(3,RW));addOb('barrel',p.x,p.z,0)}
@@ -1507,7 +1530,7 @@ function startRace(cfg){
  G={shake,cfg,tanks,hum,ul:UPG.filter(x=>upOk(x.k)).map(x=>x.k),t:-3.5,count:3.5,mines:[],bettys:[],hooks:[],anvils:[],crates:[],smokes:[],fin:[],end:0,slow:0,ts:1,paused:0,ghost:null,rec:[],recT:0};
  G.ret=hum.map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.75,1.05,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf2a541,transparent:true,opacity:.85,depthWrite:false}));scene.add(m);return m});cams.length=0;hum.forEach(()=>cams.push({cam:new THREE.PerspectiveCamera(70,1,.5,900),mode:S.cam,sh:0,ch:0,px:0,py:0,pz:0,init:0}));resize();
  const bg=S.best[TR.key];if(cfg.mode=='trial'&&bg?.g){const gv=makeTank(cfg.p[0],0x88ccff,'none');gv.g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.35}});G.ghost=gv.g;G.gdat=bg.g;scene.add(G.ghost)}
- if(cfg.mode=='free')frStart();
+ cpSet(cfg.mode!='free');if(cfg.mode=='free')frStart();
  if(cfg.mode=='tut')tutInit(cfg);
  if(RV)Object.assign(hum[0],{tmsg:`${RV.n}: “${RV.pre}”`,toast:22});
  buildHud();show2('');if(TOUCH)document.documentElement.requestFullscreen?.().catch(()=>{});audioInit();ambStart(TR.env.sound);playSong(TR.id);
@@ -1647,7 +1670,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  // progress
  let bi=t.idx,bd=1e9;for(let k=-25;k<=25;k++){const i=(t.idx+k+N)%N,s=SM[i],dd=(s.x-t.x)**2+(s.z-t.z)**2;if(dd<bd){bd=dd;bi=i}}
  if(bd>625)bi=idxAt(t.x,t.z);t.idx=bi;
- const cpn=Math.floor(bi/50);if(cpn==(t.cp+1)%8){t.cp=cpn;if(cpn==0)lapDone(t)}
+ const cpn=Math.floor(bi/50);if(cpn==(t.cp+1)%8){t.cp=cpn;if(cpn==0)lapDone(t);else if(CPI.includes(cpn))cpHit(t,cpn)}
  t.score=t.lap*N+bi+(t.cp==7&&bi<50?N:0)-(t.cp==0&&bi>350?N:0);
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
 const dustC=s=>({asphalt:0x999999,snow:0xffffff,ice:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,wetsand:0xa89070,wood:0x9b7a52})[s];
@@ -1733,7 +1756,7 @@ function stepWorld(dt){stepFire(dt);
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
  ambStep(dt);aniStep(dt);if(TRAIN)trainStep(dt);if(HARB)harborStep(dt);
- stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);stepHooks(dt);
+ stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);cpStep(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
  for(const h of hazR){h.t-=dt;if(!h.b&&h.t<=0){const s=SM[h.i],side=TR.el?(TR.ls[h.i*2+1]>TR.ls[h.i*2]?1:-1):Math.random()<.5?1:-1,m=new THREE.Mesh(new THREE.DodecahedronGeometry(2.2,0),mL(TR.id=='snow'?0xf4f8fb:0x8a5a3a));world.add(m);
@@ -1933,6 +1956,39 @@ function stepBettys(dt){for(const b of G.bettys){b.age+=dt;if(b.age>BET.life){ki
   else if(b.st==1&&(b.tm+=dt)>BET.delay){b.st=2;b.vy=BET.vy;sfx('bpop',b.x,b.z);emit(b.x,b.y+.2,b.z,10,{c:dustC(surfAt(b.x,b.z,distAt(b.x,b.z))),v:2.5,up:3,l:.7,s:1.4,gr:1.5,a:.7})}
   else if(b.st==2){b.y+=b.vy*dt;b.vy-=28*dt;b.g.position.y=b.y;b.g.rotation.y+=dt*20;if(b.vy<=0)bettyBurst(b)}}
  G.bettys=G.bettys.filter(b=>!b.dead)}
+/* Checkpoints: scaffold gantries over the road at lap sectors 2, 4 and 6 (the start line is sector 0). The lap only counts
+   once every sector is passed in order (see the t.cp logic in stepTank). In free roam the signs are switched off. */
+const CPI=[2,4,6];let CPG=[],cpTx=null;
+function cpTexs(){if(cpTx)return cpTx;const mk=on=>{const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');
+  x.fillStyle='#07080a';x.fillRect(0,0,512,96);x.font='bold 66px monospace';x.textAlign='center';x.textBaseline='middle';
+  if(on){x.shadowColor='#ff2a1a';x.shadowBlur=14}x.fillStyle=on?'#ff4632':'#2a1612';x.fillText('CHECKPOINT',256,52);x.shadowBlur=0;
+  x.fillStyle='rgba(0,0,0,.55)';for(let i=0;i<512;i+=5)x.fillRect(i,0,1.6,96);for(let j=0;j<96;j+=5)x.fillRect(0,j,512,1.6);   // LED dot grid
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+ const g=document.createElement('canvas');g.width=g.height=64;const y=g.getContext('2d'),rg=y.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(255,60,40,1)');rg.addColorStop(1,'rgba(255,60,40,0)');y.fillStyle=rg;y.fillRect(0,0,64,64);
+ return cpTx={on:mk(1),off:mk(0),glow:new THREE.CanvasTexture(g)}}
+function buildCheckpoints(){const T=cpTexs(),stl=mL(0x9aa0a6,{metalness:.5,roughness:.5}),dk=mL(0x3a3d42),red=new THREE.MeshBasicMaterial({color:0xff3a2a}),
+  bar=(a,b,w)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(box(w,d.length(),w),stl);m.position.addVectors(a,b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m};
+ for(const k of CPI){let i=k*50;if(TR.sc){const[sa,sb]=TR.sc;if((i-sa+N)%N<(sb-sa+N)%N)i=(sb+4)%N}
+  const s=SM[i],g=new THREE.Group(),off=RW+2.4,P=[-off,off].map(o=>{const x=s.x+s.nx*o,z=s.z+s.nz*o;return{x,z,y:H(x,z)}}),top=Math.max(H(s.x,s.z),...P.map(q=>q.y))+7.5;
+  for(const q of P){const tw=new THREE.Group(),h=top-q.y+.6,V=(x,y,z)=>new THREE.Vector3(x,y,z),c=[[-.6,-.6],[.6,-.6],[.6,.6],[-.6,.6]];
+   for(const [a,b] of c)tw.add(bar(V(a,-.6,b),V(a,h,b),.14));                                       // four uprights
+   for(let y=1.6;y<h;y+=2.2)for(let j=0;j<4;j++){const[a,b]=c[j],[e,f]=c[(j+1)%4];tw.add(bar(V(a,y,b),V(e,y,f),.1))}   // ledger rings
+   for(let j=0;j<4;j+=2){const[a,b]=c[j],[e,f]=c[j+1];for(let y=-.4;y+2.2<h;y+=2.2)tw.add(bar(V(a,y,b),V(e,y+2.2,f),.08))}  // cross braces
+   const ft=new THREE.Mesh(box(1.8,.3,1.8),mL(0x8a8a86));ft.position.y=.15;tw.add(ft);
+   tw.position.set(q.x,q.y,q.z);tw.rotation.y=s.a;g.add(tw);solids.push({x:q.x,z:q.z,r:1})}
+  const L=off*2,mid=new THREE.Group();mid.position.set(s.x,top,s.z);mid.rotation.y=s.a;g.add(mid);
+  for(const y of[-.35,.55]){const b=new THREE.Mesh(box(L+1.2,.22,.22),stl);b.position.y=y;mid.add(b)}
+  for(let x=-L/2;x<=L/2+.01;x+=L/8){const b=new THREE.Mesh(box(.1,.9,.1),stl);b.position.x=x;b.position.y=.1;mid.add(b)}
+  const sg=new THREE.Mesh(box(12.4,2.9,.4),dk);sg.position.y=-1.95;mid.add(sg);
+  const fm=new THREE.MeshBasicMaterial({map:T.on});for(const z of[.18,-.18]){const f=new THREE.Mesh(new THREE.PlaneGeometry(12,2.55),fm);f.position.set(0,-1.95,z+Math.sign(z)*.03);if(z<0)f.rotation.y=Math.PI;mid.add(f)}
+  const st=new THREE.Mesh(box(L,.1,.3),red);st.position.y=-.5;mid.add(st);
+  const gm=new THREE.MeshBasicMaterial({map:T.glow,color:0xff3a2a,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false}),gl=new THREE.Mesh(new THREE.PlaneGeometry(20,7),gm);gl.position.set(0,-1.8,0);mid.add(gl);
+  const gl2=gl.clone();gl2.rotation.y=Math.PI;mid.add(gl2);
+  world.add(g);CPG.push({k,fm,st,gm,fl:0})}}
+function cpSet(on){const T=cpTexs();for(const c of CPG){c.fm.map=on?T.on:T.off;c.fm.needsUpdate=true;c.st.visible=on;c.gm.opacity=on?.28:0;c.on=on}}
+function cpHit(t,k){if(!G||G.cfg.mode=='free')return;const c=CPG.find(q=>q.k==k);if(c&&t.pi>=0)c.fl=.6;
+ if(t.pi>=0&&G.t>1){sfx('lap',t.x,t.z,.5);toast(t,`Checkpoint ${CPI.indexOf(k)+1}/${CPI.length} · ${fmt(G.t-t.lapS)}`);if(G.tut)G.tut.cpHit=1}}
+function cpStep(dt){for(const c of CPG){if(!c.on)continue;c.fl=Math.max(0,c.fl-dt);c.gm.opacity=.28+.05*Math.sin(G.t*3+c.k)+c.fl*.9}}
 /* Explosive Crate: lobbed to where the reticle points. It sits as a road hazard: bumping it sets it off at once;
    otherwise it starts to glow after 2 s and blows 2 s later. Balance: hits harder and wider than a Bouncing Betty (28 dmg, r 7),
    but it is visible, telegraphed, and dodgeable, so it is mostly zoning. */
@@ -2048,6 +2104,7 @@ const TUTPAY=150,TUT=[
  {t:{kb:'Fire the cannon: click or press [fire]',pad:'Fire the cannon with A or RB',touch:'Tap Fire to shoot (or push the right stick to its edge)'},ok:t=>t.shots>0},
  {t:{all:'Drive through a glowing crate to grab an item'},ok:(t,T)=>t.item||T.used},
  {t:{kb:'You got Nitro! Press [item] to boost',pad:'You got Nitro! Press X to boost',touch:'You got Nitro! Tap Item to boost'},ok:(t,T)=>T.used},
+ {t:{all:'Drive under the red CHECKPOINT gate. Every checkpoint must be passed for the lap to count'},ok:(t,T)=>T.cpHit},
  {t:{all:'Cross the finish line to complete the lap'},ok:t=>t.fin}];
 let dev=TOUCH?'touch':'kb';
 $('#touch').addEventListener('pointerdown',()=>dev='touch');
@@ -2056,7 +2113,7 @@ function tutStart(){selTank[0]=tkIdx(S.lastTank);launch({mode:'tut',track:0,mir:
 function tutInit(cfg){cfg.laps=99;G.tut={i:0,w:0,sl:0,sr:0,aim:0,used:0};$('#tut').hidden=false}
 function tutStep(dt){const T=G.tut,t=G.hum[0],s=TUT[T.i];if(!s||G.count>0)return;
  if(t.inp.st>.5)T.sl=1;if(t.inp.st<-.5)T.sr=1;if(Math.abs(wrapA(t.tw-t.h))>.5)T.aim=1;
- if(T.w>0){T.w-=dt;if(T.w<=0){T.i++;if(T.i==TUT.length-1)G.cfg.laps=Math.max(1,t.lap)}return}  // last step: the next line crossing finishes
+ if(T.w>0){T.w-=dt;if(T.w<=0){T.i++;T.cpHit=0;if(T.i==TUT.length-1)G.cfg.laps=Math.max(1,t.lap)}return}  // last step: the next line crossing finishes
  if(s.ok(t,T)&&T.i<TUT.length-1){T.w=1.2;sfx('posUp')}}
 function tutHud(){const T=G.tut,s=TUT[T.i];if(!s)return;const d=dev=='touch'&&hoodCam()&&s.t.hood?'hood':dev;
  $('#tutN').textContent=`STEP ${T.i+1} OF ${TUT.length}`;const p=$('#tutP');p.classList.toggle('ok',T.w>0);
@@ -2133,9 +2190,9 @@ function updHud(){const order=raceOrder();if(G.tut)tutHud();
   const wn=q('.wnd');if(wn){const f=WND.f/TR.wind.f;wn.querySelector('svg').style.transform=`rotate(${-(WND.a-cams[G.hum.indexOf(t)].ch)}rad) scale(${.75+f*.45})`;wn.querySelector('div').textContent=f>.45?(inCover(t.idx)?'SHELTERED':'GUST'):'WIND';wn.style.opacity=.55+.45*f}
   q('.it').textContent=t.item?`${ITEM[t.item].i} ${ITEM[t.item].n}`:'No item';
   const dm=h.querySelectorAll('.dm i');dm[0].style.background=dm[2].style.background=zc(t.zn.trk);dm[1].style.background=zc(t.zn.tur);dm[3].style.background=zc(t.zn.eng);
-  let m='';if(G.count>0)m=Math.ceil(G.count);else if(G.t<.8)m='GO!';else if(t.dead>0)m=`Destroyed<small>Respawning in ${t.dead.toFixed(1)}</small>`;else if(t.ww>1)m='Wrong way';
+  let m='';if(G.count>0)m=`<b class=cd>${Math.ceil(G.count)}</b>`;else if(G.t<.8)m='<b class="cd go">GO!</b>';else if(t.dead>0)m=`Destroyed<small>Respawning in ${t.dead.toFixed(1)}</small>`;else if(t.ww>1)m='Wrong way';
   else if(G.end&&!t.fin)m='Race Over';else if(t.over>0)m='<small>Overheated!</small>';else if(t.emp>0)m='<small>Turret jammed by EMP</small>';else if(t.fin)m=`Finished P${G.fin.indexOf(t)+1}`;else if(t.toast>0)m=`<small>${t.tmsg}</small>`;
-  t.toast-=.05;q('.msg').innerHTML=m;
+  t.toast-=.05;if(h._m!==m){q('.msg').innerHTML=m;h._m=m}
   const c=q('.mm'),x=c.getContext('2d'),mm=G.mm,X=s=>20+(s.x-mm.mx)*mm.s,Z=s=>20+(s.z-mm.mz)*mm.s;x.clearRect(0,0,280,280);x.lineWidth=10;x.strokeStyle='rgba(0,0,0,.5)';x.beginPath();SM.forEach((s,i)=>i?x.lineTo(X(s),Z(s)):x.moveTo(X(s),Z(s)));x.closePath();x.stroke();
   x.lineWidth=4;x.strokeStyle='#e8e5de';x.stroke();for(const o of G.tanks){x.fillStyle=o==t?'#f2a541':o.pi>=0?'#5ec2b7':o.rival?'#ff3d6a':'#e7766a';x.beginPath();x.arc(X(o),Z(o),o==t||o.rival?8:5,0,TAU);x.fill()}})}
 function xhair(t,cm,w){const x=t.xh;if(!x)return;if(t.dead>0||G.end){x.style.display='none';return}
@@ -2184,7 +2241,7 @@ function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.
   if(clean)add('Clean race: no hull damage',PAY.clean);if(fl)add('Fastest lap of the race',PAY.flap);if(cb)add(`Comeback: P${p.grid} to P${pi+1}`,PAY.comeback);
   if(won&&!S.stats.winsByTrack[TR.id])add('First win on this circuit',PAY.first);
   if(won&&fl&&!S.tanks.includes('rabbit')){S.tanks.push('rabbit');news.push('🔓 Unlocked new tank: <b>Jack Rabbit</b> (pick it in the Garage)')}
-  xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode])medalAward(C.mode,TR.key,pi<3?3-pi:0,news);
+  xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode]){const tier=p.fin&&pi<3?3-pi:0,n0=news.length;medalAward(C.mode,TR.key,tier,news);if(tier){S.mc??={g:0,s:0,b:0};const k='bsg'[tier-1];S.mc[k]=(S.mc[k]||0)+1;if(news.length==n0)news.push(`${mdl(tier)} <b>${MEDAL[tier]} medal</b> (${S.mc[k]} total)`)}}
   for(const [k,n] of[['fin',+fin],['win',+won],['winC',+(won&&C.mode=='combat')],['kills',p.kills],['pod',+(pi<3)],['clean',+clean],['flap',+fl]]){const c=ctAdd(k,n);if(c)news.push(`Contract complete: <b>${c}</b> (claim it from the main menu)`)}}
  const [rb]=addXP(xp,news);if(rb)L.push(['Promotion bonus',rb]);return{L,news,xp}}
 // end of a cup: trophy (best placing per cup); first win pays a bonus and unlocks the cup's exclusive cosmetic
@@ -2205,7 +2262,7 @@ function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetStic
 function toMenu(){if(G){G.bettys.forEach(killBetty);G.anvils.forEach(killAnvil);G.crates.forEach(killCrate);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);if(G.fr)scene.remove(G.fr.g);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
  buildWorld(0);show2('main')}
 function launch(cfg){startRace(cfg)}
-function mainRender(){$('#mRank').innerHTML=rankHTML();$('#tutOffer').hidden=!!(S.tutDone||S.xp);const n=ctReady();$('#mCt b').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
+function mainRender(){const mc=S.mc||{};$('#mMed').innerHTML=[[3,'g'],[2,'s'],[1,'b']].map(([t,k])=>`<span>${mdl(t)}${mc[k]||0}</span>`).join('');$('#mRank').innerHTML=rankHTML();$('#tutOffer').hidden=!!(S.tutDone||S.xp);const n=ctReady();$('#mCt b').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
 function ctRender(){ctSync();$('#ctBody').innerHTML=S.ct.L.map((c,i)=>{const D=CTK[c.k],done=c.p>=D.g;
  return`<div class="ct ${c.c?'cl':''}"><span><b>${D.n}</b><small>Pay $${D.$} · ${D.x} XP · ${c.p}/${D.g}</small><div class=xpb><i style="width:${100*c.p/D.g}%"></i></div></span>${c.c?'<em>✓ Claimed</em>':`<button data-cl=${i} ${done?'class=pri':'disabled'}>${done?'Claim':'In progress'}</button>`}</div>`}).join('')+rankHTML()}
 $('#contracts').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const c=S.ct.L[+b.dataset.cl],D=CTK[c.k];if(c.c||c.p<D.g)return;
@@ -2259,10 +2316,13 @@ function trkCards(tl,tk,m){const e=$('#trk');e.innerHTML=TRACKS.map((t,i)=>{cons
   return`<button class="tcard ${i==selTrack?'sel':''}" data-i=${i} ${lk?'disabled':''} style="--g:#${t.gc.toString(16).padStart(6,'0')}">${trkSVG(t,mir)}<b>${t.name}</b><small>${lk?`${ico('lock')} Locked`:[b&&fmt(b.t),md].filter(Boolean).join(' ')||'&nbsp;'}</small></button>`}).join('');
  e.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;sfx('sel');selTrack=+b.dataset.i;renderSetup();$(`#trk [data-i="${b.dataset.i}"]`)?.focus()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;audioInit();sfx(g=='back'?'back':'sel');
- if(g=='back'){if(G?.paused&&$('#settings').classList.contains('on')){show2('pause');return}if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}if(mode=='champ'&&$('#setup').classList.contains('on')){cupsRender();show2('cups');return}show2('main');return}
+ const from=$('.ov.on')?.id;if(g!='back'){if(from=='modes')hubBack='modes';else if(from=='main')hubBack=''}
+ if(g=='back'&&from=='tlist'){if(!$('#tdet').hidden)tkDet(-1);else show2('tanks');return}
+ if(g=='modes'||g=='tanks'){show2(g);return}if(g=='tlist'){tkRender();show2('tlist');return}
+ if(g=='back'){if(G?.paused&&$('#settings').classList.contains('on')){show2('pause');return}if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}if(mode=='champ'&&$('#setup').classList.contains('on')){cupsRender();show2('cups');return}if(hubBack&&from!=hubBack){show2(hubBack);return}hubBack='';show2('main');return}
  if(g=='champ'){mode=g;cupsRender();show2('cups');return}
  if(g=='rivals'){rvRender();show2('rivals');return}
- if(g=='garage'){garageBack=null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){openSettings();return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
+ if(g=='garage'){garageBack=from=='tanks'?()=>show2('tanks'):null;openGarage();return}if(g=='shop'){stOpen('shop');return}if(g=='settings'){openSettings();return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
  mode=g;if(!S.tracks.includes(TRACKS[selTrack].id))selTrack=0;selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
 $('#goRace').onclick=()=>{S.lastTank=TANKS[selTank[0]].id;save();const p=mode=='split'?[selTank[0],selTank[1]]:[selTank[0]];
  let cfg={mode,mir,track:selTrack,p,laps:mode=='free'?1e9:laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
@@ -2273,6 +2333,23 @@ $('#pTrk').onclick=()=>{toMenu();mode='free';renderSetup();show2('setup')};
 $('#pPos').onclick=()=>{const t=G.hum[0],i=t.idx,s=SM[i];t.cp=Math.floor(i/50);respawn(t);Object.assign(t,{idx:i,x:s.x,z:s.z,y:H(s.x,s.z),h:s.a,tw:s.a});togglePause()};
 
 function openGarage(){stOpen('garage')}
+/* ---------- Tanks > Your tanks: picture grid (locked tanks show as silhouettes) and a detail card ---------- */
+let hubBack='',tkPics=null;
+function tkThumbs(){if(tkPics)return tkPics;const W=480,Hh=300,rr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});rr.setSize(W,Hh,false);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,W/Hh,.1,100);sc.add(new THREE.HemisphereLight(0xffffff,0x445544,.9));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(4,7,5);sc.add(dl);
+ const blk=new THREE.MeshBasicMaterial({color:0x0b0c0d});tkPics=TANKS.map((T,i)=>{const lo=LO(T.id),m=makeTank(i,lo.p,lo.d,mkOpt(lo)),g=m.g;g.rotation.y=-.75;m.tur.rotation.y=.35;sc.add(g);
+  const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new THREE.Vector3()),r=bb.getSize(new THREE.Vector3()).length()*.5;cam.position.set(c.x+r*1.15,c.y+r*.72,c.z+r*1.6);cam.lookAt(c);
+  rr.render(sc,cam);const on=rr.domElement.toDataURL();const keep=[];g.traverse(o=>{if(o.material){keep.push([o,o.material]);o.material=blk}});rr.render(sc,cam);const off=rr.domElement.toDataURL();
+  keep.forEach(([o,mt])=>o.material=mt);sc.remove(g);dispTank(m);return{on,off}});rr.dispose();rr.forceContextLoss();return tkPics}
+const TKSTAT=[['Speed',t=>t.spd],['Acceleration',t=>t.acc],['Handling',t=>t.turn],['Armor',t=>t.arm],['Firepower',t=>t.dmg/t.rel],['Range',t=>t.rng]];
+function tkRender(){const P=tkThumbs();$('#tdet').hidden=true;$('#tkg').hidden=false;
+ $('#tkg').innerHTML=TANKS.map((t,i)=>{const own=S.tanks.includes(t.id);return`<button class="tkc ${own?'':'lk'} ${t.id==S.lastTank?'cur':''}" data-i=${i}><img alt="" src="${own?P[i].on:P[i].off}"><b>${own?t.name:'???'}</b><small>${own?t.d:`${ico('lock')} Locked`}</small></button>`}).join('');
+ $('#tkg').onclick=e=>{const b=e.target.closest('.tkc');if(b){sfx('sel');tkDet(+b.dataset.i)}}}
+function tkDet(i){const d=$('#tdet'),g=$('#tkg');if(i<0){d.hidden=true;g.hidden=false;return}const t=TANKS[i],own=S.tanks.includes(t.id),P=tkThumbs()[i];g.hidden=true;d.hidden=false;
+ const mx=TKSTAT.map(([,f])=>Math.max(...TANKS.map(f)));
+ d.innerHTML=own?`<img alt="" src="${P.on}"><div><h3>${t.name}</h3><p>${t.d}</p><div class="tst">${TKSTAT.map(([n,f],k)=>`<span>${n}</span><i><b style="width:${Math.round(100*f(t)/mx[k])}%"></b></i>`).join('')}</div><button class="bk2">${ico('back')} Back to tanks</button></div>`
+  :`<img alt="" src="${P.off}"><div><h3>???</h3><p class="lkd">${ico('lock')} Locked</p><button class="bk2">${ico('back')} Back to tanks</button></div>`;
+ d.querySelector('.bk2').onclick=()=>{sfx('back');tkDet(-1);$(`#tkg [data-i="${i}"]`)?.focus()};d.querySelector('.bk2').focus()}
 /* ---------- garage & shop: shared 3D stage (own scene, same renderer) ---------- */
 const ST={on:0,sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(32,1,.3,120),m:null,mk:'',ci:0,rot:.7,vel:.25,idle:9,zoom:1,fade:1,fl:0,try:null,gh:null,tab:{garage:0,shop:0},sel:-1,ptr:{},pd:0,menu:''};
 (function(){const s=ST.sc,cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return new THREE.CanvasTexture(c)};
