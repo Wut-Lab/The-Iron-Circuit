@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;t
 #stage{position:fixed;left:0;top:0;width:55%;height:100%;touch-action:none;user-select:none}#stage[hidden]{display:none}
 #stTag{position:absolute;top:calc(16px + env(safe-area-inset-top));left:calc(18px + env(safe-area-inset-left));right:18px;pointer-events:none;font-size:13px;color:var(--mut)}#stTag b{display:block;font:600 22px var(--d);color:var(--ink)}#stTag em{display:inline-block;margin:6px 6px 0 0;font-style:normal;color:var(--red);background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}#stTag em.ok{color:var(--t)}
 .stSel{position:absolute;left:calc(10px + env(safe-area-inset-left));right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center}#stNames{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#stNames button{flex:none}.arw{min-width:44px;text-align:center!important;font-size:22px;flex:none}
-.card{display:flex;width:100%;text-align:left!important;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;padding:10px 12px}.card small{display:block;color:var(--mut);font-size:12px;margin-top:2px}.card .pr{font-family:var(--m);color:var(--y);white-space:nowrap}.card .pr.no{color:var(--red)}
+.card .pr{flex-shrink:0}.card{display:flex;width:100%;text-align:left!important;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;padding:10px 12px}.card small{display:block;color:var(--mut);font-size:12px;margin-top:2px}.card .pr{font-family:var(--m);color:var(--y);white-space:nowrap}.card .pr.no{color:var(--red)}
 .buy{width:100%;text-align:center!important;margin:-2px 0 8px}.buy.dis{opacity:.6;background:var(--rs);color:var(--red);border-color:var(--red)}
 .bar{position:relative}.bar b{position:absolute;left:0;top:0;bottom:0;background:#7fd49a}.bar b.dn{background:var(--red)}.bar i{position:relative}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -183,7 +183,7 @@ body.touch .tile[data-go=split]{display:none}body.touch #ctlHint{display:none}.h
 .tkc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 6px 8px;text-align:left;text-transform:none;letter-spacing:0;transition:transform .12s,border-color .12s}
 .tkc img,#tdet img{display:block;width:100%;aspect-ratio:8/5;object-fit:contain;background:radial-gradient(ellipse at 50% 45%,#3a4038,#1a1c1b 80%);border:1px solid rgba(0,0,0,.5)}
 .tkc b{font:400 13px/1.2 var(--d);letter-spacing:.03em;text-transform:uppercase}.tkc small{font-size:12px;color:var(--mut)}
-.tkc.lk b{color:var(--mut)}.tkc:hover{transform:translateY(-2px)}.tkc.cur img{border-color:var(--y)}
+.tkc.lk b{color:var(--mut)}.tkc.sale small{color:var(--y)}#tdet .tbuy{margin-bottom:8px}.tkc:hover{transform:translateY(-2px)}.tkc.cur img{border-color:var(--y)}
 #tdet{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}#tdet h3{margin:0;font:400 26px var(--d);color:var(--y)}#tdet p{margin:4px 0 10px;color:var(--mut)}
 .tst{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px}.tst i{display:block;height:8px;background:rgba(255,255,255,.08)}.tst i b{display:block;height:100%;background:var(--y)}
 #tdet .lkd{grid-column:1/-1;font:400 22px var(--d);text-align:center;color:var(--mut);margin:4px 0}
@@ -348,6 +348,7 @@ for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};S.xp=+S.xp||
    Viper 33.5·75·15 fragile, quick | Bastion 31.5·115·16.4 no weakness, no edge | Goliath 30.5·185·16 slowest, rams hard
    Longbow 32·85·17 (8.5 under 25 m), longest reach | Wisp 33·65·16.7 burst, 12 sustained, drifts, skims water
    Tempest 31·140·13.3 (charge .6 s + reload) rail hits hardest | Jack Rabbit 34.5·60·15 burst, 9.4 sustained, fixed gun
+   Breacher 30·160·15.8 (front hits x.5 = ~320 head-on, blade rams x1.8), fixed gun, slowest turn; sold in the Shop
    upgrade Lv5 totals: Engine +16.8% spd/+23.5% acc · Armor +42% · Tracks +28% · Cannon +22% dmg, x1.36 dps
    · Reactive 19.8% dmg cut · Slipstream +14% while drafting. Gains per level run ~100/70/50/35/25% of Lv1. */
 const TANKS=[
@@ -358,7 +359,9 @@ const TANKS=[
 {id:'wisp',name:'Wisp',d:'Hover scout: rapid-fire, drifts, skims water at full speed',spd:33,acc:22,turn:2.6,arm:65,mass:.9,trav:4.6,rel:.3,heat:110,hps:10,dmg:5,sp:150,rng:75,sz:[2.3,.75,3.5],bl:1.7,br:.09,tw:.5,hov:.6,hg:.36,wind:2},
 {id:'tempest',name:'Tempest',d:'Heavy hover gunship: charged rail shot',spd:31,acc:17,turn:2,arm:140,mass:2.2,trav:2.4,rel:2.4,heat:100,hps:34,dmg:40,sp:230,rng:140,sz:[3,1.05,4.6],bl:3.6,br:.14,tw:.62,hov:.5,hg:.48,wind:2,chg:.6},
 // fix: turretless, the rifle points where the hull points; light recoil and muzzle effects
-{id:'rabbit',name:'Jack Rabbit',d:'Turretless sprinter: fixed rapid-fire rifle, aim with the hull',spd:34.5,acc:24,turn:2.8,arm:60,mass:.85,trav:0,rel:.2,heat:100,hps:7,dmg:3,sp:170,rng:70,sz:[1.5,.95,3.3],bl:1.8,br:.04,tw:.34,fix:1}];
+{id:'rabbit',name:'Jack Rabbit',d:'Turretless sprinter: fixed rapid-fire rifle, aim with the hull',spd:34.5,acc:24,turn:2.8,arm:60,mass:.85,trav:0,rel:.2,heat:100,hps:7,dmg:3,sp:170,rng:70,sz:[1.5,.95,3.3],bl:1.8,br:.04,tw:.34,fix:1},
+// $ = Shop price (tank is bought instead of unlocked); fix:2 = heavy fixed cannon; fa = share of damage the front armor stops; ram = damage multiplier when ramming blade-first
+{id:'dozer',name:'Breacher',d:'Dozer-blade assault gun: the blade stops half of frontal damage and hits hard in rams; fixed heavy cannon, aim with the hull',spd:30,acc:15,turn:1.85,arm:160,mass:2.7,trav:0,rel:1.9,heat:100,hps:30,dmg:30,sp:140,rng:105,sz:[3.1,1.15,4.6],bl:3,br:.21,tw:.62,fix:2,fa:.5,ram:1.8,$:4500}];
 /* ---------- loadouts, garage & shop ---------- */
 // per-tank loadout defaults; dm = decal mask (0 native, 1 hull, 2 turret, 3 both); dc/p2 null = native colors
 const PAINTS=['#c9a227','#5b6b3a','#8c2f1f','#2f4f6f','#d8d4c8','#222222','#d2691e','#6b3fa0'],TRIMS=['#e9e6dc','#222222','#c9a227','#8c2f1f','#3f8fd2','#5b6b3a','#7fe8ff'],
@@ -387,6 +390,8 @@ PARTS=[{k:'arm',lv:1,n:'side armor plates',b:c=>{for(const s of[-1,1])c.B.a(c.bo
  {k:'slp',lv:1,n:'rear-deck air fins',b:c=>{for(const s of[-1,1])c.B.a(c.box(.05,.45,.6),'c',0xdcdcdc,s*c.w*.3,c.top+.22,-c.l*.4,0,0,s*.12)}},
  {k:'trk',lv:1,n:'track skirts / hover vanes',b:c=>{for(const s of[-1,1]){if(c.HV)c.B.a(tb(.05,.6,.75,{ft:.45}),'c',0xf0f0f0,s*c.w*.4,c.top+.3,-c.l*.44);else if(!c.LK.sk)c.B.a(c.box(.07,.42,c.l*.92),'c',0xf0f0f0,s*(c.xs+.36),.78,0,0,0,s*.08)}}}],
 LOCKC={heavy:'Finish a championship to unlock',arty:'Reach a championship podium to unlock',rabbit:'Win a race and set its fastest lap to unlock'},
+// how a tank you don't own is obtained: Shop price or unlock condition
+lockTxt=t=>t.$?`For sale in the Shop: $${t.$.toLocaleString()}`:LOCKC[t.id]||'Locked',
 LOD={p:'#c9a227',p2:null,fin:0,d:'stripe',dm:0,dc:null};
 // eq: fitted upgrade keys (max SLOTS). Old saves fitted all four: keep the highest levels, ties by UPG order
 function normEq(l){const k=UPG.map(u=>u.k).filter(k=>(!l.eq||l.eq[k])&&S.up[k]>0).sort((a,b)=>S.up[b]-S.up[a]).slice(0,SLOTS);l.eq=Object.fromEntries(k.map(k=>[k,1]))}
@@ -766,6 +771,7 @@ const SFX={
  f_medium:{l:[['n',.42,1100,'lowpass',.8,280],['t',150,45,.3,.6],['n',.06,5000,'highpass',.2]],rv:.2},
  f_heavy:{l:[['n',.75,750,'lowpass',.95,110],['t',90,28,.8,.85],['t',52,30,1.2,.45,'triangle']],rv:.35,duck:.4},
  f_arty:{l:[['n',.5,3200,'bandpass',.6,380,1.4],['t',950,120,.22,.28,'sawtooth'],['t',120,38,.45,.55]],rv:.3},
+ f_dozer:{l:[['n',.85,600,'lowpass',1,90],['t',70,22,1,.95],['t',40,24,1.4,.5,'triangle']],rv:.4,duck:.45},
  f_rabbit:{l:[['n',.04,3200,'bandpass',.4,900,1],['t',900,260,.05,.18,'square']]},
  f_wisp:{l:[['t',1900,520,.08,.2,'square'],['n',.045,5200,'highpass',.22],['t',3800,1200,.05,.06,'sawtooth']]},
  rail:{l:[['t',2600,140,.4,.28,'sawtooth'],['n',.26,3600,'highpass',.5],['t',70,34,.45,.65],['n',.6,900,'bandpass',.2,4000,2,.05]],rv:.35},
@@ -1310,7 +1316,9 @@ const TKLOOK={
  tempest:{tur:'weld',th:.55,hov:'skirt',fume:0,brake:'rail',ant:2,bin:1},
  // mast = hull antenna, rear right: thick base with a thin whip to just above the gun
  // 'rifle' = no turret: gun mount with a side ammo box; bike = narrow raised spine (tank hump, saddle, windscreen)
- rabbit:{tur:'rifle',bike:.32,th:.22,sk:0,fume:0,brake:'flash',road:4,rr:1,ant:0,mast:1,bin:0}};
+ rabbit:{tur:'rifle',bike:.32,th:.22,sk:0,fume:0,brake:'flash',road:4,rr:1,ant:0,mast:1,bin:0},
+ // 'slot' = no turret: armored casemate, the cannon runs out through a slot in the dozer blade
+ dozer:{tur:'slot',th:.55,sk:1,fume:1,brake:'box',road:7,rr:3,ant:1,bin:0,blade:1,stack:1}};
 const QY=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2),QZ=new THREE.Quaternion().setFromAxisAngle(UP,-Math.PI/2);
 // inward-facing copy of an open cylinder (duct liners)
 function flipG(g){g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i+=3)for(const a of[p,n]){const x=a.getX(i+1),y=a.getY(i+1),z=a.getZ(i+1);a.setXYZ(i+1,a.getX(i+2),a.getY(i+2),a.getZ(i+2));a.setXYZ(i+2,x,y,z)}for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));return g}
@@ -1422,10 +1430,48 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
   B.a(tb(w*.38,bh*.55,l*.26,{ft:.06,bt:.04,sx:.85}),'m',0x2c2a26,0,top+bh*.28,-l*.2);B.a(box(w*.4,.06,l*.24),'m',0x1e1e1c,0,top+bh*.58,-l*.2);
   B.a(box(w*.3,.05,.03),'m',0x0a0a0a,0,top+bh*.6,l*.33-l*.08*.6+.015,-.69);
   for(const s of[-1,1])B.a(C(.025,.025,w*.3,5),'m',0x1e1e1c,s*w*.26,top+bh+.04,l*.3,0,0,Math.PI/2)}
+ // dozer blade: curved moldboard (strips on an arc) with a gun slot, wings folded back, cutting edge, top lip, push arms and rams
+ if(LK.blade){const zb=l/2+.5,y0=.28,y1=top+.5,yc=top+LK.th*.5,sw=.3,sh=.26,cw=.8,ww=(w*1.2-cw*2)/2,wa=.38,n=7,R=1.9,f=Math.asin((y1-y0)/2/R),ym=(y0+y1)/2,bc=0x3a3b36,hz=0xf2c230,i0=B.L.length;
+  // one blade strip: x0..x1 across the section, k = strip index; pivot (px,pz) and yaw ry for the wings
+  const strip=(x0,x1,k,px,ry,reg='c',col=0xffffff,t=.2)=>{const p=-f+(k+.5)*2*f/n,y=ym+R*Math.sin(p),z=R-R*Math.cos(p),g=box(x1-x0,2*R*Math.sin(f/n)+.02,t).rotateX(p),lx=(x0+x1)/2;
+   B.a(g,reg,col,px+lx*Math.cos(ry)+z*Math.sin(ry),y,zb-lx*Math.sin(ry)+z*Math.cos(ry),0,ry,0)};
+  for(let k=0;k<n;k++){const p=-f+(k+.5)*2*f/n,y=ym+R*Math.sin(p);
+   if(Math.abs(y-yc)<sh)for(const s of[-1,1])strip(s<0?-cw:sw,s<0?-sw:cw,k,0,0);else strip(-cw,cw,k,0,0);
+   for(const s of[-1,1])strip(s<0?-ww:0,s<0?0:ww,k,s*cw,s*wa)}
+  for(const s of[-1,1]){const zc=R-R*Math.cos(f);
+   B.a(box(ww+.04,.16,.3),'m',bc,s*(cw+ww/2*Math.cos(wa))+zc*Math.sin(s*wa),y0+.06,zb-ww/2*Math.sin(wa)+zc*Math.cos(wa)+.04,0,s*wa,0);
+   B.a(box(ww,.08,.34),'m',bc,s*(cw+ww/2*Math.cos(wa))+zc*Math.sin(s*wa),y1,zb-ww/2*Math.sin(wa)+zc*Math.cos(wa)+.08,-.4,s*wa,0);
+   B.a(box(.12,y1-y0,.34),'m',bc,s*(cw+ww*Math.cos(wa)),ym,zb-ww*Math.sin(wa)-.12,0,s*wa,0);
+   for(const yy of[ym-.45,ym+.25])if(D)B.a(C(.05,.05,.06,6),'m',bc,s*(sw+.22),yy,zb+.1+R-R*Math.cos(Math.asin((yy-ym)/R)),Math.PI/2)}
+  const zc=R-R*Math.cos(f);B.a(box(cw*2+.04,.16,.3),'m',bc,0,y0+.06,zb+zc+.04);B.a(box(cw*2,.08,.34),'m',bc,0,y1,zb+zc+.08,-.4);
+  const zs=R-R*Math.cos(Math.asin((yc-ym)/R));B.a(box(sw*2+.12,sh*2+.12,.08),'m',0x0a0a0a,0,yc,zb+zs-.16);for(const s of[-1,1])B.a(box(.07,sh*2+.08,.3),'m',bc,s*(sw+.035),yc,zb+zs);B.a(box(sw*2+.14,.07,.3),'m',bc,0,yc+sh+.03,zb+zs);
+  const zh=R-R*Math.cos(Math.asin((y0+.36-ym)/R));for(let i=0;i<8;i++)B.a(box(.12,.26,.02),'w',i%2?0x151515:hz,(i-3.5)*.19,y0+.36,zb+zh+.115,0,0,.6);
+  // hazard band continues across both wings, following their fold-back angle
+  for(const s of[-1,1]){const ry=s*wa,nz=zh+.115;for(let i=0;i<Math.round(ww/.19);i++){const lx=s*(.095+i*.19);
+   B.a(box(.12,.26,.02),'w',(i+(s<0?1:0))%2?0x151515:hz,s*cw+lx*Math.cos(ry)+nz*Math.sin(ry),y0+.36,zb-lx*Math.sin(ry)+nz*Math.cos(ry),0,ry,.6)}}
+  // rake: the plate leans back by rk, pivoting on the gun slot so the barrel still runs through it
+  const rk=.3,zp=zb+zs,cr=Math.cos(rk),sr=Math.sin(rk),P=(x,y,z)=>[x,yc+(y-yc)*cr+(z-zp)*sr,zp-(y-yc)*sr+(z-zp)*cr];
+  for(let k=i0;k<B.L.length;k++)B.L[k].g.translate(0,-yc,-zp).rotateX(-rk).translate(0,yc,zp);
+  // bar between two points: box (or cylinder with rr) along p->q, bracket plates at both ends
+  const bar=(p,q,t,col,rr)=>{const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L=Math.hypot(...d),g=(rr?C(rr,rr,L,8).rotateX(Math.PI/2):box(t,t,L)).rotateX(-Math.atan2(d[1],Math.hypot(d[0],d[2]))).rotateY(Math.atan2(d[0],d[2]));
+   B.a(g,'m',col,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2)};
+  const zr=y=>zb+R-R*Math.cos(Math.asin(clamp((y-ym)/R,-1,1)))-.16;
+  for(const s of[-1,1]){const xa=s*(w/2-.12);
+   bar([xa,1.12,l*.12],P(xa,y0+.35,zr(y0+.35)),.22,bc);
+   const h0=[s*.9,top+.02,l*.3],h1=P(s*.9,y1-.3,zr(y1-.3)),m=h0.map((v,k)=>v+(h1[k]-v)*.55);bar(h0,h1,0,0x8a8a84,.07);bar(h0,m,0,bc,.12);
+   const xo=s*(cw+.35),sb=P(xo,ym+.2,zr(ym+.2)-.25*Math.sin(.35)),sh0=[s*(w/2+.02),top-.12,l*.02];bar(sh0,sb,.2,0x55554f);
+   for(const q of[sb,sh0])B.a(box(.34,.34,.08),'m',bc,q[0],q[1],q[2])}}
+ // smokestack: rear-right exhaust stack with a heat shield, clamp bands, flared lip and a hinged rain cap; SK = stack top for smoke
+ let SK=null;if(LK.stack){const x=w*.34,z=-l*.36,hh=.9,y=top+hh/2;B.a(box(.5,.12,.5),'m',0x3a3b36,x,top+.06,z);
+  B.a(C(.15,.17,hh,10),'m',0x2a2826,x,y,z);B.a(C(.22,.15,.16,10),'m',0x2a2826,x,top+hh+.06,z);
+  for(const yy of[top+.35,top+hh*.72])B.a(C(.19,.19,.07,10),'m',0x55554f,x,yy,z);
+  B.a(OC(.23,.23,hh*.45),'c',0xe0e0e0,x,top+hh*.42,z);
+  B.a(box(.34,.03,.34),'m',0x3a3b36,x,top+hh+.2,z-.12,-.55);SK=[x,top+hh+.15,z]}
  // turret
- const RF=LK.tur=='rifle',tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=RF?th*.75:th*.55,bz=RF?tl*.55:tl/2+.25;let sx=.9;
+ const RF=LK.tur=='rifle'||LK.tur=='slot',tw=w*st.tw*1.15,tl=l*.45,th=LK.th,yb=LK.tur=='slot'?th*.5:RF?th*.75:th*.55,bz=LK.tur=='slot'?tl*.5:RF?tl*.55:tl/2+.25;let sx=.9;
  if(LK.tur=='rifle'){T.a(box(tw*.34,th,tl*.6),'m',0x4a4a46,0,th*.5,tl*.25);
   T.a(box(.18,.2,.3),'c',0xe0e0e0,tw*.42,.1,-tl*.05);T.a(C(.012,.012,.32,4),'m',0x1e1e1c,tw*.2,.12,tl*.05,0,0,Math.PI/2+.5);T.a(box(.04,.07,.12),'m',0x2a2a2a,0,th*1.3,-tl*.05)}
+ else if(LK.tur=='slot'){T.a(tb(tw*.9,th,tl*1.2,{ft:tl*.3,bt:tl*.05,sx:.8}),'c',0xffffff,0,th/2,-tl*.05);T.a(C(.26,.29,.2),'c',0xf0f0f0,tw*.2,th+.1,-tl*.25);T.a(C(.23,.23,.05),'m',0x3a3b36,tw*.2,th+.22,-tl*.25);T.a(C(.3,.34,.4),'m',0x3a3b36,0,yb,bz-.2,Math.PI/2)}
  else if(LK.tur=='wedge'){T.a(tb(tw,th,tl,{ft:tl*.32,bt:tl*.05,sx:.7}),'c',0xffffff,0,th/2,0);T.a(tb(tw*.7,th*.75,tl*.35,{sx:.8,bt:.05}),'c',0xf0f0f0,0,th*.4,-tl*.62);sx=.85}
  else if(LK.tur=='cast'){const g=C(tw*.4,tw*.5,th,sg+4);g.scale(1,1,tl/tw*1.05);T.a(g,'c',0xffffff,0,th/2,0);T.a(tb(tw*.72,th*.75,tl*.4,{sx:.85,bt:.06}),'c',0xf0f0f0,0,th*.42,-tl*.62);sx=.88}
  else if(LK.tur=='weld'){T.a(tb(tw,th,tl,{ft:tl*.16,bt:tl*.06,sx:.82}),'c',0xffffff,0,th/2,0);for(const s of [-1,1])T.a(tb(.24,th*.85,tl*.5,{ft:tl*.25,sx:.6}),'c',0xf4f4f4,s*(tw/2+.05),th*.45,tl*.18);T.a(tb(tw*.85,th*.8,tl*.45,{sx:.85,bt:.08}),'c',0xf0f0f0,0,th*.42,-tl*.66);sx=.86}
@@ -1462,7 +1508,7 @@ function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc
  if(HV)wd.push(...rot);else for(const s of [0,1])for(const c of cir)wd.push({i:s,x:(s*2-1)*xs,y:c[1],z:c[0],r:c[2]});
  const an=[{x:-tw*.36,z:-tl*.42,h:1.9},{x:tw*.36,z:-tl*.42,h:1.3}].slice(0,LK.ant);
  if(LK.mast){const x=-w*.32,z=-l*.4,b=top+.32,ty=top+(LK.bike||0);B.a(C(.05,.075,.22,8),'m',0x2a2a28,x,top+.21,z);B.a(C(.085,.085,.03,8),'m',0x1e1e1c,x,top+.11,z);an.push({x,z,y:b-ty,h:ty+yb+.25-b})}
- return TKC[k]={body:tkBake(B.L,1),dmg:tkBake(B.L,1,'sk'),tur:tkBake(T.L),brl:tkBake(BR.L),belt:HV?null:tkBelt(cir,LK.bike?.44:.62),glow:HV?tkGlow(gl):null,hov:HV?st.hov:0,wd,an,ty:top+(LK.bike||0),yb,bz,th}}
+ return TKC[k]={body:tkBake(B.L,1),dmg:tkBake(B.L,1,'sk'),tur:tkBake(T.L),brl:tkBake(BR.L),belt:HV?null:tkBelt(cir,LK.bike?.44:.62),glow:HV?tkGlow(gl):null,hov:HV?st.hov:0,wd,an,ty:top+(LK.bike||0),yb,bz,th,sk:SK}}
 function makeTank(ci,color,decal,o={}){const st=TANKS[ci],col=new THREE.Color(color),hex=col.getHexString(),num=10+parseInt(hex,16)%89,K=tkGeo(ci,decal,col.getHex(),num,o),F=FIN[o.fin||0],g=new THREE.Group(),body=new THREE.Group();g.add(body);
  const mat=new THREE.MeshStandardMaterial({map:tkAtlas(hex),vertexColors:true,roughness:F.r,metalness:F.m,emissive:0xffffff,emissiveMap:tkEmi(),emissiveIntensity:1.5});mat.userData.c=0xffffff;
  const bm=new THREE.Mesh(K.body,mat);body.add(bm);const tur=new THREE.Group();tur.position.y=K.ty;body.add(tur);tur.add(new THREE.Mesh(K.tur,mat));
@@ -1494,6 +1540,8 @@ function tkVis(t,dd,dh,rdt){const D=t.V,K=D.K,W=(t.st?.sz[0]??2.6)/2+.2,live=G&&
  if(D.gm)D.gm.opacity=t.dead?0:(.45+.35*Math.abs(t.inp.th)+(t.nitro>0?.5:0)+(t.chg>0?.35:0))*(hf<.2&&Math.random()<.4?.12:1)*(.92+.08*Math.sin(tt*40));
  const wd=hf<.2;if(wd!=D.dmg){D.dmg=wd;D.bm.geometry=wd?K.dmg:K.body;if(wd)emit(t.x,t.y+.8,t.z,8,{c:0x55554f,v:4,up:4,l:.7,s:.5,g:12})}
  const fx=Math.sin(t.h),fz=Math.cos(t.h),L=st.sz[2]/2,ey=t.y+K.ty;
+ // smokestack puffs, more at speed
+ if(!t.dead&&K.sk&&Math.random()<rdt*(5+Math.hypot(t.vx,t.vz)*.35)*[.5,.8,1][S.q]){const[x,y,z]=K.sk,c=Math.cos(t.h),sn=Math.sin(t.h);emit(t.x+x*c+z*sn,t.y+y,t.z-x*sn+z*c,1,{c:0x3a3836,v:.3,up:3,l:1.3,s:.6,gr:2,a:.5})}
  if(!t.dead){if(hf<.5&&Math.random()<(.55-hf)*.9)emit(t.x-fx*L*.5,ey+.2,t.z-fz*L*.5,1,{c:0x2a2826,v:.4,up:2,l:1.6,s:1.4,gr:2.5,a:.55});
   if(wd&&Math.random()<.12)emit(t.x+rnd(-1,1),t.y+.7,t.z+rnd(-1,1),3,{c:0xffb040,v:4,up:3,l:.3,s:.25,g:12,a:1});
   if(K.hov&&!t.air){const sp=Math.hypot(t.vx,t.vz);if(Math.random()<(.3+sp*.02)*[.4,.7,1][S.q]){const a=Math.random()*TAU,r=st.sz[2]*.5,w=t.surf=='water',gy=Math.max(t.y,TR.seaL??-99),x=t.x+Math.sin(a)*r,z=t.z+Math.cos(a)*r;
@@ -1656,7 +1704,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  t.tw=st.fix?t.h:wrapA(t.tw);
  // weapons
  if(t.pi>=0&&t.rel>0&&t.rel<=dt&&st.rel>=1)sfx('click');t.rel-=dt;t.heat=Math.max(0,t.heat-st.heat*.22*dt);if(t.over>0)t.over-=dt;
- const rdy=t.rel<=0&&t.over<=0&&t.emp<=0&&G.t>=0,shoot=()=>{fire(t,null);t.rel=st.rel*(1.4-.4*t.zn.tur);t.heat+=st.hps;if(t.heat>=st.heat){t.over=2;t.heat=st.heat;sfx('hiss',t.x,t.z)}const k=st.fix?.995:.93;t.vx*=k;t.vz*=k};
+ const rdy=t.rel<=0&&t.over<=0&&t.emp<=0&&G.t>=0,shoot=()=>{fire(t,null);t.rel=st.rel*(1.4-.4*t.zn.tur);t.heat+=st.hps;if(t.heat>=st.heat){t.over=2;t.heat=st.heat;sfx('hiss',t.x,t.z)}const k=st.fix==1?.995:.93;t.vx*=k;t.vz*=k};
  if(st.chg){if(I.fire&&rdy&&!t.chg){t.chg=1e-3;sfx('charge',t.x,t.z)}
   if(t.chg){t.chg+=dt;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;if(Math.random()<.8)emit(t.x+dx*o,t.y+st.sz[1]+1+st.hov,t.z+dz*o,1,{c:0x7fe8ff,v:.5,up:.4,l:.25,s:.4+t.chg*2.5,gr:-.6,a:.95});if(t.emp>0)t.chg=0;else if(t.chg>=st.chg){t.chg=0;shoot()}}}
  else if(I.fire&&rdy)shoot();
@@ -1697,7 +1745,7 @@ function wallHit(t){const s=SM[idxAt(t.x,t.z)],sd=(t.x-s.x)*s.nx+(t.z-s.z)*s.nz,
 function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
 function fire(t,home){const st=t.st,s=shells.find(s=>!s.on);if(!s)return;s.fb=0;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;
  Object.assign(s,{on:1,x:t.x+dx*o,z:t.z+dz*o,vx:dx*st.sp,vz:dz*st.sp,o:t,life:st.rng/st.sp,dmg:st.dmg,trav:0,home,close:st.close,rail:!!st.chg});const my=t.y+st.sz[1]+1+(st.hov||0);s.m.visible=true;t.shots++;
- emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(!st.fix)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix?.05:.25)}
+ emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(st.fix!=1)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix==1?.05:.25)}
 function stepShells(dt){for(const s of shells){if(!s.on)continue;
  if(s.home&&!s.home.dead){const a=Math.atan2(s.home.x-s.x,s.home.z-s.z),c=Math.atan2(s.vx,s.vz),n=c+clamp(wrapA(a-c),-3*dt,3*dt),v=Math.hypot(s.vx,s.vz);s.vx=Math.sin(n)*v;s.vz=Math.cos(n)*v;emit(s.x,s.m.position.y,s.z,1,{c:0xff8844,v:.3,l:.4,s:.6})}
  s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;s.trav+=Math.hypot(s.vx,s.vz)*dt;const y=H(s.x,s.z)+1.5;s.m.position.set(s.x,y,s.z);s.m.rotation.y=Math.atan2(s.vx,s.vz);emit(s.x,y,s.z,1,{c:s.home?0xff6a3a:s.rail?0x8fefff:0xffc070,v:.3,up:.3,l:s.rail?1.4:.6,s:s.rail?1.6:2.2,gr:1.5,a:.95});
@@ -1711,7 +1759,9 @@ function stepShells(dt){for(const s of shells){if(!s.on)continue;
 function unlockCheck(t){for(const x of UPG)if(!G.ul.includes(x.k)&&upOk(x.k)){G.ul.push(x.k);(G.nu||(G.nu=[])).push(x.n);if(t)toast(t,'Upgrade unlocked: '+x.n);else toastAll('Upgrade unlocked: '+x.n);save()}}
 function statHit(t){S.stats.hits++;unlockCheck(t);const c=ctAdd('hits');if(c)toast(t,'Contract complete: '+c)}
 function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}
- dmg*=1-(t.st.dr||0);t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,.4);const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l,z=dot>.5?'eng':dot<-.5?'tur':'trk';
+ const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l;
+ dmg*=1-(t.st.dr||0);if(t.st.fa&&dot<-.5){dmg*=1-t.st.fa;emit(t.x+fx*2.6,t.y+1.2,t.z+fz*2.6,5,{c:0xffdd88,v:4,l:.2,s:.6})}
+ t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,.4);const z=dot>.5?'eng':dot<-.5?'tur':'trk';
  t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
@@ -1734,6 +1784,8 @@ function useItem(t){const it=t.item;t.item=null;if(G.tut&&t.pi==0)G.tut.used=1;s
  else if(it=='homing'){let b=null,bd=200;for(const o of G.tanks){if(o==t||o.dead)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.2){bd=d;b=o}}const tw=t.tw;if(b)t.tw=Math.atan2(b.x-t.x,b.z-t.z);fire(t,b);t.tw=tw}}
 // tank bumps: e = restitution, dv = max speed change per hit, cd = per-pair cooldown (no stacked bounces), fr = scrape friction
 const BMP={e:.25,dv:6,cd:.25,fr:.35};
+// ram multiplier: st.ram when the other tank is inside the blade's front cone
+const blade=(t,nx,nz)=>t.st.ram&&Math.sin(t.h)*nx+Math.cos(t.h)*nz>.6?t.st.ram:1;
 function collide(dt){const T=G.tanks;G.bump??={};
  for(let i=0;i<T.length;i++){const a=T[i];if(a.dead>0)continue;const ra=a.st.sz[2]*.5;
   for(let j=i+1;j<T.length;j++){const b=T[j];if(b.dead>0)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),rr=ra+b.st.sz[2]*.5;if(d>=rr||d<.01)continue;
@@ -1742,7 +1794,8 @@ function collide(dt){const T=G.tanks;G.bump??={};
    if(rv>0){G.bump[key]=G.t;const jn=(fresh?1+BMP.e:1)*rv/(1/ma+1/mb),da=Math.min(jn/ma,BMP.dv),db=Math.min(jn/mb,BMP.dv);
     a.vx-=da*nx;a.vz-=da*nz;b.vx+=db*nx;b.vz+=db*nz;
     if(fresh&&rv>3)for(const t of[a,b])if(t.pi>=0)G.shake(t,clamp(rv/30,.05,.5));
-    if(rv>6&&G.t>2&&G.t-(a.rc||-9)>.6&&G.t-(b.rc||-9)>.6){a.rc=b.rc=G.t;damage(b,rv*1.1*ma/mb,a,nx,nz);damage(a,rv*1.1*mb/ma,b,-nx,-nz);sfx('crash',a.x,a.z);emit(a.x+nx*ra,a.y+1,a.z+nz*ra,8,{c:0xffdd88,v:4,l:.3,s:.8})}}
+    const bla=blade(a,nx,nz),blb=blade(b,-nx,-nz);if(fresh&&rv>3){b.vx+=nx*rv*.35*(bla-1);b.vz+=nz*rv*.35*(bla-1);a.vx-=nx*rv*.35*(blb-1);a.vz-=nz*rv*.35*(blb-1)}
+    if(rv>6&&G.t>2&&G.t-(a.rc||-9)>.6&&G.t-(b.rc||-9)>.6){a.rc=b.rc=G.t;damage(b,rv*1.1*ma/mb*bla,a,nx,nz);damage(a,rv*1.1*mb/ma*blb,b,-nx,-nz);sfx('crash',a.x,a.z);emit(a.x+nx*ra,a.y+1,a.z+nz*ra,8,{c:0xffdd88,v:4,l:.3,s:.8})}}
    // side-by-side scraping: shared tangential friction slows both a little and throws sparks
    const tv=(a.vx-b.vx)*-nz+(a.vz-b.vz)*nx;if(Math.abs(tv)>2){const k=1-BMP.fr*dt;a.vx*=k;a.vz*=k;b.vx*=k;b.vz*=k;
     if(Math.random()<dt*12)emit(a.x+nx*ra,a.y+.8,a.z+nz*ra,2,{c:0xffcc66,v:3,l:.25,s:.5})}}
@@ -2299,7 +2352,7 @@ function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race
  const tl=i=>!S.tracks.includes(TRACKS[i].id),kl=i=>!S.tanks.includes(TANKS[i].id);
  const tk=t=>trKey(t.id,mir);opts('#mir',['Off','On'],mir,i=>mir=i);
  trkCards(tl,tk,m);
- opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
+ opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
  $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;
  opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i);
@@ -2343,12 +2396,13 @@ function tkThumbs(){if(tkPics)return tkPics;const W=480,Hh=300,rr=new THREE.WebG
   keep.forEach(([o,mt])=>o.material=mt);sc.remove(g);dispTank(m);return{on,off}});rr.dispose();rr.forceContextLoss();return tkPics}
 const TKSTAT=[['Speed',t=>t.spd],['Acceleration',t=>t.acc],['Handling',t=>t.turn],['Armor',t=>t.arm],['Firepower',t=>t.dmg/t.rel],['Range',t=>t.rng]];
 function tkRender(){const P=tkThumbs();$('#tdet').hidden=true;$('#tkg').hidden=false;
- $('#tkg').innerHTML=TANKS.map((t,i)=>{const own=S.tanks.includes(t.id);return`<button class="tkc ${own?'':'lk'} ${t.id==S.lastTank?'cur':''}" data-i=${i}><img alt="" src="${own?P[i].on:P[i].off}"><b>${own?t.name:'???'}</b><small>${own?t.d:`${ico('lock')} Locked`}</small></button>`}).join('');
+ $('#tkg').innerHTML=TANKS.map((t,i)=>{const own=S.tanks.includes(t.id),see=own||t.$;return`<button class="tkc ${own?'':see?'sale':'lk'} ${t.id==S.lastTank?'cur':''}" data-i=${i}><img alt="" src="${see?P[i].on:P[i].off}"><b>${see?t.name:'???'}</b><small>${own?t.d:see?`${ico('crate')} $${t.$.toLocaleString()} in the Shop`:`${ico('lock')} Locked`}</small></button>`}).join('');
  $('#tkg').onclick=e=>{const b=e.target.closest('.tkc');if(b){sfx('sel');tkDet(+b.dataset.i)}}}
 function tkDet(i){const d=$('#tdet'),g=$('#tkg');if(i<0){d.hidden=true;g.hidden=false;return}const t=TANKS[i],own=S.tanks.includes(t.id),P=tkThumbs()[i];g.hidden=true;d.hidden=false;
  const mx=TKSTAT.map(([,f])=>Math.max(...TANKS.map(f)));
- d.innerHTML=own?`<img alt="" src="${P.on}"><div><h3>${t.name}</h3><p>${t.d}</p><div class="tst">${TKSTAT.map(([n,f],k)=>`<span>${n}</span><i><b style="width:${Math.round(100*f(t)/mx[k])}%"></b></i>`).join('')}</div><button class="bk2">${ico('back')} Back to tanks</button></div>`
+ d.innerHTML=own||t.$?`<img alt="" src="${P.on}"><div><h3>${t.name}</h3><p>${t.d}</p><div class="tst">${TKSTAT.map(([n,f],k)=>`<span>${n}</span><i><b style="width:${Math.round(100*f(t)/mx[k])}%"></b></i>`).join('')}</div>${own?'':`<button class="pri tbuy">${ico('crate')} Buy in the Shop $${t.$.toLocaleString()}</button>`}<button class="bk2">${ico('back')} Back to tanks</button></div>`
   :`<img alt="" src="${P.off}"><div><h3>???</h3><p class="lkd">${ico('lock')} Locked</p><button class="bk2">${ico('back')} Back to tanks</button></div>`;
+ const tb=d.querySelector('.tbuy');if(tb)tb.onclick=()=>{sfx('sel');stOpen('shop');ST.tab.shop=0;stTank(0,i)};
  d.querySelector('.bk2').onclick=()=>{sfx('back');tkDet(-1);$(`#tkg [data-i="${i}"]`)?.focus()};d.querySelector('.bk2').focus()}
 /* ---------- garage & shop: shared 3D stage (own scene, same renderer) ---------- */
 const ST={on:0,sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(32,1,.3,120),m:null,mk:'',ci:0,rot:.7,vel:.25,idle:9,zoom:1,fade:1,fl:0,try:null,gh:null,tab:{garage:0,shop:0},sel:-1,ptr:{},pd:0,menu:''};
@@ -2368,7 +2422,7 @@ function dispTank(t){t.g.parent&&t.g.parent.remove(t.g);t.g.traverse(o=>{if(o.is
 function stView(){const l=LO(TANKS[ST.ci].id),t=ST.try||{},lo={...l,...(t.lo||{})},u=upOf(lo);if(t.up)u[t.up]=Math.min(5,S.up[t.up]+1);return{lo,u}}
 function stBuild(){const ci=ST.ci,lk=!S.tanks.includes(TANKS[ci].id),v=stView(),k=ci+JSON.stringify(v)+lk+S.q;if(k==ST.mk)return;const nt=!ST.m||ST.m.ci!=ci;ST.mk=k;if(ST.m)dispTank(ST.m);
  const m=ST.m=makeTank(ci,v.lo.p,v.lo.d,mkOpt(v.lo,v.u));m.ci=ci;m.mat.envMap=ST.env;m.mat.envMapIntensity=.9;
- if(lk){m.mat.color.setScalar(.03);m.mat.emissiveIntensity=0;m.mat.envMapIntensity=.15;m.V.tm.forEach(t=>t.color.setScalar(.05));if(m.V.gm)m.V.gm.color.setScalar(0)}
+ if(lk&&!TANKS[ci].$){m.mat.color.setScalar(.03);m.mat.emissiveIntensity=0;m.mat.envMapIntensity=.15;m.V.tm.forEach(t=>t.color.setScalar(.05));if(m.V.gm)m.V.gm.color.setScalar(0)}
  ST.sc.add(m.g);const sz=TANKS[ci].sz;ST.blob.scale.set(sz[0]*2.1,1,sz[2]*1.5);ST.rad=Math.max(Math.hypot(sz[0]+.8,sz[2])*.55,sz[2]*.5+TANKS[ci].bl*.85)+.3;if(nt)ST.fade=0}
 function stageFrame(dt){const m=ST.m;if(!m)return;padNav();ST.idle+=dt;
  if(!ST.pd){ST.rot+=ST.vel*dt;ST.vel=ST.idle>3?lerp(ST.vel,.25,Math.min(1,dt*1.5)):ST.vel*Math.pow(.08,dt)}
@@ -2399,14 +2453,14 @@ function stKey(code,sh,pad){if(code=='Escape'){const b=$('.ov.on [data-go=back]'
 function stTank(dl,abs){ST.ci=abs!=null?abs:(ST.ci+dl+TANKS.length)%TANKS.length;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender()}
 function stOpen(id){ST.menu=id;ST.ci=tkIdx(S.lastTank);ST.try=null;ST.sel=-1;ST.gh=null;ST.idle=9;ST.zoom=1;stRender();show2(id)}
 function stRender(){const ci=ST.ci,id=TANKS[ci].id,lk=!S.tanks.includes(id);stBuild();
- $('#stNames').innerHTML=TANKS.map((t,i)=>`<button class="opt ${i==ci?'sel':''}" data-ti=${i}>${S.tanks.includes(t.id)?'':'🔒 '}${t.name}</button>`).join('');$('#stNames .sel')?.scrollIntoView?.({block:'nearest',inline:'center'});
- $('#stTag').innerHTML=`<b>${TANKS[ci].name}</b> <span>${TANKS[ci].d}</span>${lk?`<em>🔒 ${LOCKC[id]||'Locked'}</em>`:''}${id==S.lastTank?'<em class=ok>In use</em>':''}`;
+ $('#stNames').innerHTML=TANKS.map((t,i)=>`<button class="opt ${i==ci?'sel':''}" data-ti=${i}>${S.tanks.includes(t.id)?'':t.$?'🛒 ':'🔒 '}${t.name}</button>`).join('');$('#stNames .sel')?.scrollIntoView?.({block:'nearest',inline:'center'});
+ $('#stTag').innerHTML=`<b>${TANKS[ci].name}</b> <span>${TANKS[ci].d}</span>${lk?`<em>${TANKS[ci].$?'🛒':'🔒'} ${lockTxt(TANKS[ci])}</em>`:''}${id==S.lastTank?'<em class=ok>In use</em>':''}`;
  const bank=`Bank: $${S.money}`;$('#gMoney').textContent=bank;$('#sMoney').textContent=bank;(ST.menu=='shop'?shopRender:garRender)()}
 function tabs(el,L,cur){$(el).innerHTML=L.map((n,i)=>`<button class="opt ${i==cur?'sel':''}" data-tab=${i}>${n}</button>`).join('')}
 const sw=(c,on,a,lab)=>`<button class="sw ${on?'sel':''}" style="background:${c||'repeating-linear-gradient(45deg,#555 0 6px,#333 6px 12px)'}" ${a} aria-label="${lab}"></button>`;
 function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),tb=ST.tab.garage;tabs('#gTabs',['Paint','Decals','Upgrades','Stats'],tb);$('#gUse').disabled=lk||id==S.lastTank;
  $('#gUse').textContent=id==S.lastTank?'✓ In use':'Use this tank';$('#garage .bk span').textContent=garageBack?'Results':'Back';
- if(lk){$('#gBody').innerHTML=`<p class=hint>🔒 ${TANKS[ST.ci].name} is locked. ${LOCKC[id]||''}.</p>`;return}const own=k=>S.own.includes(k),u=upOf(l);let h='';
+ if(lk){$('#gBody').innerHTML=`<p class=hint>${TANKS[ST.ci].$?'🛒':'🔒'} ${TANKS[ST.ci].name} is not in your tanks yet. ${lockTxt(TANKS[ST.ci])}.</p>`;return}const own=k=>S.own.includes(k),u=upOf(l);let h='';
  if(tb==0)h=`<h3>Primary</h3><div class=row>${[...PAINTS,...[...COS,...UNL].filter(c=>c.t=='p'&&own(c.k)).map(c=>c.v)].map(c=>sw(c,c==l.p,`data-p="${c}"`,'Paint '+c)).join('')}</div>
   ${UNL.some(c=>c.t=='p'&&!own(c.k))?`<h3>Reward paints</h3><div class=row>${UNL.filter(c=>c.t=='p'&&!own(c.k)).map(c=>sw(c.v,0,`disabled title="${c.n}: ${c.w}"`,`Locked: ${c.n}. ${c.w}`)).join('')}</div><p class=hint>Locked: earn these through ranks, medals and cup wins.</p>`:''}
   <h3>Trim</h3><div class=row>${[null,...TRIMS].map(c=>sw(c,c==l.p2,`data-p2="${c||''}"`,c?'Trim '+c:'Trim auto')).join('')}</div>
@@ -2418,7 +2472,7 @@ function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),
    return`<button class="card ${l.eq[k]?'sel':''}" data-eq=${k}><span><b>${lvName(k,lv)}</b><small>${d} ${pct(upVal(k,lv))}${pa?' · '+pa:''}</small></span><span class=pr>${l.eq[k]?'✓ Fitted':'Off'}</span></button>`}).join('')}`:'<p class=hint>No upgrades bought yet. Buy them in the Shop.</p>')}
  $('#gBody').innerHTML=h+(tb>=2?`<h3>Stats</h3><div id=gSt>${statsHTML(ST.ci,u,ST.gh)}</div>`:'')}
 function shopItems(tb){const ci=ST.ci;let L;
- if(tb==0)L=TANKS.map((t,i)=>{const o=S.tanks.includes(t.id);return{i,n:t.name,d:o?t.d:(LOCKC[t.id]||'Locked')+' (not sold)',own:o,lock:!o,$:0,ci:i}});
+ if(tb==0)L=TANKS.map((t,i)=>{const o=S.tanks.includes(t.id);return t.$&&!o?{i,n:t.name,d:t.d,$:t.$,ci:i,tk:t.id}:{i,n:t.name,d:o?t.d:lockTxt(t)+' (not sold)',own:o,lock:!o,$:0,ci:i}});
  else if(tb==1)L=UPG.map(({k,d,g,$:cost,un},i)=>{const lv=S.up[k],p=PARTS.find(p=>p.k==k&&p.lv==lv+1),n=lvName(k,lv);
   if(!upOk(k))return{i,n:'🔒 '+UPK[k].n,d:`${un.n} · ${un.l} ${Math.min(un.c(),un.m)}/${un.m}`,lock:1,lk:1,$:0,up:k};
   return{i,n,d:lv>=5?`${d}: ${pct(upVal(k,5))} · MAX`:`${d}: ${pct(upVal(k,lv))} → ${pct(upVal(k,lv+1))} (${pct(g[lv])})${p?' · adds '+p.n:''}`,own:lv>=5,mx:lv>=5,$:cost[Math.min(lv,4)],up:k}});
@@ -2428,9 +2482,9 @@ function shopRender(){const tb=ST.tab.shop,v=stView();tabs('#sTabs',['Tanks','Up
  $('#sStats').innerHTML=statsHTML(ST.ci,upOf(LO(TANKS[ST.ci].id)),ST.try?v.u:null);
  $('#sBody').innerHTML=shopItems(tb).map(it=>{const sel=tb?it.i==ST.sel:it.ci==ST.ci,can=S.money>=it.$;
   return`<button class="card ${sel?'sel':''} ${it.lk?'lk':''}" data-it=${it.i}><span><b>${it.n}</b><small>${it.d}</small></span><span class="pr ${it.own||it.lock||can?'':'no'}">${it.mx?'MAX':it.own?'✓ Owned':it.lock?'🔒':'$'+it.$}</span></button>`+
-   (sel&&tb&&!it.own?`<button class="pri buy ${can?'':'dis'}" aria-disabled=${!can} data-buy=${it.i}>${can?'Buy':'Need'} $${it.$}</button>`:'')}).join('')}
+   (sel&&(tb||it.tk)&&!it.own?`<button class="pri buy ${can?'':'dis'}" aria-disabled=${!can} data-buy=${it.i}>${can?'Buy':'Need'} $${it.$}</button>`:'')}).join('')}
 function shopBuy(i){const tb=ST.tab.shop,it=shopItems(tb).find(x=>x.i==i);if(!it||it.own)return;if(S.money<it.$){sfx('lock');return}
- const l=LO(TANKS[ST.ci].id);S.money-=it.$;if(it.up){S.up[it.up]++;if(!l.eq[it.up]){if(nEq(l)<SLOTS)l.eq[it.up]=1;else mToast(`${TANKS[ST.ci].name}: all ${SLOTS} slots full, fit it in the Garage`)}}else{S.own.push(it.c.k);l[it.c.t]=it.c.v;if(it.c.t=='d')l.dm=0}
+ const l=LO(TANKS[ST.ci].id);S.money-=it.$;if(it.tk){S.tanks.push(it.tk);mToast(`${it.n} is yours: pick it in the Garage`)}else if(it.up){S.up[it.up]++;if(!l.eq[it.up]){if(nEq(l)<SLOTS)l.eq[it.up]=1;else mToast(`${TANKS[ST.ci].name}: all ${SLOTS} slots full, fit it in the Garage`)}}else{S.own.push(it.c.k);l[it.c.t]=it.c.v;if(it.c.t=='d')l.dm=0}
  save();sfx('buy');ST.fl=1;ST.try=null;ST.sel=-1;stRender()}
 $('#stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tk)stTank(+b.dataset.tk);else if(b.dataset.ti)stTank(0,+b.dataset.ti)});
 for(const id of['garage','shop'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const D=b.dataset,l=LO(TANKS[ST.ci].id);
