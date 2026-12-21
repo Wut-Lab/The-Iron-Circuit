@@ -342,7 +342,7 @@ const KEYDEF=[{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',item:
 const cash=n=>'$'+Math.round(n).toLocaleString('en-US');
 const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,winsByTrack:{}},own:[],tanks:['light','medium'],tracks:['desert','snow'],best:{},q:TOUCH?0:1,mvol:1,vol:.7,mus:.35,cam:0,keys:KEYDEF,sens:1,aa:1,tsz:1,xp:0,med:{},mc:{g:0,s:0,b:0},tro:{},ct:null,tutDone:0,tutPaid:0,rv:0};
 let S;try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('ironCircuit1')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
-for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast','forest','oval','yard','harbor','grid','caldera'])S.tracks.includes(k)||S.tracks.push(k);
+for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast','forest','oval','yard','harbor','grid','caldera','spire'])S.tracks.includes(k)||S.tracks.push(k);
 const save=()=>{try{localStorage.setItem('ironCircuit1',JSON.stringify(S))}catch(e){}};
 for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};S.xp=+S.xp||0;if(typeof S.daily!='object'||!S.daily)S.daily={};for(const k of['med','tro'])if(typeof S[k]!='object'||!S[k])S[k]={};
 
@@ -506,7 +506,19 @@ const TRACKS=[
   landmarks:[{k:'arch',i:60,s:1,d:50,c:0x4a3a34},{k:'station',i:200,s:1,d:35,c:0xd8402e},{k:'mast',i:320,s:1,d:40,c:0x8a8e94}],
   ambient:[{fx:'dust',r:4,c:0xff7a30},{fx:'dust',r:2,c:0x555555}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-230],[150,-210],[235,-110],[200,-10],[240,90],[170,200],[40,225],[-40,150],[-120,215],[-225,150],[-240,20],[-170,-60],[-220,-160],[-120,-225]],
- ramps:[40,250],patch:[[170,2,7,'oil'],[340,-3,7,'oil']],rocks:[130,300]}];
+ ramps:[40,250],patch:[[170,2,7,'oil'],[340,-3,7,'oil']],rocks:[130,300]},
+// double spiral: a flat outer half-turn (start/finish), a climb of one and a half turns anticlockwise to an S-bend summit, then
+// back down the interleaved arm (the point mirror of the climb) and a hairpin onto the start; 3rd pt value = elevation.
+// cyber = neon city build (cyberCity); gates = single torii over the road, senbon = a row of torii, alley = facades walled in close
+{id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,
+ gates:[2.5,6,9.6,19.5,24.4,28.6],senbon:[[15.5,17.6]],alley:[[1.3,2.2],[20.5,22.4],[27.2,28.2]],
+ env:{horizon:{type:'skyline',c:0x1c0c34,h:130},scatter:[{k:'sakura',n:150,min:9,max:70,cl:16,sp:10,t:[0xffffff,0xffd8ec,0xf0b8e0]},{k:'lamp',n:46,min:9,max:10.5,cl:0,t:[0xffffff]},
+  {k:'cratepile',n:24,min:10,max:60,cl:6,t:[0xffffff,0xb8a8d0]},{k:'barrels',n:20,min:10,max:60,cl:6,t:[0xffffff,0xc0b0e0]}],
+  trackside:{bar:'jersey',stands:0x5a2a8a,signs:0},decals:[{k:'puddle',n:60},{k:'crack',n:24}],
+  landmarks:[{k:'pagoda',i:13,s:1,d:30,c:0xc8342a},{k:'megatower',i:4,s:1,d:60,c:0x2a2840}],
+  ambient:[{fx:'leaves',r:6,c:[0xffb6d5,0xf48cbc,0xffd6e8]},{fx:'dust',r:2,c:0xb060ff}],weather:{type:'rain',r:420},sound:{type:'hum',vol:.035},rut:[0,.08]},
+ pts:[[0,-195,0],[92,-159,0],[149,-86,4.2],[160,0,8.4],[128,74,12.5],[68,118,16.7],[0,125,20.9],[-57,98,25.1],[-88,51,29.3],[-90,0,33.5],[-68,-39,37.6],[-33,-58,41.8],[0,-55,46],[0,0,46],[0,55,46],[33,58,41.8],[68,39,37.6],[90,0,33.5],[88,-51,29.3],[57,-98,25.1],[0,-125,20.9],[-68,-118,16.7],[-128,-74,12.5],[-160,0,8.4],[-170,31,6.3],[-195,44,4.2],[-220,31,2.1],[-230,0,0],[-189,-109,0],[-103,-179,0]],
+ ramps:[],patch:[[3.5,2,5,'puddle'],[11,-2,5,'puddle'],[21.5,1,5,'puddle'],[26,-2,5.5,'puddle']],rocks:[]}];
 /* mirror mode: each layout flipped on x, built once from the pristine data. Lateral offsets (patches), landmark sides and wind
    are flipped too, so every feature lands at its mirror-image spot; index-based features (ramps, shortcut, spans) need no change.
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
@@ -535,7 +547,7 @@ RANKS=[['Recruit',0],['Private',500],['Corporal',1200],['Sergeant',2200],['Lieut
 rankBonus=i=>125+i*125,
 MEDAL=['','Bronze','Silver','Gold','Platinum'],MCOL=['','#c07a3e','#c9ccd0','#f2b31b','#9fe3ff'],MMODES={quick:'Quick race',combat:'Combat race',champ:'Championship',trial:'Time trial'},
 // time trial: platinum = about the best hard-AI lap; other tiers are this multiple of it
-TPAR={oval:53,desert:71,snow:95,city:71,jungle:77,gale:101,coast:57,forest:77,yard:78,harbor:84,grid:54,caldera:67},TTIER=[0,1.45,1.25,1.1,1],
+TPAR={oval:53,desert:71,snow:95,city:71,jungle:77,gale:101,coast:57,forest:77,yard:78,harbor:84,grid:54,caldera:67,spire:100},TTIER=[0,1.45,1.25,1.1,1],
 // championship cups: 3 races each on fixed layouts r = [[track id, mirrored?]]; trophies per cup and difficulty;
 // $ / u = one-time first-win bonus and exclusive cosmetics (every cup awards its own paint and decal)
 // ico = emblem glyph (see cupIco); d = briefing shown on the cup picker
@@ -661,6 +673,7 @@ const ENV={desert:{cl:.18,cc:0xfff4e6,top:0x3f86d1,hor:0xf4cfa0,sun:[.6,.5,.35],
  yard:{cl:.5,cc:0xd8d4cc,top:0x5a6e86,hor:0xd8c8b0,sun:[-.5,.4,.45],sc:0xffe0b8,hs:0xa8b0c0,hg:0x5a5040,fn:110,ff:500,ex:1.08,si:1.05},
  oval:{cl:.45,cc:0xffffff,top:0x4a86c8,hor:0xdde6ea,sun:[.5,.55,.3],sc:0xfff4e0,hs:0xc0d4ea,hg:0x5a7040,fn:150,ff:600,ex:1.08,si:1.15},
  grid:{top:0x060a1e,hor:0x1e4060,sun:[.3,.7,.4],sc:0xb0e8ff,hs:0x6a8ab8,hg:0x1a2a3a,fn:110,ff:520,ex:1.2,si:.85},
+ spire:{cl:.3,cc:0x2a1040,top:0x08031a,hor:0x3a1458,sun:[-.3,.6,.5],sc:0xc8a0ff,hs:0x7a58c0,hg:0x1a1024,fn:60,ff:380,ex:1.25,si:.5,night:1},
  caldera:{cl:.35,cc:0x6a4a44,top:0x2a2030,hor:0xd0784a,sun:[.6,.3,-.5],sc:0xffb080,hs:0x8a7070,hg:0x3a2a24,fn:90,ff:460,ex:1.1,si:1},
  forest:{cl:.45,cc:0xf4f6f0,top:0x4f7fa8,hor:0xc8d4b8,sun:[.4,.45,.6],sc:0xffe2b0,hs:0xb8d0b0,hg:0x3a4a28,fn:55,ff:330,ex:1.08,si:.95}};
 function applyQ(){R.setPixelRatio([.7,1,Math.min(devicePixelRatio,2)][S.q]);R.shadowMap.enabled=S.q>0;R.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=S.q>0;
@@ -709,6 +722,7 @@ function groundTex(id){return tex('g'+id,256,256,(u,v)=>{const a=fbm(u,v,8,8,2,5
  if(id=='yard'){const g=fbm(u,v,16,16,14,4),s=96+48*g+(b>.9?28:0);return[s*1.05,s,s*.88]}
  if(id=='forest'){const g=fbm(u,v,16,16,14,4);return[46+42*g+16*b,62+54*g+10*b,30+22*g]}
  if(id=='grid'){const l=Math.min(u,1-u,v,1-v)<.012?1:0,s=24+14*a+4*b;return[s*.7+18*l,s+44*l,s*1.35+58*l]}
+ if(id=='spire'){const l=Math.min(fr(u*4),fr(v*4))<.02?1:0,s=30+18*a+6*b;return[s*1.05+30*l,s*.85+6*l,s*1.25+50*l]}
  if(id=='caldera'){const c=Math.abs(fbm(u,v,4,4,9,4)-.5)<.01?1:0,s=46+30*a+10*b;return c?[190,70+30*a,20]:[s*1.05,s*.95,s*.9]}
  const g=fbm(u,v,16,16,14,4);return[36+52*g,84+80*g+26*b,24+28*g]})}
 function roadTex(k){return tex('r'+k,128,512,(u,v)=>{const a=fbm(u,v,4,16,5,4),b=th(Math.floor(u*128),Math.floor(v*512),2),rut=Math.exp(-((u-.3)**2)/.003)+Math.exp(-((u-.7)**2)/.003);
@@ -877,6 +891,7 @@ const SONGS={
  yard:{bpm:118,bars:88,sec:[4,24,16,8,28,8],root:38,sc:'phr',ch:[0,1,5,4],dr:'march',bass:'r.r.r..rr.r.r.f.',bw:'square',arp:'x..xx..x',ai:'pluck',ld:'brass',sig:'stab',sp:'x...x...x...x...',pc:1000,rv:.25,seed:83,g:0.7},
  oval:{bpm:132,bars:99,sec:[4,24,16,8,32,6],root:40,sc:'mix',ch:[0,6,3,4],dr:'drive',bass:'r.r.r.rfr.r.r.o.',bw:'sawtooth',arp:'x.x.x.x.',ai:'pluck',ld:'brass',sig:'stab',pc:1300,rv:.2,seed:71,g:0.7},
  grid:{bpm:128,bars:96,sec:[8,24,16,8,32,8],root:37,sc:'aeo',ch:[0,5,3,4],dr:'electro',bass:'r.r.r.r.r.r.r.f.',bw:'square',pump:1,arp:'xxxx',ai:'pluck',ld:'square',sig:'stab',sp:'....x.......x...',pc:1800,rv:.3,seed:111,g:0.679},
+ spire:{bpm:124,bars:93,sec:[8,24,16,8,32,8],root:39,sc:'phr',ch:[0,1,5,4],dr:'electro',bass:'r.r.ro.rr.r.ro.f',bw:'square',pump:1,arp:'x.xx',ai:'pluck',ld:'flute',sig:'bell',sp:'....x.......x...',pc:1500,rv:.45,seed:88,g:0.68},
  caldera:{bpm:136,bars:102,sec:[6,24,24,8,32,8],root:36,sc:'hmin',ch:[0,1,5,4],dr:'epic',bass:'r.r.r.r.r.r.f.o.',bw:'sawtooth',arp:'x.x.',ai:'pluck',ld:'brass',sig:'choir',sweep:1,pc:700,rv:.4,seed:121,g:0.75},
  forest:{bpm:92,bars:68,sec:[4,16,16,8,20,4],root:43,sc:'dor',ch:[0,3,5,4],dr:'groove',bass:'r...r.f.r...o...',bw:'triangle',arp:'x..x.x..',ai:'guitar',ld:'flute',sig:'bell',pc:1100,rv:.35,seed:63,g:0.74}};
 const LAY=[{p:1,a:1},{d:1,b:1,p:1,a:1},{d:1,b:1,p:1,l:1,g:1,a:1},{p:1,g:1,a:1},{d:1,b:1,p:1,a:1,l:1,g:1},{d:2,b:1,p:1}];
@@ -1031,16 +1046,26 @@ const PK={
  pallet:()=>({g:merge([part(box(1.4,.18,1.2),0x9a7a52,0,.09),part(box(1.2,1,1),0xb89a6a,0,.68),part(box(1.4,.18,1.2),0x9a7a52,1.6,.09,.2),part(box(1.2,1.6,1),0x8aa0b8,1.6,.98,.2),part(box(1.4,.18,1.2),0x9a7a52,.7,.09,1.4)]),s:us(.9,1.2),sol:1.3}),
  crystal:()=>{const a=[];for(let k=0;k<5;k++){const h=srn(1.2,3);a.push(part(CO(.35,h,5).translate(0,h/2,0).rotateZ(srn(-.45,.45)).rotateX(srn(-.4,.4)),k%2?0x2a1e2a:0x3a2a36,srn(-.6,.6),0,srn(-.6,.6)))}a.push(part(DO(.7).scale(1.3,.4,1.3),0xff6a20,0,.1));return{g:merge(a),s:us(.7,1.5),sol:1}},
  ring:()=>({g:merge([part(new THREE.TorusGeometry(3,.22,6,28),0x40f0ff,0,7),part(new THREE.TorusGeometry(2.2,.1,4,24),0xff7ad8,0,7),part(box(.5,3.6,.5),0x16324a,0,1.8)]),m:NEON(),s:us(.8,1.3),sol:.6}),
+ sakura:()=>({g:merge([part(C7(.28,.42,3.2,6),0x3a2428,0,1.6),part(C7(.12,.2,2.2,5),0x3a2428,.8,3.2,0,-.7),part(C7(.1,.18,2,5),0x3a2428,-.7,3,0,.8),part(IC(2),0xf6a8cc,0,4.6),
+  part(IC(1.6),0xffc4de,1.6,4,.5),part(IC(1.5),0xe890bc,-1.5,4.1,-.4),part(IC(1.2),0xffd6ea,.2,5.6,-.6)]),m:mL(0xffffff,{vertexColors:true,emissive:0x3a1428}),s:us(.8,1.4),sol:.8}),
  ruin:()=>({g:merge([part(C7(1,1.1,6,8),0x9a9a84,0,3),part(box(2.6,.8,2.6),0x8a8a72,0,.4),part(IC(1).scale(1.1,.4,1.1),0x4f7a3a,0,6.1)]),s:us(.8,1.4),sol:1.2})};
 // footprint radius per prop kind at scale 1 (overlap test); grasses and ferns have none and may sit anywhere
-const FP={billboard:.6,tirestack:.9,cone:.4,barrels:1.4,flowers:1,mushroom:.6,cairn:.9,parasol:1.7,pallet:1.6,crystal:1.1,ring:3.2,pine:1.8,tree:1.8,oak:2,bentpine:1.7,palm:1.4,birch:1.1,cactus:1.1,deadtree:1,spire:3.6,boulder:2.1,wreck:2.6,lamp:.6,hut:2.4,tiderock:2,rockpile:1.4,stump:.8,mossrock:2,cratepile:1.8,datacube:1.8,prism:2.2,pylon:.8,ruin:1.4,cstack:3.3,log:3.1,drift:3.5,bldg:.72,warehouse:13.5,shrub:1,bush:1.2,rubble:1.6,dwood:2,buoy:.8};
+const FP={sakura:2,billboard:.6,tirestack:.9,cone:.4,barrels:1.4,flowers:1,mushroom:.6,cairn:.9,parasol:1.7,pallet:1.6,crystal:1.1,ring:3.2,pine:1.8,tree:1.8,oak:2,bentpine:1.7,palm:1.4,birch:1.1,cactus:1.1,deadtree:1,spire:3.6,boulder:2.1,wreck:2.6,lamp:.6,hut:2.4,tiderock:2,rockpile:1.4,stump:.8,mossrock:2,cratepile:1.8,datacube:1.8,prism:2.2,pylon:.8,ruin:1.4,cstack:3.3,log:3.1,drift:3.5,bldg:.72,warehouse:13.5,shrub:1,bush:1.2,rubble:1.6,dwood:2,buoy:.8};
 // barrier kinds (one segment ≈3.8m along local x)
 const BAR={rail:()=>merge([part(box(3.8,.32,.1),0xc0c4c8,0,.72),part(box(3.8,.06,.12),0x8a8e92,0,.58),part(box(.14,.85,.14),0x5a5e62,-1.4,.42),part(box(.14,.85,.14),0x5a5e62,1.4,.42)]),
  tires:()=>{const a=[];for(const j of[-1.2,0,1.2])for(let k=0;k<3;k++)a.push(part(new THREE.TorusGeometry(.5,.22,4,7).rotateX(Math.PI/2),k==1?0xd8d8d8:0x222222,j,.22+k*.42));return merge(a)},
  jersey:()=>merge([part(box(3.7,.4,.9),0xa8a49a,0,.2),part(box(3.7,.7,.5),0xb8b4aa,0,.75),part(box(3.72,.18,.52),0xc23a30,0,.95)]),
  logs:()=>merge([part(C7(.4,.4,3.8,7),0x6a4a2e,0,.4,.45,Math.PI/2),part(C7(.4,.4,3.8,7),0x5e4128,0,.4,-.45,Math.PI/2),part(C7(.38,.38,3.6,7),0x74522f,0,1.05,0,Math.PI/2)])};
-// landmarks: g, r=footprint, sol=[[lx,lz,r]], tops=[[x,y,z,fx]]
+// landmarks: g, r=footprint, sol=[[lx,lz,r]], tops=[[x,y,z,fx]]; optional ng = unlit neon geometry drawn in colour nc
 const LMK={
+ pagoda:c=>{const a=[],n=[];for(let k=0;k<5;k++){const w=9-k*1.4,y=k*4.2;a.push(part(box(w*.62,3.2,w*.62),k%2?0xe8dcc8:c,0,y+1.6),part(C7(w*.5,w*.74,.9,4).rotateY(Math.PI/4),0x24202a,0,y+3.65));
+   for(const [x,z,lx,lz] of[[0,w*.53,w*1.06,.14],[0,-w*.53,w*1.06,.14],[w*.53,0,.14,w*1.06],[-w*.53,0,.14,w*1.06]])n.push(part(box(lx,.14,lz),0xffffff,x,y+3.2,z))}
+  a.push(part(box(10,1,10),0x5a5460,0,-.3),part(C7(.15,.2,6,5),0xc8a040,0,24.5));for(let k=0;k<6;k++)a.push(part(C7(.5,.5,.12,8),0xc8a040,0,22.5+k*.7));
+  return{g:merge(a),ng:merge(n),nc:0xc040ff,r:7,sol:[[0,0,4.5]]}},
+ megatower:c=>{const a=[],n=[];let y=0;for(const [w,h] of[[22,60],[17,50],[12,40],[7,25]]){a.push(part(box(w,h,w),c,0,y+h/2));
+   for(const sx of[-1,1])for(const sz of[-1,1])n.push(part(box(.4,h,.4),0xffffff,sx*w/2,y+h/2,sz*w/2));n.push(part(box(w+.6,.5,w+.6),0xffffff,0,y+h-.3));y+=h}
+  a.push(part(C7(.3,.6,30,6),0x8a8e94,0,y+15));n.push(part(new THREE.TorusGeometry(9,.4,6,32).rotateX(Math.PI/2),0xffffff,0,y-10),part(new THREE.TorusGeometry(6,.3,6,28).rotateX(Math.PI/2),0xffffff,0,y+4));
+  return{g:merge(a),ng:merge(n),nc:0xb040ff,r:13,sol:[[0,0,12]],tops:[[0,y+30,0,'lamp']]}},
  station:c=>({g:merge([part(box(6,3.2,4),0xd8d4cc,0,1.6),part(box(6.6,.3,4.6),c,0,3.35),part(C7(.12,.12,12,5),0x777777,4,6),part(box(1.2,.08,.08),0x555555,4,11.5),part(C7(.15,.15,.3,6),0x444444,4.6,11.5),part(C7(.15,.15,.3,6),0x444444,3.4,11.5),
   part(new THREE.SphereGeometry(.9,8,4,0,TAU,0,Math.PI/2).rotateX(-1.2),0xf0f0f0,-1.5,4.2,0),part(box(2.4,.08,1.4).rotateX(-.6),0x2a3a5a,1.5,3.9,-1),part(box(.9,1.8,.06),0x5a4a3a,-1.5,.9,2.01)]),r:9,sol:[[0,0,4]]}),
  sock:c=>({g:merge([part(C7(.1,.14,7,5),0xd8d8d8,0,3.5),part(box(1.2,.4,1.2),c,0,.2)]),r:3,sol:[[0,0,.6]],tops:[[0,7,0,'sock']]}),
@@ -1100,11 +1125,13 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
  for(const L of E.landmarks){const B=LMK[L.k](L.c??0x9a8a78),s0=SM[L.i],Ls=L.s||(s0.nx*(s0.x-cX)+s0.nz*(s0.z-cZ)>0?1:-1);let d=L.d,p;
   for(;d<220;d+=4){p=at(L.i,Ls*d);if(distAt(p.x,p.z)>=B.r+RW+5&&(!B.fl||H(p.x,p.z)<TR.sea-1.2)&&(!TR.scS||segD(p.x,p.z,...TR.scS)>B.r+6)&&(!TR.rl||railD(p.x,p.z)>B.r+6)&&Math.abs(p.x)<300&&Math.abs(p.z)<300)break}
   const s=SM[L.i],r=face(s,Ls),y=B.fl?TR.sea-.3:H(p.x,p.z),m=new THREE.Mesh(B.g,vm);m.position.set(p.x,y-.4,p.z);m.rotation.y=r;m.castShadow=m.receiveShadow=S.q>0;world.add(m);
+  if(B.ng){const g=new THREE.Mesh(B.ng,new THREE.MeshBasicMaterial({color:B.nc,vertexColors:true}));g.position.copy(m.position);g.rotation.y=r;world.add(g)}
   EX.push({x:p.x,z:p.z,r:B.r+6});for(const [lx,lz,rr] of B.sol){const q=loc(p,r,lx,lz);solids.push({x:q.x,z:q.z,r:rr})}
   for(const [lx,ly,lz,fx] of B.tops||[]){const q=loc(p,r,lx,lz);AMB.push({fx,x:q.x,y:y+ly,z:q.z})}
   if(B.water){WTX=waterTex().clone();WTX.needsUpdate=true;const w=new THREE.Mesh(new THREE.PlaneGeometry(9,33),new THREE.MeshBasicMaterial({map:WTX,transparent:true,opacity:.88}));const q=loc(p,r,0,-1.7);w.position.set(q.x,y+16.5,q.z);w.rotation.y=r;world.add(w)}
   L.at={x:p.x,z:p.z}}
  structs(at,loc,E);
+ if(TR.cyber)cyberCity(at,loc);
  // 3 trackside: stands + flags near start, barriers on bends, signs before ramps/shortcut
  {const sg=[],col=E.trackside.stands,pal=[0xe7766a,0xf2a541,0x5ec2b7,0xe8e5de,0x4a6fa5];
   for(let k=0;k<4;k++)sg.push(part(box(16,1,2),0x8a8a8a,0,.5+k,-k*2));sg.push(part(box(16,8,.4),col,0,4,-7.4),part(box(17,.3,9),col,0,9.4,-3.5));for(const x of[-7.8,7.8])sg.push(part(box(.4,9.4,.4),0x444444,x,4.7,0));
@@ -1151,6 +1178,49 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
   const bd=E.ambient.find(a=>a.fx=='birds');if(bd){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.6,-1.5,.35,0,0,0,-.4, 0,0,.6,0,0,-.4,1.5,.35,0],3));g.computeVertexNormals();
    const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:bd.c,side:THREE.DoubleSide}),bd.n);m.frustumCulled=false;const ctr=E.landmarks[0]?.at||{x:0,z:0};
    BIRDS={m,b:[...Array(bd.n)].map(()=>({cx:ctr.x+srn(-30,30),cz:ctr.z+srn(-30,30),R:srn(25,70),h:srn(30,55),sp:srn(.25,.45)*(sr()<.5?-1:1),ph:sr()*TAU}))};world.add(m)}}}
+
+/* ---------- neon city (cyber tracks): skyscrapers with lit windows and neon trim, walled alleys, torii over the road, neon road edges.
+   Towers come in three height classes so the window texture keeps its floor spacing; instance colour picks each tower's neon. ---------- */
+const CYP=[0xb040ff,0xb040ff,0x8a5cff,0xff3ab8,0x30e0ff],CYH=[22,55,120];
+const cyFacade=()=>tex('cyF',128,256,(u,v)=>{const cx=fr(u*8),cy=fr(v*16),w=cx>.18&&cx<.82&&cy>.3&&cy<.85,g=34+12*fbm(u,v,4,4,5,3);return w?[16,18,28]:[g*.8,g*.78,g]});
+const cyGlow=()=>tex('cyE',128,256,(u,v)=>{const cx=fr(u*8),cy=fr(v*16),w=cx>.18&&cx<.82&&cy>.3&&cy<.85,b=th(Math.floor(u*8),Math.floor(v*16),23);
+ if(!w||b<.6)return[0,0,0];return[[255,190,120],[190,90,255],[90,220,255],[255,110,200]][Math.floor(b*97)%4].map(x=>x*(.5+.5*b))});
+// vertical sign: stacked pseudo-glyphs in a frame (white, tinted per instance)
+const cySign=()=>tex('cyS',32,128,(u,v)=>{const g=Math.floor(v*6),y=fr(v*6),on=y>.14&&y<.86&&u>.18&&u<.82&&(th(Math.floor(u*4),Math.floor(y*5)+g*7,41)>.55||Math.abs(y-.5)<.05||Math.abs(u-.5)<.05),e=u<.07||u>.93||v<.012||v>.988;return on||e?[255,255,255]:[14,8,22]});
+function cyTower(h){const g=box(1,h,1).translate(0,h/2,0),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*1.5,uv.getY(i)*h/64);return g}
+const cyTrim=h=>merge([...[-1,1].flatMap(sx=>[-1,1].map(sz=>part(box(.03,h,.03),0xffffff,sx*.5,h/2,sz*.5))),part(box(1.04,.4,1.04),0xffffff,0,h-.2),part(box(1.03,.25,1.03),0xffffff,0,h*.62)]);
+function cyberCity(at,loc){const T=[[],[],[]],SG=[],ok=(x,z,r)=>Math.abs(x)<318&&Math.abs(z)<318&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+r)**2);
+ // tower: w along local x, d along local z, base sunk below the lowest corner so slopes never show a gap
+ const tower=(x,z,w,d,h,r,sol)=>{const v=h<34?0:h<80?1:2;let y=1e9;for(const [lx,lz] of[[-w/2,-d/2],[w/2,-d/2],[-w/2,d/2],[w/2,d/2],[0,0]]){const q=loc({x,z},r,lx,lz);y=Math.min(y,H(q.x,q.z))}
+  T[v].push({x,y:y-2,z,sx:w,sy:(h+2)/CYH[v],sz:d,r});EX.push({x,z,r:Math.max(w,d)*.62});
+  if(sol)for(const lx of[-w/4,w/4])for(const lz of[-d/4,d/4]){const q=loc({x,z},r,lx,lz);solids.push({x:q.x,z:q.z,r:Math.max(w,d)*.3})}return y};
+ const sign=(x,y,z,r,h)=>SG.push({x,y,z,sx:1,sy:h/8,sz:1,r});
+ // torii: pillars just off the kerb, rows (senbon) every 2 samples
+ const tw=RW+1.7,G=[],gate=i=>{const s=SM[i];G.push({x:s.x,y:H(s.x,s.z)-1,z:s.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.nz,s.nx)});
+  for(const sg of[-1,1]){const q=at(i,sg*tw);solids.push({x:q.x,z:q.z,r:.7});EX.push({x:q.x,z:q.z,r:2.5})}};
+ for(const i of TR.gates||[])gate(i);
+ for(const [a,b] of TR.senbon||[])for(let k=0,n=(b-a+N)%N;k<=n;k+=2)gate((a+k)%N);
+ // alleys: a facade every 4 samples on both sides, set back 5 m from the road edge, with blade signs over the pavement
+ for(const [a,b] of TR.alley||[])for(let k=0,n=(b-a+N)%N;k<=n;k+=4){const i=(a+k)%N,s=SM[i],r=Math.atan2(-s.tz,s.tx);
+  for(const sg of[-1,1]){const d=srn(10,16),w=4*TR.sp+1,p=at(i,sg*(RW+5+d/2));if(!ok(p.x,p.z,w*.45))continue;
+   if([-1,1].some(e=>{const q=loc(p,r,e*w/2,-sg*d/2);return distAt(q.x,q.z)<RW+4.2}))continue;
+   tower(p.x,p.z,w,d,srn(16,42),r,0);for(let j=-2;j<=2;j++){const q=at(i+j,sg*(RW+6.6));solids.push({x:q.x,z:q.z,r:1.6})}
+   if(sr()<.8){const q=at(i,sg*(RW+4.4));sign(q.x,H(s.x,s.z)+srn(5,8),q.z,Math.atan2(s.tx,s.tz),srn(6,9))}}}
+ // skyscraper field: a jittered grid over open ground; low near the road and between the spiral's arms, tall outside it
+ for(let gx=-312;gx<=312;gx+=24)for(let gz=-312;gz<=312;gz+=24){const x=gx+srn(-6,6),z=gz+srn(-6,6),w=srn(11,20),dp=srn(11,20),dd=distAt(x,z);
+  if(dd-.72*Math.max(w,dp)<RW+11||!ok(x,z,Math.max(w,dp)*.55))continue;const s=SM[idxAt(x,z)],r=dd<50?Math.atan2(-s.tz,s.tx):0,
+   h=dd<42?srn(14,38):Math.hypot(x,z)>215?srn(50,150):srn(26,70),y=tower(x,z,w,dp,h,r,dd<60);
+  if(dd<45&&sr()<.7){const dx=s.x-x,dz=s.z-z,l=Math.hypot(dx,dz),f=Math.min(w,dp)/2+.4;sign(x+dx/l*f,y+srn(8,Math.min(h-6,26)),z+dz/l*f,Math.atan2(dx,dz),srn(7,12))}}
+ const bm=new THREE.MeshStandardMaterial({map:cyFacade(),emissiveMap:cyGlow(),emissive:0xffffff,roughness:.5,metalness:.4}),nm=new THREE.MeshBasicMaterial({vertexColors:true});
+ T.forEach((L,v)=>{if(!L.length)return;const b=inst(cyTower(CYH[v]),bm,L),t=inst(cyTrim(CYH[v]),nm,L);t.castShadow=false;
+  L.forEach((_,k)=>{b.setColorAt(k,tc.setHSL(.72+sr()*.1,.15,.55+sr()*.3));t.setColorAt(k,tc.set(CYP[Math.floor(sr()*CYP.length)]))});world.add(b,t)});
+ if(SG.length){const m=inst(box(2.2,8,.35).translate(0,4,0),new THREE.MeshBasicMaterial({map:cySign()}),SG);m.castShadow=false;SG.forEach((_,k)=>m.setColorAt(k,tc.set(CYP[Math.floor(sr()*CYP.length)])));world.add(m)}
+ if(G.length){const tg=merge([...[-1,1].map(sg=>part(C7(.5,.6,11,8),0xc8302a,sg*tw,5.5)),part(box(tw*2+4.4,.6,1.2),0x1a1418,0,11.3),part(box(tw*2+3.6,.7,1),0xc8302a,0,10.7),
+   part(box(tw*2+1.4,.5,.6),0xc8302a,0,9),part(box(.7,1.4,.3),0x1a1418,0,9.9)]),tn=merge([part(box(tw*2+3.6,.25,.25),0xffffff,0,10.2,.62),part(box(tw*2+3.6,.25,.25),0xffffff,0,10.2,-.62),part(box(tw*2+1.4,.2,.7),0xffffff,0,8.66),
+   ...[-1,1].flatMap(sg=>[-1,1].map(f=>part(box(.22,8,.22),0xffffff,sg*tw-f*.62,4.5,f*.3)))]);
+  world.add(inst(tg,mL(0xffffff,{vertexColors:true}),G));const n=inst(tn,new THREE.MeshBasicMaterial({color:0xc040ff,vertexColors:true}),G);n.castShadow=false;world.add(n)}
+ // neon strips along both road edges, just outside the kerbs
+ const em=new THREE.MeshBasicMaterial({color:0xb040ff,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6});ribbon(-RW-1.6,-RW-1.35,.2,em,4);ribbon(RW+1.35,RW+1.6,.2,em,4)}
 
 // 7 structures for elevation tracks: tunnels, overhangs, rope bridges/piers, cliff guard posts, inside barriers, flags, clouds, wind sock, lighthouse beam
 const cloudTex=()=>tex('cloud',128,64,(u,v)=>{const r=Math.hypot((u-.5)*2,(v-.5)*2.2),a=clamp((1-r)*1.7*(fbm(u,v,4,2,11,4)+.25),0,1)*255;return[255,255,255,a]});
@@ -1305,7 +1375,7 @@ function patchGeo(p){const n=40,v=[p.x,H(p.x,p.z)+.16,p.z],ix=[],R=a=>p.sh?p.r*p
 function prepTrack(at){const rng=(a,b,f)=>{for(let i=a;;i=(i+1)%N){f(i);if(i==b)break}};
  if(TR.pu&&!TR.cv){const L=TR.pts.length,pi=TR.pts.map(p=>{let b=0,bd=1e12;SM.forEach((s,i)=>{const d=(s.x-p[0])**2+(s.z-p[1])**2;if(d<bd){bd=d;b=i}});return b}),
   f=v=>{const k=Math.floor(v),a=pi[k%L],b=pi[(k+1)%L];return Math.round(a+((b-a+N)%N)*(v-k))%N};
-  TR.ramps=TR.ramps.map(f);TR.rocks=TR.rocks.map(f);TR.patch=TR.patch.map(p=>[f(p[0]),...p.slice(1)]);for(const k of['span','cover','cl'])if(TR[k])TR[k]=TR[k].map(r=>[f(r[0]),f(r[1]),...r.slice(2)]);
+  TR.ramps=TR.ramps.map(f);TR.rocks=TR.rocks.map(f);if(TR.gates)TR.gates=TR.gates.map(f);TR.patch=TR.patch.map(p=>[f(p[0]),...p.slice(1)]);for(const k of['span','cover','cl','senbon','alley'])if(TR[k])TR[k]=TR[k].map(r=>[f(r[0]),f(r[1]),...r.slice(2)]);
   if(TR.sc)TR.sc=TR.sc.map(f);for(const l of TR.env.landmarks)l.i=f(l.i);TR.cv=1}
  TR.el=TR.gz=null;CV=null;SEA=null;FLG=null;CLD=[];TR.seaL=TR.sea;WND.f=WND.t=WND.a=0;if(TR.pts[0].length<3)return;
  // lateral slopes per side: meet the neighbouring leg (switchbacks) or use outward/inward defaults and cliff ranges
