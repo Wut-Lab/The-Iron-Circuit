@@ -948,7 +948,7 @@ function inPatch(p,x,z,m=0){if(p.t=='burnt')return 0;const dx=x-p.x,dz=z-p.z,d2=
 function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
  if(TR.gz&&d<RW&&TR.gz[idxAt(x,z)])return'wood';
  if(TR.sea!=null){const h=H(x,z);if(h<TR.seaL-.05)return'water';if(h<TR.seaL+.6)s='wetsand'}
- if(TR.scS){const [a,b]=TR.scS;if(segD(x,z,a,b)<4.5)s='dirt'}
+ if(TR.scS){const [a,b]=TR.scS;if(segD(x,z,a,b)<SCW)s='dirt'}
  for(const p of TR.pt)if(inPatch(p,x,z))s=p.t;
  if(bridge&&!bridge.down&&d<RW&&Math.abs(idxAt(x,z)-TR.bridge)<5)s='asphalt';
  if(TR.creek!=null){const c=SM[TR.creek],a=Math.abs((x-c.x)*c.tx+(z-c.z)*c.tz);if(d<RW+1&&a<7&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<RW+2)return'wood';if(a<CRK.ww&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<CRK.l)s='water'}
@@ -957,7 +957,7 @@ function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
 const CRK={w:6.5,dp:2.6,l:80,ww:3.5};
 // off the road (and off any shortcut strip, deck or bridge) a tank tops out at OFFK of its on-road speed
 // harbour dock district: inland of the dock run (between the road and the infield)
-const inDock=(x,z)=>{const b=TR.hb;return b&&x>b.dk[0]&&x<b.dk[1]&&z>130&&z<b.q-20},OFFK=.67,offRoad=(x,z,d,sf)=>d>=RW&&sf!='wood'&&!(TR.scS&&segD(x,z,...TR.scS)<4.5);
+const inDock=(x,z)=>{const b=TR.hb;return b&&x>b.dk[0]&&x<b.dk[1]&&z>130&&z<b.q-20},OFFK=.67,offRoad=(x,z,d,sf)=>d>=RW&&sf!='wood'&&!(TR.scS&&segD(x,z,...TR.scS)<SCW);
 function segD(x,z,a,b){const dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)}
 function inst(geo,mat,list){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{Q.setFromAxisAngle(UP,o.r||0);M4.compose(V.set(o.x,o.y,o.z),Q,SC.set(o.sx,o.sy,o.sz));m.setMatrixAt(i,M4)});m.castShadow=S.q>0;return m}
 
@@ -1229,15 +1229,25 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.road=='asphalt'){const km=mL(0xffffff,{map:kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
  {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const g=new THREE.PlaneGeometry(RW*2,2.6,14,2).rotateX(-Math.PI/2).rotateY(s.a),pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.16);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
- // shortcut strip
- if(TR.scS){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/1.5),dx=(b.x-a.x)/L,dz=(b.z-a.z)/L,v=[],uv=[],ix=[],W=6;
-  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const o=-4.5+9*j/W,x=a.x+dx*L*i/n+dz*o,z=a.z+dz*L*i/n-dx*o;v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:.14),z);uv.push(j/W,L*i/n/20)}
+ // shortcut strip: a narrow dirt cut lined with rocks (concrete blocks on city tracks), hazard posts at the mouth,
+ // a breakable fence, explosive barrels to weave past and a mud patch
+ if(TR.scS){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/1.5),dx=(b.x-a.x)/L,dz=(b.z-a.z)/L,v=[],uv=[],ix=[],W=6,pt=(f,o)=>({x:a.x+dx*L*f+dz*o,z:a.z+dz*L*f-dx*o});
+  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const o=-SCW+2*SCW*j/W,x=a.x+dx*L*i/n+dz*o,z=a.z+dz*L*i/n-dx*o;v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:.14),z);uv.push(j/W,L*i/n/20)}
    if(i<n)for(let j=0;j<W;j++){const k=i*(W+1)+j;ix.push(k,k+1,k+W+1,k+1,k+W+2,k+W+1)}}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));sg.setIndex(ix);sg.computeVertexNormals();
-  world.add(new THREE.Mesh(sg,mL(0xffffff,{map:roadTex('dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3})));
-  // breakable fence across shortcut entrance + mud midway
-  const m={x:lerp(a.x,b.x,.12),z:lerp(a.z,b.z,.12)};for(const o of [-3,0,3])addOb('fence',m.x+dz*o,m.z-dx*o,Math.atan2(dx,dz));
-  TR.pt.push({x:lerp(a.x,b.x,.55),z:lerp(a.z,b.z,.55),r:5,t:'mud'})}
+  const sm=new THREE.Mesh(sg,mL(0xffffff,{map:roadTex('dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3}));sm.receiveShadow=true;world.add(sm);
+  // edging: off the main road only, one piece every 2.4 m on each side
+  const urb=['city','yard','harbor','grid'].includes(TR.id),ed=[[],[]];
+  for(let d=0;d<=L;d+=2.4)for(const sd of[-1,1]){const q=pt(d/L,sd*(SCW+.6));if(distAt(q.x,q.z)<RW+2.5)continue;const k=urb?(Math.round(d/2.4)%2):0,sc=urb?1:rnd(.6,1.1);
+   ed[k].push({x:q.x,y:H(q.x,q.z)+(urb?.3:.1),z:q.z,sx:sc,sy:urb?1:sc*rnd(.6,.9),sz:sc,r:urb?Math.atan2(dx,dz):rnd(0,TAU)})}
+  const eg=urb?box(.7,.6,2):DO(.7),em=urb?[mL(0xc8322a),mL(0xe8e4dc)]:[mL(TR.id=='snow'||TR.id=='gale'?0xb8c0c8:TR.id=='caldera'?0x4a3a34:0x8a7a68,{roughness:1})];
+  ed.forEach((l,k)=>{if(l.length&&em[k])world.add(inst(eg,em[k],l))});
+  // hazard posts either side of the mouth
+  for(const sd of[-1,1]){const q=pt(.07,sd*(SCW+.9)),m=new THREE.Mesh(box(.35,2.4,.35),mL(0xffffff,{map:hazTex()}));m.position.set(q.x,H(q.x,q.z)+1.2,q.z);m.castShadow=S.q>0;world.add(m)}
+  // breakable fence across the mouth, then two explosive barrels on alternate sides, mud between them
+  {const m=pt(.12,0);for(const o of [-2.4,0,2.4])addOb('fence',m.x+dz*o,m.z-dx*o,Math.atan2(dx,dz))}
+  TR.scB=[[.36,SCB],[.74,-SCB]].map(([f,o])=>{const q=pt(f,o);addOb('barrel',q.x,q.z,0);return{f,o,b:obst[obst.length-1]}});
+  TR.pt.push({...pt(.55,0),r:4,t:'mud'})}
  for(const p of TR.pt){const g=patchGeo(p),wet=p.t=='water'||p.t=='puddle',m=new THREE.MeshStandardMaterial({color:SURF[p.t].c,roughness:{water:.08,puddle:.04,oil:.03,ice:.12}[p.t]??.95,metalness:wet||p.t=='ice'?.35:p.t=='oil'?.6:0,transparent:wet||p.t=='oil',opacity:p.t=='oil'?.92:.8,polygonOffset:true,polygonOffsetFactor:-4,flatShading:false});
   p.m=new THREE.Mesh(g,m);world.add(p.m);if(p.t=='oil'){p.gl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5}));p.gl.position.y=.06;p.gl.visible=false;world.add(p.gl)}}
  // ramps
@@ -1313,7 +1323,7 @@ function buildSea(){const n=128,dd=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for
    'float wv=smoothstep(.8,1.,sin(D*22.+tm*1.6))*smoothstep(.5,.06,D)*.75;c=mix(c,vec3(.96,.97,1.),clamp(fo+wv,0.,1.));c+=sk*.22*(vH*5.+.35);gl_FragColor=vec4(c,max(mix(.5,.93,smoothstep(0.,.35,D)),fo));\n#include <fog_fragment>\n}'});
  SEA=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600,[30,60,90][S.q],[30,60,90][S.q]).rotateX(-Math.PI/2),m);SEA.position.y=TR.sea;SEA.renderOrder=1;world.add(SEA)}
 function addOb(t,x,z,r){const y=H(x,z);let m;
- if(t=='crate')m=new THREE.Mesh(box(2,2,2),mL(0xffffff,{map:woodTex()}));else if(t=='barrel')m=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,1.8,10),mL(0xb8322a,{metalness:.5,roughness:.45}));else m=new THREE.Mesh(box(3,1.6,.3),mL(0xd8c8a8,{map:woodTex()}));
+ if(t=='crate')m=new THREE.Mesh(box(2,2,2),mL(0xffffff,{map:woodTex()}));else if(t=='barrel')m=new THREE.Mesh(merge([part(C7(.8,.8,1.8,14),0xb8322a),part(C7(.83,.83,.1,14),0x2a2a2a,0,.5),part(C7(.83,.83,.1,14),0x2a2a2a,0,-.5),part(C7(.82,.82,.34,14),0xf2b31b),part(C7(.6,.6,.04,12),0x3a1a14,0,.91),part(C7(.1,.1,.12,8),0xd8d8d8,.4,.95)]),mL(0xffffff,{vertexColors:true,metalness:.4,roughness:.5}));else m=new THREE.Mesh(box(3,1.6,.3),mL(0xd8c8a8,{map:woodTex()}));
  m.position.set(x,y+(t=='fence'?.8:1),z);m.rotation.y=r;m.castShadow=S.q>0;world.add(m);obst.push({t,x,z,r:t=='fence'?1.7:t=='barrel'?1:1.5,hp:t=='crate'?30:t=='barrel'?10:15,m,on:1})}
 
 /* ---------- tanks ---------- */
@@ -1600,7 +1610,7 @@ function fitCam(c){const sp=G&&G.hum.length>1,a=innerWidth/(sp?2:1)/innerHeight;
 function startRace(cfg){
  if(G)for(const t of G.tanks)scene.remove(t.g);for(const s of shells){s.on=0;s.m.visible=false}for(const p of P)p.l=0;mkA.fill(99);
  if(G?.ghost)scene.remove(G.ghost);G?.ret?.forEach(m=>scene.remove(m));if(G?.fr)scene.remove(G.fr.g);
- buildWorld(cfg.track,cfg.mir);
+ buildWorld(cfg.track,cfg.mir);BARS=[];if(cfg.dly?.tw=='barrels')dlyBarrels();
  const tanks=[],hum=[];
  cfg.p.forEach((ci,k)=>{const l0=LO(TANKS[ci].id),lo=k?{...l0,p:'#3f8fd2',d:'band',dm:0,dc:null}:l0,t=newTank(ci,{col:lo.p,decal:lo.d,lo,name:k?'Player 2':'Player 1',pi:k,up:true});tanks.push(t);hum.push(t)});
  const nai=['trial','free','tut'].includes(cfg.mode)?0:cfg.ai,used=new Set();
@@ -1688,7 +1698,8 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  const dj=aiDodge(t,off,look),sj=SM[dj.i??ti];off=dj.o;let tx=sj.x+sj.nx*off,tz=sj.z+sj.nz*off;if(WND.f){const k=WND.f*(t.st.wind||1)*1.2;tx-=WND.x*k;tz-=WND.z*k}
  if(TR.sc&&a.useSc&&!t.fin){const [sa,sb]=TR.sc,r=(t.idx-sa+N)%N;if(r>N-12||r<3)a.inSc=1;if(a.inSc){// follow the strip: aim 14 m ahead of our spot along it, then on past the exit along the road
   const [A,e]=TR.scS,L=Math.hypot(e.x-A.x,e.z-A.z),ux=(e.x-A.x)/L,uz=(e.z-A.z)/L,k=Math.max(6,(t.x-A.x)*ux+(t.z-A.z)*uz+14),d=Math.hypot(e.x-t.x,e.z-t.z);
-  if(k<L){tx=A.x+ux*k;tz=A.z+uz*k}else{tx=e.x+SM[sb].tx*(k-L+4);tz=e.z+SM[sb].tz*(k-L+4)}if(d<6||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
+  let lo=0;for(const q of TR.scB||[])if(q.b.on){const g=q.f*L-(k-14);if(g>-2&&g<24)lo=q.o>0?-SCB-.4:SCB+.4}
+  if(k<L){tx=A.x+ux*k+uz*lo;tz=A.z+uz*k-ux*lo}else{tx=e.x+SM[sb].tx*(k-L+4);tz=e.z+SM[sb].tz*(k-L+4)}if(d<6||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
  if(a.pers=='opportunist'&&!t.item&&!a.inSc){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
  const diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h),I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
  const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*(1-clamp(c*.75,0,.55))*(t.fin?.6:1);
@@ -1783,7 +1794,7 @@ function draft(t,dt){const fx=Math.sin(t.h),fz=Math.cos(t.h);let on=0;
  return t.draft}
 // keep a tank inside the speedway walls: push back, kill the outward speed, scrape or crash
 // SCG = half-width of the wall gap at a shortcut. A tank that leaves through it (t.wo) is kept outside the wall until it comes back in through the gap.
-const SCG=6;
+const SCG=6,SCW=3.5,SCB=1.6; // SCW = half-width of a shortcut strip, SCB = how far its barrels sit off the middle
 function wallHit(t){const s=SM[idxAt(t.x,t.z)],sd=(t.x-s.x)*s.nx+(t.z-s.z)*s.nz,hw=t.st.sz[0]/2,lim=TR.wall-.3-hw;
  if(TR.scS&&segD(t.x,t.z,...TR.scS)<SCG){t.wo=Math.abs(sd)>TR.wall;return}
  if(t.wo){const lo=TR.wall+1.1+hw,g=Math.sign(sd);if(Math.abs(sd)>=lo)return;t.x+=s.nx*g*(lo-Math.abs(sd));t.z+=s.nz*g*(lo-Math.abs(sd));const vn=(t.vx*s.nx+t.vz*s.nz)*g;if(vn<0){t.vx-=s.nx*g*vn*1.3;t.vz-=s.nz*g*vn*1.3}return}
@@ -1887,6 +1898,7 @@ function collide(dt){const T=G.tanks;G.bump??={};
   for(const p of pickups){if(p.t>0||a.item)continue;if(Math.hypot(p.x-a.x,p.z-a.z)<2.8){p.t=8;p.m.visible=false;p.f=0;a.item=G.tut||G.cfg.dly?.tw=='nitro'?'nitro':PICK[Math.floor(Math.random()*PICK.length)];if(a.pi>=0)sfx('pick')}}
   for(const h of hazR)if(h.b&&Math.hypot(h.b.x-a.x,h.b.z-a.z)<h.b.r+ra*.6&&!h.b.hit?.has(a)){(h.b.hit??=new Set).add(a);damage(a,28,null,h.b.vx,h.b.vz);a.vx+=h.b.vx*.5;a.vz+=h.b.vz*.5;sfx('crash',a.x,a.z)}}}
 function stepWorld(dt){stepFire(dt);
+ for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
  ambStep(dt);aniStep(dt);if(TRAIN)trainStep(dt);if(HARB)harborStep(dt);
@@ -2044,6 +2056,7 @@ function fallenTrees(at){TR.blk=[...(TR.rail?TR.yb:[])];const bark=0x5a4330,vm=m
 // AI lane choice near obstacles: line up in the open lane before a fallen tree (aim just short of the trunk, then just past
 // it, so the steering line never cuts across it), and give an animal on the road a wide berth. Returns {o: offset, i: target index}
 function aiDodge(t,off,look){let i;for(const b of [...TR.blk||[]].sort((p,q)=>(q.i-t.idx+N)%N-(p.i-t.idx+N)%N)){const g=(b.i+2-t.idx+N)%N;if(g>=48)continue;if(off>b.a-3&&off<b.b+3)off=b.o;if(g<=look+3){off=b.o;i=(b.i+(g>8?-1:5)+N)%N}}
+ for(const q of BARS){if(!q.b.on)continue;const g=(q.i-t.idx+N)%N;if(g<16&&Math.abs(off-q.lat)<3.4)off=clamp(q.lat+(off<q.lat?-3.6:3.6),-RW+1.5,RW-1.5)}
  for(const a of G.anim||[]){if(Math.abs(a.lat)>RW+2)continue;const g=(a.i-t.idx+N)%N;if(g<10&&Math.abs(off-a.lat)<4)off=clamp(a.lat+(off<a.lat?-4:4),-RW+1.5,RW-1.5)}return{o:off,i}}
 /* wildlife (env.animals): now and then a deer, fox or boar wanders across the road ahead of a player. Harmless: a tank
    within `near` m makes it bolt away from the tank; it never blocks or hurts anyone and shells fly past it. A spawn needs
@@ -2377,13 +2390,18 @@ function showResults(){const C=G.cfg,ord=raceOrder();
 /* ---------- daily challenge: one race a day, the same for the whole day: an unlocked circuit, a loaner tank and a twist.
    Pay goes by best place today; a better finish later the same day pays the difference. Finishing on consecutive days builds a streak bonus. ---------- */
 const DTW={mir:{n:'Mirror run',d:'The circuit is mirrored'},nitro:{n:'Nitro frenzy',d:'Every item box holds Nitro'},glass:{n:'Glass cannons',d:'Every tank takes 60% more damage'},
- vet:{n:'Veteran field',d:'Seven hard rivals'},long:{n:'Long haul',d:'Five laps'}},
+ vet:{n:'Veteran field',d:'Seven hard rivals'},barrels:{n:'Powder keg',d:'Explosive barrels litter the road: dodge them'}},
  DLY={pay:[1500,1000,700],fin:300,xp:150,streak:100,stMax:7,glass:1.6};
 const dayKey=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// Powder keg twist: KEG.n explosive barrels scattered across the road (not at the start, on decks or by ramps); a blown barrel
+// comes back after KEG.re s once no tank is within 12 m. The AI steers around live ones (aiDodge).
+const KEG={n:26,from:20,to:12,re:12};let BARS=[];
+function dlyBarrels(){for(let k=0;k<KEG.n;k++)for(let tr=0;tr<6;tr++){const i=KEG.from+Math.floor((N-KEG.from-KEG.to)*(k+Math.random()*.7)/KEG.n),lat=rnd(-RW+1.6,RW-1.6),q=SM[i],x=q.x+q.nx*lat,z=q.z+q.nz*lat,sf=surfAt(x,z);
+  if(sf=='water'||sf=='wood'||TR.gz?.[i]||CV?.[i]||TR.ramps.some(r=>Math.abs(r-i)<8))continue;addOb('barrel',x,z,0);BARS.push({i,lat,b:obst[obst.length-1],rt:0});break}}
 function dailyCfg(k=dayKey()){let a=2166136261;for(const c of k)a=Math.imul(a^c.charCodeAt(0),16777619);// FNV-1a of the date seeds a mulberry32 stream
  const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pick=L=>L[Math.floor(r()*L.length)];r();r();
  const track=pick(TRACKS.flatMap((t,i)=>S.tracks.includes(t.id)?[i]:[])),tank=Math.floor(r()*TANKS.length),tw=pick(Object.keys(DTW));
- return{mode:'quick',mir:+(tw=='mir'),track,p:[tank],laps:tw=='long'?5:3,diff:tw=='vet'?2:1,ai:tw=='vet'?7:6,rb:true,seed:Math.floor(r()*10),dly:{k,tw}}}
+ return{mode:'quick',mir:+(tw=='mir'),track,p:[tank],laps:3,diff:tw=='vet'?2:1,ai:tw=='vet'?7:6,rb:true,seed:Math.floor(r()*10),dly:{k,tw}}}
 // pays the daily on a finish; returns the XP to add
 function dlyPay(c,fin,pi,add){const D=S.daily;if(D.k!=c.k)Object.assign(D,{k:c.k,best:0,pd:0,done:0});if(!fin)return 0;let xp=0;
  if(!D.best||pi+1<D.best)D.best=pi+1;const v=(DLY.pay[pi]??DLY.fin)-(D.pd||0);if(v>0){add(D.pd?`Daily challenge: improved to P${pi+1}`:`Daily challenge: P${pi+1}`,v);D.pd=(D.pd||0)+v}
