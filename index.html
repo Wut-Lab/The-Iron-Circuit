@@ -2545,7 +2545,7 @@ function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),
    return`<button class="card ${l.eq[k]?'sel':''}" data-eq=${k}><span><b>${lvName(k,lv)}</b><small>${d} ${pct(upVal(k,lv))}${pa?' · '+pa:''}</small></span><span class=pr>${l.eq[k]?'✓ Fitted':'Off'}</span></button>`}).join('')}`:'<p class=hint>No upgrades bought yet. Buy them in the Shop.</p>')}
  $('#gBody').innerHTML=h+(tb>=2?`<h3>Stats</h3><div id=gSt>${statsHTML(ST.ci,u,ST.gh)}</div>`:'')}
 function shopItems(tb){const ci=ST.ci;let L;
- if(tb==0)L=TANKS.map((t,i)=>{const o=S.tanks.includes(t.id);return t.$&&!o?{i,n:t.name,d:t.d,$:t.$,ci:i,tk:t.id}:{i,n:t.name,d:o?t.d:lockTxt(t)+' (not sold)',own:o,lock:!o,$:0,ci:i}});
+ if(tb==0)L=TANKS.flatMap((t,i)=>t.$?[S.tanks.includes(t.id)?{i,n:t.name,d:t.d,own:1,$:t.$,ci:i}:{i,n:t.name,d:t.d,$:t.$,ci:i,tk:t.id}]:[]); // only tanks sold in the Shop
  else if(tb==1)L=UPG.map(({k,d,g,$:cost,un},i)=>{const lv=S.up[k],p=PARTS.find(p=>p.k==k&&p.lv==lv+1),n=lvName(k,lv);
   if(!upOk(k))return{i,n:'🔒 '+UPK[k].n,d:`${un.n} · ${un.l} ${Math.min(un.c(),un.m)}/${un.m}`,lock:1,lk:1,$:0,up:k};
   return{i,n,d:lv>=5?`${d}: ${pct(upVal(k,5))} · MAX`:`${d}: ${pct(upVal(k,lv))} → ${pct(upVal(k,lv+1))} (${pct(g[lv])})${p?' · adds '+p.n:''}`,own:lv>=5,mx:lv>=5,$:cost[Math.min(lv,4)],up:k}});
