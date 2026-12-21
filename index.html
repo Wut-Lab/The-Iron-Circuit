@@ -132,7 +132,7 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 .tip b{display:block;margin-bottom:4px;font:400 12px var(--d);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
 .emb.on+.tip,.emb:focus-visible+.tip{opacity:1;visibility:visible;transform:none}@media(hover:hover){.emb:hover+.tip{opacity:1;visibility:visible;transform:none}}
 @media(max-width:480px){.tip{right:8px;top:auto;bottom:calc(100% - 8px);width:calc(100% - 16px)}}
-.cup small{display:block;color:var(--mut)}.cup .tros{margin:6px 0;font-size:12px}.cup .row{margin-top:4px}.cupT{display:block;font:700 11px/1.6 var(--d);letter-spacing:.05em}.sw:disabled{opacity:.35;cursor:not-allowed;outline:1px dashed var(--mut);outline-offset:2px}
+.cup small{display:block;color:var(--mut)}.cup h3 .aiT{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font:700 11px/1.6 var(--d);color:var(--bg,#111);background:var(--c)}.cup .tros{margin:6px 0;font-size:12px}.cup .row{margin-top:4px}.cupT{display:block;font:700 11px/1.6 var(--d);letter-spacing:.05em}.sw:disabled{opacity:.35;cursor:not-allowed;outline:1px dashed var(--mut);outline-offset:2px}
 #pause [hidden]{display:none}
 #settings.ig .ng,#settings:not(.ig) .og{display:none}
 /* ================= UI overhaul: hub, screen frame, setup, results, motion ================= */
@@ -416,8 +416,9 @@ const mkOpt=(l,u=upOf(l))=>({p2:l.p2,fin:l.fin,dm:l.dm||DNAT[l.d]||0,dc:l.dc,pt:
 function applyUp(st,u){for(const x of UPG){const v=upVal(x.k,u[x.k]||0);if(v)x.fx(st,v)}return st}
 const pct=v=>'+'+Math.round(v*1000)/10+'%',pips=lv=>`<span class=pips>${'●'.repeat(lv)+'○'.repeat(5-lv)}</span>`,lvName=(k,lv)=>`${UPK[k].n} Lv ${lv}/5 ${pips(lv)}`;
 const fitHTML=u=>{const L=UPG.filter(x=>u[x.k]>0);return`<p class=fit>Fitted (${L.length}/${SLOTS}): ${L.length?L.map(x=>lvName(x.k,u[x.k])).join(' · '):'none'}</p>`};
-// random AI loadout: 3 distinct upgrades, levels by difficulty (Easy 1, Normal 1-2, Hard 2-4)
-function aiUp(di){const u={},k=UPG.map(x=>x.k).sort(()=>Math.random()-.5).slice(0,SLOTS),[a,b]=[[1,1],[1,2],[2,4]][di]||[1,2];for(const x of k)u[x]=a+Math.floor(Math.random()*(b-a+1));return u}
+// random AI loadout: n distinct upgrades (default: DIFF[di].up range), levels in the DIFF[di].lv range
+const rndI=([a,b])=>a+Math.floor(Math.random()*(b-a+1));
+function aiUp(di,n){const D=DIFF[di]||DIFF[1],u={},k=UPG.map(x=>x.k).sort(()=>Math.random()-.5).slice(0,Math.min(SLOTS,n??rndI(D.up)));for(const x of k)u[x]=rndI(D.lv);return u}
 let MT=0;function mToast(m){const e=$('#mt');e.textContent=m;e.classList.add('on');clearTimeout(MT);MT=setTimeout(()=>e.classList.remove('on'),2200)}
 const SK=[['Speed',s=>s.spd],['Accel',s=>s.acc],['Armor',s=>s.arm/(1-(s.dr||0))],['Handling',s=>s.turn*(s.grip||1)],['Firepower',s=>s.dmg/s.rel]];let SMX=null;
 function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(applyUp({...t},Object.fromEntries(UPG.map(x=>[x.k,5])))))));const a=applyUp({...TANKS[ci]},u),b=g&&applyUp({...TANKS[ci]},g);
@@ -517,7 +518,14 @@ const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repa
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
 const NAMES=['Rook','Havoc','Mira','Brick','Juno','Vex','Ox','Talon','Sable','Kite'];
 const PERS=['aggressive','defensive','opportunist','clean'];
-const DIFF=[{n:'Easy',re:.6,sp:.13,er:5,sm:.88},{n:'Normal',re:.35,sp:.065,er:3,sm:.96},{n:'Hard',re:.15,sp:.03,er:1.2,sm:1.02}];
+/* ---------- AI difficulty ----------
+   sk = skill 0..1 (how smart the AI drives and fights; aiSkill derives the knobs), sm = top-speed factor (kept apart so
+   smarter never just means faster), sc = chance each AI takes shortcuts, up / lv = [min,max] upgrade count / level.
+   Each cup further down the list adds CUPSK skill on top of the chosen difficulty. */
+const CUPSK=.05,SHARP=.65;
+// skill -> re reaction s, sp aim error, er lane wobble m, bk corner braking, lk hazard look-ahead, wa / lt item waste / hesitation
+function aiSkill(d,sk){sk=clamp(sk,0,1);return{...d,sk,re:.75-.75*sk,sp:.16-.16*sk,er:6.3-6.3*sk,bk:1-.5*sk,lk:.6+.8*sk,wa:Math.max(0,.35-sk)*.8,lt:Math.min(1,.4+1.2*sk)}}
+const DIFF=[{n:'Easy',sk:.2,sm:.88,sc:0,up:[0,1],lv:[1,1]},{n:'Normal',sk:.5,sm:.96,sc:.3,up:[1,2],lv:[1,2]},{n:'Hard',sk:.8,sm:1.02,sc:.6,up:[2,3],lv:[2,4]}].map(d=>aiSkill(d,d.sk));
 const N=400,RW=7,PTS=[10,8,6,5,4,3,2,1],PRIZE=[700,500,350,250,180,120,90,60];
 /* ---------- progression: payout bonuses, XP & ranks, medals, cup trophies, daily contracts ---------- */
 // cash on top of PRIZE (+60/kill, x1.5 in a cup): bonuses, contracts and rank bonuses add roughly a third to typical income
@@ -1620,11 +1628,11 @@ function startRace(cfg){
  cfg.p.forEach((ci,k)=>{const l0=LO(TANKS[ci].id),lo=k?{...l0,p:'#3f8fd2',d:'band',dm:0,dc:null}:l0,t=newTank(ci,{col:lo.p,decal:lo.d,lo,name:k?'Player 2':'Player 1',pi:k,up:true});tanks.push(t);hum.push(t)});
  const nai=['trial','free','tut'].includes(cfg.mode)?0:cfg.ai,used=new Set();
  const RV=cfg.mode=='rival'?RIVALS[cfg.rv]:null,pack=RV?RVPACK:NAMES;
- if(RV){const u=aiUp(2);for(const k in u)u[k]=Math.min(5,u[k]+RV.b);const d={...DIFF[RV.di],sm:DIFF[RV.di].sm+RV.b*.045,er:DIFF[RV.di].er*(1-RV.b*.2)},t=newTank(tkIdx(RV.tk),{col:RV.p,decal:RV.d,u,name:RV.n,
+ if(RV){const u=aiUp(2,SLOTS);for(const k in u)u[k]=Math.min(5,u[k]+RV.b);const d=aiSkill({...DIFF[RV.di],sm:DIFF[RV.di].sm+RV.b*.045},DIFF[RV.di].sk+RV.b*.04),t=newTank(tkIdx(RV.tk),{col:RV.p,decal:RV.d,u,name:RV.n,
   ai:{pers:RV.pers,d,tm:0,lane:rnd(-2,2),wf:rnd(.2,.4),ph:rnd(0,6),useSc:true,inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-.5,.5)}});t.rival=1;
   const mk=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0xe7466a}));mk.position.y=4.4;t.g.add(mk);t.rvM=mk;tanks.push(t)}
- const t0=Math.floor(Math.random()*TANKS.length);for(let k=RV?1:0;k<nai;k++){const ci=(t0+k)%TANKS.length,d=DIFF[cfg.diff];tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u:aiUp(cfg.diff),name:pack[(k+(cfg.seed||0))%pack.length],
-  ai:{pers:PERS[k%4],d,tm:0,lane:rnd(-3,3),wf:rnd(.2,.5),ph:rnd(0,6),useSc:Math.random()<(k%4==0?.6:.3),inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-1,1)}}))}
+ const aiD=aiSkill(DIFF[cfg.diff],DIFF[cfg.diff].sk+cupLvl(cfg.cup)*CUPSK),t0=Math.floor(Math.random()*TANKS.length);for(let k=RV?1:0;k<nai;k++){const ci=(t0+k)%TANKS.length,d=aiD;tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u:aiUp(cfg.diff),name:pack[(k+(cfg.seed||0))%pack.length],
+  ai:{pers:PERS[k%4],d,tm:0,lane:rnd(-3,3),wf:rnd(.2,.5),ph:rnd(0,6),useSc:Math.random()<d.sc,inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-1,1)}}))}
  // grid: player(s) start mid-pack
  const order=[...tanks.slice(hum.length)];order.splice(Math.min(order.length,Math.floor(order.length/2)),0,...hum);
  if(RV)order.unshift(...order.splice(order.findIndex(t=>t.rival),1));
@@ -1707,7 +1715,7 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
   if(k<L){tx=A.x+ux*k+uz*lo;tz=A.z+uz*k-ux*lo}else{tx=e.x+SM[sb].tx*(k-L+4);tz=e.z+SM[sb].tz*(k-L+4)}if(d<6||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
  if(a.pers=='opportunist'&&!t.item&&!a.inSc){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
  const diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h),I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
- const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*(1-clamp(c*.75,0,.55))*(t.fin?.6:1);
+ const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*(1-clamp(c*a.d.bk,0,.55))*(t.fin?.6:1);
  I.th=sF<vt?1:sF>vt+4?-.6:.2;if(Math.abs(diff)>1.3)I.th=.35;
  a.wait=0;for(const c of TR.stops){const g=(c.i-t.idx+N)%N;if(c.warn&&g>1&&g<c.r){a.wait=1;I.th=sF>.5?-1:0}}
  // stuck
@@ -1721,8 +1729,13 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
    if(a.pers=='aggressive'&&o==leader)w*=.3;if(G.bty?.t==o&&!G.bty.hide)w*=BTY.ai;if(a.pers=='defensive'&&fw>0)continue;if(a.pers=='clean'&&(fw<.9||d>45))continue;if(fw<0)w*=1.6;
    if(w<best){best=w;a.tgt=o}}
   // items
-  const it=t.item;if(it){const behind=G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<30&&o.score<t.score);
-   if(it=='repair'?t.hp<t.st.arm*.55:it=='mine'||it=='smoke'?behind:it=='shield'?t.hp<t.st.arm*.6:it=='emp'?G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<35):it=='homing'?!!a.tgt:it=='betty'?G.tanks.some(o=>o!=t&&!(o.dead>0)&&Math.hypot(o.x-t.x,o.z-t.z)<25&&(o.x-t.x)*Math.sin(t.h)+(o.z-t.z)*Math.cos(t.h)<0):it=='harpoon'?!!hookTarget(t):it=='anvil'?!!anvilTarget(t):it=='crate'?!!crateTarget(t):1)I.item=1}}
+  // item judgement by skill: low skill hesitates (lt) and sometimes wastes an item (wa); sharp AI saves repair / shield for
+  // real danger and lays mines only with a rival tight on its tail, in line with its track
+  const it=t.item;if(it){const D=a.d,sharp=D.sk>=SHARP,behind=G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<30&&o.score<t.score),
+    tail=G.tanks.some(o=>{if(o==t||o.dead>0||o.score>=t.score)return 0;const dx=o.x-t.x,dz=o.z-t.z;return Math.hypot(dx,dz)<16&&Math.abs(dx*Math.cos(t.h)-dz*Math.sin(t.h))<4}),
+    foe=G.tanks.some(o=>o!=t&&!(o.dead>0)&&Math.hypot(o.x-t.x,o.z-t.z)<35);
+   if(Math.random()<D.wa)I.item=1;
+   else if(Math.random()<D.lt&&(it=='repair'?t.hp<t.st.arm*(sharp?.35:.55):it=='mine'?(sharp?tail:behind):it=='smoke'?behind:it=='shield'?t.hp<t.st.arm*(sharp?.45:.6)&&(!sharp||foe):it=='emp'?G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<35):it=='homing'?!!a.tgt:it=='betty'?G.tanks.some(o=>o!=t&&!(o.dead>0)&&Math.hypot(o.x-t.x,o.z-t.z)<25&&(o.x-t.x)*Math.sin(t.h)+(o.z-t.z)*Math.cos(t.h)<0):it=='harpoon'?!!hookTarget(t):it=='anvil'?!!anvilTarget(t):it=='crate'?!!crateTarget(t):1))I.item=1}}
  I.aim=null;I.fire=0;
  if(a.tgt){const o=a.tgt,d=Math.hypot(o.x-t.x,o.z-t.z),lead=d/t.st.sp;I.aim=Math.atan2(o.x+o.vx*lead-t.x,o.z+o.vz*lead-t.z)+a.er*a.d.sp;
   if(Math.abs(wrapA(I.aim-t.tw))<(t.st.flame?FL.cone+1.5/Math.max(d,1):t.st.fix?.12:.06)&&t.heat<t.st.heat*.7){I.fire=1;a.er=rnd(-1,1)}}else I.aim=t.h}
@@ -2061,8 +2074,8 @@ function fallenTrees(at){TR.blk=[...(TR.rail?TR.yb:[])];const bark=0x5a4330,vm=m
 // AI lane choice near obstacles: line up in the open lane before a fallen tree (aim just short of the trunk, then just past
 // it, so the steering line never cuts across it), and give an animal on the road a wide berth. Returns {o: offset, i: target index}
 function aiDodge(t,off,look){let i;for(const b of [...TR.blk||[]].sort((p,q)=>(q.i-t.idx+N)%N-(p.i-t.idx+N)%N)){const g=(b.i+2-t.idx+N)%N;if(g>=48)continue;if(off>b.a-3&&off<b.b+3)off=b.o;if(g<=look+3){off=b.o;i=(b.i+(g>8?-1:5)+N)%N}}
- for(const q of BARS){if(!q.b.on)continue;const g=(q.i-t.idx+N)%N;if(g<16&&Math.abs(off-q.lat)<3.4)off=clamp(q.lat+(off<q.lat?-3.6:3.6),-RW+1.5,RW-1.5)}
- for(const a of G.anim||[]){if(Math.abs(a.lat)>RW+2)continue;const g=(a.i-t.idx+N)%N;if(g<10&&Math.abs(off-a.lat)<4)off=clamp(a.lat+(off<a.lat?-4:4),-RW+1.5,RW-1.5)}return{o:off,i}}
+ for(const q of BARS){if(!q.b.on)continue;const g=(q.i-t.idx+N)%N;if(g<16*t.ai.d.lk&&Math.abs(off-q.lat)<3.4)off=clamp(q.lat+(off<q.lat?-3.6:3.6),-RW+1.5,RW-1.5)}
+ for(const a of G.anim||[]){if(Math.abs(a.lat)>RW+2)continue;const g=(a.i-t.idx+N)%N;if(g<10*t.ai.d.lk&&Math.abs(off-a.lat)<4)off=clamp(a.lat+(off<a.lat?-4:4),-RW+1.5,RW-1.5)}return{o:off,i}}
 /* wildlife (env.animals): now and then a deer, fox or boar wanders across the road ahead of a player. Harmless: a tank
    within `near` m makes it bolt away from the tank; it never blocks or hurts anyone and shells fly past it. A spawn needs
    every tank `clear` m away, so one never appears right in front of a fast tank. sp / run = walk / flee speed (m/s). */
@@ -2534,9 +2547,10 @@ $('#contracts').addEventListener('click',e=>{const b=e.target.closest('[data-cl]
 function opts(el,items,cur,cb,dis){const e=$(el);e.innerHTML=items.map((l,i)=>`<button class="opt ${i==cur?'sel':''}" ${dis&&dis(i)?'disabled':''} data-i=${i}>${l}</button>`).join('');e.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;sfx('sel');cb(+b.dataset.i);renderSetup();$(`${el} [data-i="${b.dataset.i}"]`)?.focus()}}
 // cup picker: one card per cup with its symbol, circuits, trophies per difficulty, and resume / abandon for a cup in progress
 let selCup=CUPS[0].id;
-const troHTML=c=>{const T=S.cups[c.id]||[];return DIFF.map((d,j)=>`<span class="tro ${T[j]==1?'on':''}">${T[j]?'🏆':'·'} ${d.n}: ${T[j]?placeName(T[j]-1):'not won'}</span>`).join(' ')};
+const cupLvl=id=>Math.max(0,CUPS.findIndex(c=>c.id==id)),
+ troHTML=c=>{const T=S.cups[c.id]||[];return DIFF.map((d,j)=>`<span class="tro ${T[j]==1?'on':''}">${T[j]?'🏆':'·'} ${d.n}: ${T[j]?placeName(T[j]-1):'not won'}</span>`).join(' ')};
 function cupsRender(){$('#cupList').innerHTML=CUPS.map(c=>{const run=S.cupRun[c.id];
- return`<div class=cup style="--c:${c.col}"><div class=ci><h3>${c.n}</h3><small>${c.r.map(cupName).join(' · ')}</small><p class=tros>${troHTML(c)}</p>
+ return`<div class=cup style="--c:${c.col}"><div class=ci><h3>${c.n}${cupLvl(c.id)?` <small class=aiT title="Smarter AI: +${cupLvl(c.id)} over the chosen difficulty">AI +${cupLvl(c.id)}</small>`:''}</h3><small>${c.r.map(cupName).join(' · ')}</small><p class=tros>${troHTML(c)}</p>
   <div class=row>${run?`<button class=pri data-cup=${c.id} data-act=resume>Resume: race ${run.champ.i+1} of ${c.r.length} (${DIFF[run.diff].n})</button><button data-cup=${c.id} data-act=abandon>Abandon</button>`:`<button class=pri data-cup=${c.id} data-act=enter>Enter</button>`}</div></div>
   <button class=emb aria-label="${c.n} briefing" aria-describedby=tip-${c.id} aria-expanded=false>${cupIco(c,76)}</button><div class=tip role=tooltip id=tip-${c.id}><b>Briefing · ${c.n}</b>${c.d}</div></div>`}).join('')}
 // briefing: hover (mouse) or tap / click the emblem; tapping anywhere else closes it
