@@ -216,7 +216,7 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
  .hub{max-width:none;padding:14px 16px 12px}.hub h1{font-size:28px}.hub .sub{font-size:11px}.hubTop{margin-bottom:8px}
  .tiles{grid-template-columns:repeat(8,1fr);gap:6px}.tile{min-height:70px;padding:8px;gap:2px}.tile small{display:none}.tile b{font-size:11px;letter-spacing:0;overflow-wrap:anywhere}.tile .ico{width:22px;height:22px}
  .tile.big{grid-column:span 2;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;min-height:70px}.tile.big .ico{width:26px;height:26px}.tile.big b{font-size:16px}
- .hubT .tile b{font-size:10.5px;overflow-wrap:normal;white-space:nowrap}.hubT .tile.big b{font-size:16px}.subT{grid-template-columns:repeat(3,1fr)}.subT .tile{min-height:64px}.subT .tile small{display:block;font-size:11px}#tdet{grid-template-columns:1fr 1fr}.tkg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+ .hubT{grid-template-columns:repeat(5,1fr)}.hubT .tile b{font-size:10.5px;overflow-wrap:normal;white-space:nowrap}.hubT .tile.big b{font-size:16px}.subT{grid-template-columns:repeat(3,1fr)}.subT .tile{min-height:64px}.subT .tile small{display:block;font-size:11px}#tdet{grid-template-columns:1fr 1fr}.tkg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
  .dock{margin-top:6px}.dock button{flex-direction:row;justify-content:center;min-height:44px;gap:8px}.hubFt{margin-top:6px}
  .hd{padding:12px 16px 8px}.ft{padding:8px 16px}.ftInfo{font-size:12px}.go{min-height:44px}.tcards{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 </style></head><body>
@@ -231,6 +231,7 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 <div id="tutOffer" hidden><p>New to the Circuit? Learn the controls in one short guided lap.</p><div class="row"><button class="pri" data-go="tut">Start tutorial</button><button id="tutNo">No thanks</button></div></div>
 <nav class="tiles hubT">
 <button class="tile big pri" data-go="quick"><svg data-i="flag"></svg><span><b>Quick race</b><small>Pick a circuit and a tank, then go.</small></span></button>
+<button class="tile big dly" data-go="daily"><svg data-i="clock"></svg><span><b id="mDlyT">Daily challenge</b><small id="mDly"></small></span></button>
 <button class="tile" data-go="modes"><svg data-i="modes"></svg><b>Race modes</b><small>Cups, rivals, combat, trials</small></button>
 <button class="tile" data-go="free"><svg data-i="map"></svg><b>Free roam</b><small>Drive and explore</small></button>
 <button class="tile" data-go="tanks"><svg data-i="tank"></svg><b>Tanks</b><small>Your tanks and the garage</small></button>
@@ -342,7 +343,7 @@ const DEF={money:800,up:{eng:0,arm:0,trk:0,can:0,rea:0,slp:0},stats:{hits:0,wins
 let S;try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('ironCircuit1')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 for(const k of['wisp','tempest'])S.tanks.includes(k)||S.tanks.push(k);for(const k of['gale','coast','forest','oval','yard','harbor','grid','caldera'])S.tracks.includes(k)||S.tracks.push(k);
 const save=()=>{try{localStorage.setItem('ironCircuit1',JSON.stringify(S))}catch(e){}};
-for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};S.xp=+S.xp||0;for(const k of['med','tro'])if(typeof S[k]!='object'||!S[k])S[k]={};
+for(const k in DEF.up)S.up[k]??=0;S.stats={...DEF.stats,...S.stats};S.xp=+S.xp||0;if(typeof S.daily!='object'||!S.daily)S.daily={};for(const k of['med','tro'])if(typeof S[k]!='object'||!S[k])S[k]={};
 
 /* ---------- data ---------- */
 /* balance (spd · arm · dps): dps = dmg/rel in a burst; sustained = what heat allows (cooling is 22% of max heat per s).
@@ -447,15 +448,15 @@ const TRACKS=[
 {id:'jungle',name:'Viridian Crossing',road:'dirt',off:'grass',sky:0x9cc7a0,gc:0x3f6b2e,amp:4,can:0,deco:'tree',env:{horizon:{type:'canopy',c:0x2d4a2a,h:45},scatter:[{k:'tree',n:200,min:9,max:280,cl:14,t:[0xffffff,0xc8e0b0]},{k:'palm',n:110,min:9,max:220,cl:10,t:[0xffffff,0xe0f0c0]},{k:'fern',n:280,min:8,max:150,cl:24,sp:14,t:[0xffffff,0xc0d8a0]},{k:'ruin',n:36,min:12,max:200,cl:6,t:[0xffffff,0xd8d8c0]},{k:'bush',n:160,min:8,max:180,cl:22,t:[0xffffff,0xc8e0a8]},{k:'mossrock',n:50,min:10,max:200,cl:8,t:[0xffffff,0xd8e0c8]},{k:'log',n:30,min:9,max:120,cl:8,t:[0xffffff]},{k:'flowers',n:140,min:9,max:160,cl:20,sp:10,t:[0xffffff]},{k:'mushroom',n:60,min:9,max:140,cl:14,sp:8,t:[0xffffff]}],trackside:{bar:'logs',stands:0x5a7a3a,signs:1},decals:[{k:'puddle',n:50},{k:'leaves',n:70}],landmarks:[{k:'zig',i:150,s:-1,d:60,c:0x9a9a80},{k:'falls',i:260,s:1,d:55,c:0x6a6a5a},{k:'plane',i:360,s:-1,d:45,c:0x5a6a4a},{k:'camp',i:60,s:1,d:40,c:0x6a7a4a}],ambient:[{fx:'birds',n:12,c:0x1a1a1a},{fx:'leaves',r:6,c:[0x5a7a2a,0x8a7a2a,0x4a6a22]}],weather:{type:'rain',r:220},sound:{type:'insects',vol:.035},rut:[0x2a1a0a,.2]},bridge:200,
  pts:[[0,-220],[180,-200],[240,-60],[140,0],[230,90],[180,220],[30,170],[-60,230],[-210,190],[-160,60],[-240,-40],[-190,-190]],
  sc:[90,124],ramps:[40,300],patch:[[70,2,9,'mud'],[320,-3,9,'mud'],[250,2,5.5,'puddle']],rocks:[]},
-{id:'gale',name:'Gale Pass',road:'asphalt',off:'snow',gc:0xe8edf2,amp:2,pu:1,os:.3,lat:.45,gd:26,fall:1,wind:{a:Math.PI,f:6,per:10},flags:26,
+{id:'gale',name:'Gale Pass',sc:[1.12,3.23],road:'asphalt',off:'snow',gc:0xe8edf2,amp:2,pu:1,os:.3,lat:.45,gd:26,fall:1,wind:{a:Math.PI,f:6,per:10},flags:26,
  env:{horizon:{type:'peaks',c:0x7d8ea6,h:160},scatter:[{k:'bentpine',n:240,min:10,max:220,cl:16,t:[0xffffff,0xd0e0d8]},{k:'boulder',n:80,min:10,max:250,cl:10,t:[0xffffff,0xd8dce4]},{k:'drift',n:70,min:9,max:140,cl:12,t:[0xffffff]},{k:'deadtree',n:24,min:12,max:200,cl:5,t:[0xe0e0e8]},{k:'rockpile',n:80,min:9,max:200,cl:12,t:[0xc8ccd2,0xb8bcc4]},{k:'cairn',n:40,min:10,max:200,cl:10,t:[0xc8ccd2,0xb8bcc4]}],trackside:{bar:'rail',stands:0x3a6a9a,signs:2},decals:[{k:'scree',n:60},{k:'drift',n:40}],landmarks:[{k:'station',i:16.5,s:-1,d:40,c:0xc8402e},{k:'sock',i:23.6,s:1,d:22,c:0x777777},{k:'dome',i:5,s:1,d:50,c:0xf0f4f8},{k:'mast',i:10.5,s:1,d:40,c:0x9aa0a8}],ambient:[{fx:'cloud',n:10},{fx:'dust',r:3,c:0xffffff}],weather:{type:'snow',r:35},sound:{type:'wind',vol:.1},rut:[0x3a4652,.18]},
  pts:[[-120,220,0],[30,225,1],[150,205,4],[215,160,7],[170,120,10],[60,115,14],[10,90,16],[60,60,19],[170,55,23],[225,25,26],[180,-10,29],[70,-15,33],[20,-45,36],[70,-80,40],[180,-90,44],[235,-140,47],[190,-205,50],[80,-230,53],[-30,-225,54],[-130,-215,52],[-210,-170,50],[-240,-90,44],[-235,10,30],[-220,110,14],[-200,190,4]],
  ramps:[22.5],patch:[[16.5,2,7,'ice'],[19.2,-2,7,'ice'],[23.6,0,8,'ice']],rocks:[22.2],span:[[17.55,18.35,'rope']],cover:[[19.55,20.45,'tunnel'],[20.95,21.5,'over']],cl:[[15.6,19.5,-1.5]]},
-{id:'coast',name:'Tidebreak Coast',road:'wetsand',off:'sand',gc:0xe6cfa0,amp:1.2,pu:1,os:.09,lat:.06,gd:3.4,fall:1,sea:0,tide:.3,
+{id:'coast',name:'Tidebreak Coast',sc:[13.45,15.33],road:'wetsand',off:'sand',gc:0xe6cfa0,amp:1.2,pu:1,os:.09,lat:.06,gd:3.4,fall:1,sea:0,tide:.3,
  env:{horizon:{type:'isles',c:0x5e6e7c,h:40},scatter:[{k:'palm',n:120,min:10,max:160,cl:12,t:[0xffffff,0xe0f0c0]},{k:'dgrass',n:260,min:9,max:200,cl:22,sp:14,t:[0xffffff,0xd8d0a0]},{k:'dwood',n:40,min:9,max:60,cl:0,z:'shore',t:[0xffffff,0xd8d0c8]},{k:'tiderock',n:40,min:12,max:120,cl:8,z:'shore',t:[0xffffff,0xd0c8c0]},{k:'hut',n:16,min:14,max:40,cl:0,z:'land',t:[0xf4a8a0,0xa8d0f0,0xf4e0a0,0xb0e8c8]},{k:'buoy',n:24,min:30,max:200,cl:4,z:'sea',t:[0xffffff,0xffd0c0]},{k:'bush',n:60,min:12,max:140,cl:10,z:'land',t:[0xc8d8a0,0xb8c890]},{k:'rockpile',n:40,min:10,max:150,cl:8,z:'land',t:[0xd8c8a8,0xc8b898]},{k:'parasol',n:30,min:12,max:70,cl:6,sp:12,z:'land',t:[0xe8574a,0x4aa0e8,0xf2c43a,0x5ec2b7]}],trackside:{bar:'logs',stands:0xd86a4a,signs:1},decals:[{k:'sand',n:60},{k:'puddle',n:24}],landmarks:[{k:'lighthouse',i:16.6,s:0,d:24,c:0xf2f0ea},{k:'bunkers',i:13.2,s:-1,d:30,c:0x9a978e},{k:'boat',i:5.5,s:-1,d:34,c:0x3a6a8a}],ambient:[{fx:'birds',n:14,c:0xf4f4f4},{fx:'dust',r:2,c:0xe8d0a0}],weather:null,sound:{type:'surf',vol:.08},rut:[0x5a4630,.2]},
  pts:[[205,-60,10],[215,20,8],[195,100,4],[130,150,1.2],[40,165,.8],[-30,175,.7],[-100,180,.7],[-170,165,.8],[-235,120,1.2],[-245,40,1.4],[-200,-20,.6],[-120,-60,-.55],[-40,-70,-.5],[30,-110,3],[60,-170,5],[140,-200,8],[200,-150,10]],
  ramps:[13.8],patch:[],rocks:[],span:[[5.15,5.95,'pier']],cl:[[0.2,2.5,-1],[2.6,8.7,-.13],[10.3,12.4,-.035,1]]},
-{id:'forest',name:'Timberline Hollow',road:'dirt',off:'grass',sky:0xb8ccb0,gc:0x4a6a34,amp:6,can:0,deco:'pine',creek:210,falls:[[75,-1,9],[135,1,9],[325,-1,9]],
+{id:'forest',name:'Timberline Hollow',sc:[268,302],road:'dirt',off:'grass',sky:0xb8ccb0,gc:0x4a6a34,amp:6,can:0,deco:'pine',creek:210,falls:[[75,-1,9],[135,1,9],[325,-1,9]],
  env:{horizon:{type:'canopy',c:0x2a4a34,h:60},scatter:[{k:'pine',n:260,min:12,max:34,cl:0,t:[0xffffff,0xc8dcc0,0xa8c4a0]},{k:'oak',n:150,min:12,max:30,cl:0,t:[0xffffff,0xe0e8b0,0xd8c890]},{k:'pine',n:240,min:9,max:280,cl:18,t:[0xffffff,0xc8dcc0]},{k:'oak',n:150,min:9,max:240,cl:16,t:[0xffffff,0xe0e8b0,0xd8c890]},{k:'birch',n:90,min:9,max:200,cl:10,t:[0xffffff]},
   {k:'fern',n:220,min:8,max:140,cl:24,sp:12,t:[0xffffff,0xc0d8a0]},{k:'bush',n:110,min:8,max:160,cl:18,t:[0xffffff,0xd0e0b0]},{k:'tuft',n:180,min:8,max:120,cl:22,sp:12,t:[0xffffff,0xd8d8a0]},
   {k:'mossrock',n:60,min:10,max:200,cl:10,t:[0xffffff,0xd8e0c8]},{k:'log',n:40,min:9,max:140,cl:10,t:[0xffffff]},{k:'stump',n:50,min:9,max:150,cl:10,t:[0xffffff]},{k:'mushroom',n:110,min:9,max:150,cl:20,sp:8,t:[0xffffff]},{k:'flowers',n:80,min:10,max:160,cl:12,sp:10,t:[0xffffff]}],
@@ -467,7 +468,7 @@ const TRACKS=[
  ramps:[40,345],patch:[[190,2,8,'mud'],[290,-3,8,'mud'],[100,2,5,'puddle'],[240,-2,5.5,'puddle']],rocks:[]},
 // rail = main line end points (a timed train runs it; crossings are found where it meets the road);
 // yard = parked cars angled across the road [x, z, side, metres blocked from the edge]
-{id:'yard',name:'Coalgate Junction',road:'asphalt',off:'dirt',sky:0xa8aeb4,gc:0x6a665e,amp:1.5,can:0,deco:'bldg',rail:[[-330,40],[330,40]],yard:[[20,218,1,9],[-50,218,-1,9],[-120,212,1,9]],
+{id:'yard',name:'Coalgate Junction',sc:[212,238],road:'asphalt',off:'dirt',sky:0xa8aeb4,gc:0x6a665e,amp:1.5,can:0,deco:'bldg',rail:[[-330,40],[330,40]],yard:[[20,218,1,9],[-50,218,-1,9],[-120,212,1,9]],
  env:{horizon:{type:'skyline',c:0x4a4e58,h:60},scatter:[{k:'warehouse',n:14,min:24,max:30,cl:0,t:[0xb8a890,0x9aa4ac,0xa86a50,0xc8c0a8]},{k:'cratepile',n:50,min:10,max:120,cl:10,t:[0xffffff,0xc8c0b0]},
   {k:'wreck',n:24,min:10,max:120,cl:6,t:[0xffffff,0x9aa0a8,0xc89070]},{k:'lamp',n:40,min:9,max:10.5,cl:0,t:[0xffffff]},{k:'rubble',n:70,min:10,max:160,cl:10,t:[0xffffff,0xd0c8c0]},
   {k:'tuft',n:160,min:9,max:200,cl:18,sp:12,t:[0xa0a070,0xb8b088]},{k:'bldg',n:40,min:60,max:300,cl:6,t:[0xffffff,0xd8c8b8,0xb8c0c8]},{k:'pallet',n:40,min:10,max:120,cl:10,t:[0xffffff]},{k:'barrels',n:40,min:10,max:140,cl:10,t:[0xffffff,0xc8c0b0]},{k:'cone',n:30,min:9.5,max:12,cl:0,t:[0xffffff]}],
@@ -478,7 +479,7 @@ const TRACKS=[
  ramps:[],patch:[[200,2,6,'oil'],[80,-2,5,'oil'],[300,2,5.5,'puddle'],[360,-3,5,'puddle']],rocks:[]},
 // hb = harbour: basin beyond z>q, canal |x-cx|<cw (drawbridges where the road meets it), dk = x-range of the dock run (sea wall
 // a few metres off the road, dense buildings inland); cranes = [x, z, side] swinging loads (side 1 = outer, -1 = inner)
-{id:'harbor',name:'Blackwater Harbor',road:'asphalt',off:'asphalt',sky:0x1a2438,gc:0x44464c,amp:.3,can:0,deco:'lamp',sea:-2,tide:0,fall:1,hb:{q:211,cx:40,cw:10,dk:[-190,140]},cranes:[[-110,198,-1],[130,-207,1]],
+{id:'harbor',name:'Blackwater Harbor',sc:[354,388],road:'asphalt',off:'asphalt',sky:0x1a2438,gc:0x44464c,amp:.3,can:0,deco:'lamp',sea:-2,tide:0,fall:1,hb:{q:211,cx:40,cw:10,dk:[-190,140]},cranes:[[-110,198,-1],[130,-207,1]],
  env:{horizon:{type:'skyline',c:0x10141c,h:55},scatter:[{k:'cstack',n:40,min:13,max:90,cl:8,sp:10,t:[0xffffff]},{k:'cstack',n:40,min:13,max:90,cl:8,sp:10,t:[0xffffff]},{k:'cstack',n:40,min:13,max:120,cl:8,sp:10,t:[0xffffff]},
   {k:'lamp',n:60,min:9,max:10.5,cl:0,t:[0xffffff]},{k:'warehouse',n:12,min:24,max:27,cl:0,z:'dock',t:[0x8a8478,0x6a7480,0x7a4a3a]},{k:'bldg',n:60,min:20,max:48,cl:0,z:'dock',t:[0x9a9aa0,0xa89880,0x8a909a]},{k:'warehouse',n:6,min:26,max:34,cl:0,t:[0x8a8478,0x6a7480]},{k:'cratepile',n:30,min:10,max:100,cl:8,t:[0xffffff,0xc8c0b0]},{k:'bldg',n:40,min:60,max:300,cl:6,t:[0x8a8a90,0x9a9080]},{k:'barrels',n:40,min:10,max:120,cl:10,t:[0xffffff,0xb8c0c8]},{k:'pallet',n:30,min:10,max:100,cl:8,t:[0xffffff]},{k:'cone',n:20,min:9.5,max:12,cl:0,t:[0xffffff]}],
   trackside:{bar:'jersey',stands:0x2a3a5a,signs:0},decals:[{k:'crack',n:40},{k:'puddle',n:40}],
@@ -487,7 +488,7 @@ const TRACKS=[
  pts:[[150,195],[40,198],[-80,195],[-185,180],[-225,110],[-200,30],[-120,0],[-60,-40],[-110,-110],[-205,-160],[-150,-218],[-40,-205],[60,-210],[170,-200],[225,-120],[190,-40],[120,0],[200,60],[230,140]],
  ramps:[],patch:[[170,2,6,'oil'],[250,-2,5,'oil'],[330,-2,6,'puddle'],[60,2,5.5,'puddle']],rocks:[]},
 // bobby-pin layout: a gentle straight, a tight closed hairpin, a long wavy return, then a wide flared turn; banked walls throughout
-{id:'grid',name:'Gridline Hairpin',road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,wall:10,
+{id:'grid',name:'Gridline Hairpin',sc:[332,372],road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
   {k:'pylon',n:40,min:14,max:15,cl:0,t:[0xffffff]},{k:'pylon',n:40,min:30,max:240,cl:8,t:[0xffffff,0xff8ae0]},{k:'ring',n:16,min:22,max:220,cl:6,t:[0xffffff]}],
   trackside:{bar:'jersey',stands:0x1a6a8a,signs:0},decals:[],
@@ -496,7 +497,7 @@ const TRACKS=[
  pts:[[-180,-62],[-120,-60],[-60,-58],[0,-55],[60,-53],[120,-51],[180,-49],[239,-42],[263,0],[239,42],[170,60],[125,84],[80,66],[35,38],[-10,49],[-55,80],[-100,76],[-145,44],[-188,50],[-232,36],[-258,-6],[-240,-46],[-205,-62]],
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
-{id:'caldera',name:'Cinder Caldera',road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
+{id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
  env:{horizon:{type:'peaks',c:0x2a1c1a,h:120},scatter:[{k:'spire',n:30,min:35,max:280,cl:6,t:[0x5a4a48,0x4a3a38]},{k:'rockpile',n:140,min:9,max:220,cl:16,t:[0x6a6460,0x5a5450]},
   {k:'deadtree',n:50,min:10,max:200,cl:8,t:[0x505050,0x3a3a3a]},{k:'rubble',n:60,min:10,max:160,cl:10,t:[0x7a706a,0x5a5450]},{k:'shrub',n:80,min:9,max:140,cl:12,t:[0x8a8a6a,0x7a7058]},{k:'crystal',n:70,min:10,max:220,cl:12,sp:12,t:[0xffffff]},{k:'cairn',n:20,min:12,max:180,cl:6,t:[0x5a5450]}],
   trackside:{bar:'tires',stands:0x8a3a2a,signs:2},decals:[{k:'scorch',n:50},{k:'crack',n:40}],
@@ -947,7 +948,7 @@ function inPatch(p,x,z,m=0){if(p.t=='burnt')return 0;const dx=x-p.x,dz=z-p.z,d2=
 function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
  if(TR.gz&&d<RW&&TR.gz[idxAt(x,z)])return'wood';
  if(TR.sea!=null){const h=H(x,z);if(h<TR.seaL-.05)return'water';if(h<TR.seaL+.6)s='wetsand'}
- if(TR.scS){const [a,b]=TR.scS;if(segD(x,z,a,b)<4.5)s='dirt'}
+ if(TR.scS){const [a,b]=TR.scS;if(segD(x,z,a,b)<SCW)s='dirt'}
  for(const p of TR.pt)if(inPatch(p,x,z))s=p.t;
  if(bridge&&!bridge.down&&d<RW&&Math.abs(idxAt(x,z)-TR.bridge)<5)s='asphalt';
  if(TR.creek!=null){const c=SM[TR.creek],a=Math.abs((x-c.x)*c.tx+(z-c.z)*c.tz);if(d<RW+1&&a<7&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<RW+2)return'wood';if(a<CRK.ww&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<CRK.l)s='water'}
@@ -956,7 +957,7 @@ function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
 const CRK={w:6.5,dp:2.6,l:80,ww:3.5};
 // off the road (and off any shortcut strip, deck or bridge) a tank tops out at OFFK of its on-road speed
 // harbour dock district: inland of the dock run (between the road and the infield)
-const inDock=(x,z)=>{const b=TR.hb;return b&&x>b.dk[0]&&x<b.dk[1]&&z>130&&z<b.q-20},OFFK=.67,offRoad=(x,z,d,sf)=>d>=RW&&sf!='wood'&&!(TR.scS&&segD(x,z,...TR.scS)<4.5);
+const inDock=(x,z)=>{const b=TR.hb;return b&&x>b.dk[0]&&x<b.dk[1]&&z>130&&z<b.q-20},OFFK=.67,offRoad=(x,z,d,sf)=>d>=RW&&sf!='wood'&&!(TR.scS&&segD(x,z,...TR.scS)<SCW);
 function segD(x,z,a,b){const dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)}
 function inst(geo,mat,list){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{Q.setFromAxisAngle(UP,o.r||0);M4.compose(V.set(o.x,o.y,o.z),Q,SC.set(o.sx,o.sy,o.sz));m.setMatrixAt(i,M4)});m.castShadow=S.q>0;return m}
 
@@ -1228,15 +1229,25 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.road=='asphalt'){const km=mL(0xffffff,{map:kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
  {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const g=new THREE.PlaneGeometry(RW*2,2.6,14,2).rotateX(-Math.PI/2).rotateY(s.a),pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.16);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
- // shortcut strip
- if(TR.scS){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/1.5),dx=(b.x-a.x)/L,dz=(b.z-a.z)/L,v=[],uv=[],ix=[],W=6;
-  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const o=-4.5+9*j/W,x=a.x+dx*L*i/n+dz*o,z=a.z+dz*L*i/n-dx*o;v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:.14),z);uv.push(j/W,L*i/n/20)}
+ // shortcut strip: a narrow dirt cut lined with rocks (concrete blocks on city tracks), hazard posts at the mouth,
+ // a breakable fence, explosive barrels to weave past and a mud patch
+ if(TR.scS){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/1.5),dx=(b.x-a.x)/L,dz=(b.z-a.z)/L,v=[],uv=[],ix=[],W=6,pt=(f,o)=>({x:a.x+dx*L*f+dz*o,z:a.z+dz*L*f-dx*o});
+  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const o=-SCW+2*SCW*j/W,x=a.x+dx*L*i/n+dz*o,z=a.z+dz*L*i/n-dx*o;v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:.14),z);uv.push(j/W,L*i/n/20)}
    if(i<n)for(let j=0;j<W;j++){const k=i*(W+1)+j;ix.push(k,k+1,k+W+1,k+1,k+W+2,k+W+1)}}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));sg.setIndex(ix);sg.computeVertexNormals();
-  world.add(new THREE.Mesh(sg,mL(0xffffff,{map:roadTex('dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3})));
-  // breakable fence across shortcut entrance + mud midway
-  const m={x:lerp(a.x,b.x,.12),z:lerp(a.z,b.z,.12)};for(const o of [-3,0,3])addOb('fence',m.x+dz*o,m.z-dx*o,Math.atan2(dx,dz));
-  TR.pt.push({x:lerp(a.x,b.x,.55),z:lerp(a.z,b.z,.55),r:5,t:'mud'})}
+  const sm=new THREE.Mesh(sg,mL(0xffffff,{map:roadTex('dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3}));sm.receiveShadow=true;world.add(sm);
+  // edging: off the main road only, one piece every 2.4 m on each side
+  const urb=['city','yard','harbor','grid'].includes(TR.id),ed=[[],[]];
+  for(let d=0;d<=L;d+=2.4)for(const sd of[-1,1]){const q=pt(d/L,sd*(SCW+.6));if(distAt(q.x,q.z)<RW+2.5)continue;const k=urb?(Math.round(d/2.4)%2):0,sc=urb?1:rnd(.6,1.1);
+   ed[k].push({x:q.x,y:H(q.x,q.z)+(urb?.3:.1),z:q.z,sx:sc,sy:urb?1:sc*rnd(.6,.9),sz:sc,r:urb?Math.atan2(dx,dz):rnd(0,TAU)})}
+  const eg=urb?box(.7,.6,2):DO(.7),em=urb?[mL(0xc8322a),mL(0xe8e4dc)]:[mL(TR.id=='snow'||TR.id=='gale'?0xb8c0c8:TR.id=='caldera'?0x4a3a34:0x8a7a68,{roughness:1})];
+  ed.forEach((l,k)=>{if(l.length&&em[k])world.add(inst(eg,em[k],l))});
+  // hazard posts either side of the mouth
+  for(const sd of[-1,1]){const q=pt(.07,sd*(SCW+.9)),m=new THREE.Mesh(box(.35,2.4,.35),mL(0xffffff,{map:hazTex()}));m.position.set(q.x,H(q.x,q.z)+1.2,q.z);m.castShadow=S.q>0;world.add(m)}
+  // breakable fence across the mouth, then two explosive barrels on alternate sides, mud between them
+  {const m=pt(.12,0);for(const o of [-2.4,0,2.4])addOb('fence',m.x+dz*o,m.z-dx*o,Math.atan2(dx,dz))}
+  TR.scB=[[.36,SCB],[.74,-SCB]].map(([f,o])=>{const q=pt(f,o);addOb('barrel',q.x,q.z,0);return{f,o,b:obst[obst.length-1]}});
+  TR.pt.push({...pt(.55,0),r:4,t:'mud'})}
  for(const p of TR.pt){const g=patchGeo(p),wet=p.t=='water'||p.t=='puddle',m=new THREE.MeshStandardMaterial({color:SURF[p.t].c,roughness:{water:.08,puddle:.04,oil:.03,ice:.12}[p.t]??.95,metalness:wet||p.t=='ice'?.35:p.t=='oil'?.6:0,transparent:wet||p.t=='oil',opacity:p.t=='oil'?.92:.8,polygonOffset:true,polygonOffsetFactor:-4,flatShading:false});
   p.m=new THREE.Mesh(g,m);world.add(p.m);if(p.t=='oil'){p.gl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5}));p.gl.position.y=.06;p.gl.visible=false;world.add(p.gl)}}
  // ramps
@@ -1312,7 +1323,7 @@ function buildSea(){const n=128,dd=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for
    'float wv=smoothstep(.8,1.,sin(D*22.+tm*1.6))*smoothstep(.5,.06,D)*.75;c=mix(c,vec3(.96,.97,1.),clamp(fo+wv,0.,1.));c+=sk*.22*(vH*5.+.35);gl_FragColor=vec4(c,max(mix(.5,.93,smoothstep(0.,.35,D)),fo));\n#include <fog_fragment>\n}'});
  SEA=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600,[30,60,90][S.q],[30,60,90][S.q]).rotateX(-Math.PI/2),m);SEA.position.y=TR.sea;SEA.renderOrder=1;world.add(SEA)}
 function addOb(t,x,z,r){const y=H(x,z);let m;
- if(t=='crate')m=new THREE.Mesh(box(2,2,2),mL(0xffffff,{map:woodTex()}));else if(t=='barrel')m=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,1.8,10),mL(0xb8322a,{metalness:.5,roughness:.45}));else m=new THREE.Mesh(box(3,1.6,.3),mL(0xd8c8a8,{map:woodTex()}));
+ if(t=='crate')m=new THREE.Mesh(box(2,2,2),mL(0xffffff,{map:woodTex()}));else if(t=='barrel')m=new THREE.Mesh(merge([part(C7(.8,.8,1.8,14),0xb8322a),part(C7(.83,.83,.1,14),0x2a2a2a,0,.5),part(C7(.83,.83,.1,14),0x2a2a2a,0,-.5),part(C7(.82,.82,.34,14),0xf2b31b),part(C7(.6,.6,.04,12),0x3a1a14,0,.91),part(C7(.1,.1,.12,8),0xd8d8d8,.4,.95)]),mL(0xffffff,{vertexColors:true,metalness:.4,roughness:.5}));else m=new THREE.Mesh(box(3,1.6,.3),mL(0xd8c8a8,{map:woodTex()}));
  m.position.set(x,y+(t=='fence'?.8:1),z);m.rotation.y=r;m.castShadow=S.q>0;world.add(m);obst.push({t,x,z,r:t=='fence'?1.7:t=='barrel'?1:1.5,hp:t=='crate'?30:t=='barrel'?10:15,m,on:1})}
 
 /* ---------- tanks ---------- */
@@ -1599,7 +1610,7 @@ function fitCam(c){const sp=G&&G.hum.length>1,a=innerWidth/(sp?2:1)/innerHeight;
 function startRace(cfg){
  if(G)for(const t of G.tanks)scene.remove(t.g);for(const s of shells){s.on=0;s.m.visible=false}for(const p of P)p.l=0;mkA.fill(99);
  if(G?.ghost)scene.remove(G.ghost);G?.ret?.forEach(m=>scene.remove(m));if(G?.fr)scene.remove(G.fr.g);
- buildWorld(cfg.track,cfg.mir);
+ buildWorld(cfg.track,cfg.mir);BARS=[];if(cfg.dly?.tw=='barrels')dlyBarrels();
  const tanks=[],hum=[];
  cfg.p.forEach((ci,k)=>{const l0=LO(TANKS[ci].id),lo=k?{...l0,p:'#3f8fd2',d:'band',dm:0,dc:null}:l0,t=newTank(ci,{col:lo.p,decal:lo.d,lo,name:k?'Player 2':'Player 1',pi:k,up:true});tanks.push(t);hum.push(t)});
  const nai=['trial','free','tut'].includes(cfg.mode)?0:cfg.ai,used=new Set();
@@ -1682,10 +1693,13 @@ function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepa
 /* AI */
 function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(t.fin){a.useSc=0}
- let look=TR.el?Math.max(3,Math.round((12+Math.abs(sF)*.8)/TR.sp)):Math.floor(7+Math.abs(sF)*.35);if(TR.el){const ok=l=>{const q=SM[(t.idx+l)%N];return distAt((t.x+q.x)/2,(t.z+q.z)/2)<RW+3};while(look>4&&!ok(look))look-=2;if(distAt(t.x,t.z)>RW+3.5){a.off=(a.off||0)+dt;if(a.off>3){a.off=0;respawn(t);return}}else a.off=0}
+ let look=TR.el?Math.max(3,Math.round((12+Math.abs(sF)*.8)/TR.sp)):Math.floor(7+Math.abs(sF)*.35);if(TR.el){const ok=l=>{const q=SM[(t.idx+l)%N];return distAt((t.x+q.x)/2,(t.z+q.z)/2)<RW+3};while(look>4&&!ok(look))look-=2;if(distAt(t.x,t.z)>RW+3.5&&!(TR.scS&&segD(t.x,t.z,...TR.scS)<6)){a.off=(a.off||0)+dt;if(a.off>3){a.off=0;respawn(t);return}}else a.off=0}
  const ti=(t.idx+look)%N,s=SM[ti];let off=(a.lane+Math.sin(G.t*a.wf+a.ph)*a.d.er)*(TR.gz&&[0,4,8,12].some(k=>TR.gz[(t.idx+k)%N])?0:1);
  const dj=aiDodge(t,off,look),sj=SM[dj.i??ti];off=dj.o;let tx=sj.x+sj.nx*off,tz=sj.z+sj.nz*off;if(WND.f){const k=WND.f*(t.st.wind||1)*1.2;tx-=WND.x*k;tz-=WND.z*k}
- if(TR.sc&&a.useSc&&!t.fin){const [sa,sb]=TR.sc,r=(t.idx-sa+N)%N;if(r>N-12||r<3)a.inSc=1;if(a.inSc){const e=TR.scS[1],d=Math.hypot(e.x-t.x,e.z-t.z);tx=e.x+SM[sb].tx*12;tz=e.z+SM[sb].tz*12;if(d<10||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
+ if(TR.sc&&a.useSc&&!t.fin){const [sa,sb]=TR.sc,r=(t.idx-sa+N)%N;if(r>N-12||r<3)a.inSc=1;if(a.inSc){// follow the strip: aim 14 m ahead of our spot along it, then on past the exit along the road
+  const [A,e]=TR.scS,L=Math.hypot(e.x-A.x,e.z-A.z),ux=(e.x-A.x)/L,uz=(e.z-A.z)/L,k=Math.max(6,(t.x-A.x)*ux+(t.z-A.z)*uz+14),d=Math.hypot(e.x-t.x,e.z-t.z);
+  let lo=0;for(const q of TR.scB||[])if(q.b.on){const g=q.f*L-(k-14);if(g>-2&&g<24)lo=q.o>0?-SCB-.4:SCB+.4}
+  if(k<L){tx=A.x+ux*k+uz*lo;tz=A.z+uz*k-ux*lo}else{tx=e.x+SM[sb].tx*(k-L+4);tz=e.z+SM[sb].tz*(k-L+4)}if(d<6||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
  if(a.pers=='opportunist'&&!t.item&&!a.inSc){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
  const diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h),I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
  const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*(1-clamp(c*.75,0,.55))*(t.fin?.6:1);
@@ -1779,11 +1793,16 @@ function draft(t,dt){const fx=Math.sin(t.h),fz=Math.cos(t.h);let on=0;
  if(t.draft>.3&&Math.random()<.5*t.draft){const s=Math.random()<.5?-1:1,L=t.st.sz[2]*.6,w=t.st.sz[0]*.7;emit(t.x+fx*L+fz*s*w,t.y+1+Math.random(),t.z+fz*L-fx*s*w,1,{c:0xeaf4ff,v:.2,up:.1,l:.35,s:.35,a:.3});const p=P[pI];p.vx=t.vx-fx*14;p.vz=t.vz-fz*14}
  return t.draft}
 // keep a tank inside the speedway walls: push back, kill the outward speed, scrape or crash
-function wallHit(t){const s=SM[idxAt(t.x,t.z)],sd=(t.x-s.x)*s.nx+(t.z-s.z)*s.nz,lim=TR.wall-.3-t.st.sz[0]/2;if(Math.abs(sd)<=lim)return;
+// SCG = half-width of the wall gap at a shortcut. A tank that leaves through it (t.wo) is kept outside the wall until it comes back in through the gap.
+const SCG=6,SCW=3.5,SCB=1.6; // SCW = half-width of a shortcut strip, SCB = how far its barrels sit off the middle
+function wallHit(t){const s=SM[idxAt(t.x,t.z)],sd=(t.x-s.x)*s.nx+(t.z-s.z)*s.nz,hw=t.st.sz[0]/2,lim=TR.wall-.3-hw;
+ if(TR.scS&&segD(t.x,t.z,...TR.scS)<SCG){t.wo=Math.abs(sd)>TR.wall;return}
+ if(t.wo){const lo=TR.wall+1.1+hw,g=Math.sign(sd);if(Math.abs(sd)>=lo)return;t.x+=s.nx*g*(lo-Math.abs(sd));t.z+=s.nz*g*(lo-Math.abs(sd));const vn=(t.vx*s.nx+t.vz*s.nz)*g;if(vn<0){t.vx-=s.nx*g*vn*1.3;t.vz-=s.nz*g*vn*1.3}return}
+ if(Math.abs(sd)<=lim)return;
  const g=Math.sign(sd),vn=(t.vx*s.nx+t.vz*s.nz)*g;t.x-=s.nx*g*(Math.abs(sd)-lim);t.z-=s.nz*g*(Math.abs(sd)-lim);
  if(vn>0){t.vx-=s.nx*g*vn*1.3;t.vz-=s.nz*g*vn*1.3;t.vx*=.97;t.vz*=.97;if(vn>4)sfx('scrape',t.x,t.z);if(vn>9&&G.t>1){damage(t,vn*.6,null,-s.nx*g,-s.nz*g);sfx('crash',t.x,t.z)}
   if(Math.random()<.5)emit(t.x+s.nx*g*1.5,t.y+.8,t.z+s.nz*g*1.5,2,{c:0xffcc66,v:3,l:.25,s:.5})}}
-function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
+function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.wo=0;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
 function fire(t,home){const st=t.st,s=shells.find(s=>!s.on);if(!s)return;s.fb=0;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;
  Object.assign(s,{on:1,x:t.x+dx*o,z:t.z+dz*o,vx:dx*st.sp,vz:dz*st.sp,o:t,life:st.rng/st.sp,dmg:st.dmg,trav:0,home,close:st.close,rail:!!st.chg});const my=t.y+st.sz[1]+1+(st.hov||0);s.m.visible=true;t.shots++;
  emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(st.fix!=1)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix==1?.05:.25)}
@@ -1831,7 +1850,7 @@ function stepShells(dt){for(const s of shells){if(!s.on)continue;
 // lifetime stats; toast the moment an upgrade unlocks
 function unlockCheck(t){for(const x of UPG)if(!G.ul.includes(x.k)&&upOk(x.k)){G.ul.push(x.k);(G.nu||(G.nu=[])).push(x.n);if(t)toast(t,'Upgrade unlocked: '+x.n);else toastAll('Upgrade unlocked: '+x.n);save()}}
 function statHit(t){S.stats.hits++;unlockCheck(t);const c=ctAdd('hits');if(c)toast(t,'Contract complete: '+c)}
-function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}
+function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}if(G?.cfg.dly?.tw=='glass')dmg*=DLY.glass;
  const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l;
  dmg*=1-(t.st.dr||0);if(t.st.fa&&dot<-.5){dmg*=1-t.st.fa;emit(t.x+fx*2.6,t.y+1.2,t.z+fz*2.6,5,{c:0xffdd88,v:4,l:.2,s:.6})}
  t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,Math.min(.4,.05+dmg*.03));const z=dot>.5?'eng':dot<-.5?'tur':'trk';
@@ -1876,9 +1895,10 @@ function collide(dt){const T=G.tanks;G.bump??={};
   for(const b of obst){if(!b.on)continue;const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz),rr=b.r+ra*.7;if(d>=rr)continue;const sp=Math.hypot(a.vx,a.vz);
    if(sp*a.st.mass>9||b.t=='fence'){hitOb(b,999,a);a.vx*=.82;a.vz*=.82}else{const nx=dx/d,nz=dz/d;a.x=b.x+nx*rr;a.z=b.z+nz*rr}}
   for(const m of G.mines){if(m.arm>0||m.o==a&&m.age<1)continue;if(Math.hypot(m.x-a.x,m.z-a.z)<2.2){m.dead=1;damage(a,32,m.o,0,0);igniteAt(m.x,m.z,m.o,4);a.vy=9;a.y+=.2;emit(m.x,a.y+.5,m.z,30,{c:0xff7733,v:6,up:8,l:.6,s:2});sfx('boomS',m.x,m.z)}}
-  for(const p of pickups){if(p.t>0||a.item)continue;if(Math.hypot(p.x-a.x,p.z-a.z)<2.8){p.t=8;p.m.visible=false;p.f=0;a.item=G.tut?'nitro':PICK[Math.floor(Math.random()*PICK.length)];if(a.pi>=0)sfx('pick')}}
+  for(const p of pickups){if(p.t>0||a.item)continue;if(Math.hypot(p.x-a.x,p.z-a.z)<2.8){p.t=8;p.m.visible=false;p.f=0;a.item=G.tut||G.cfg.dly?.tw=='nitro'?'nitro':PICK[Math.floor(Math.random()*PICK.length)];if(a.pi>=0)sfx('pick')}}
   for(const h of hazR)if(h.b&&Math.hypot(h.b.x-a.x,h.b.z-a.z)<h.b.r+ra*.6&&!h.b.hit?.has(a)){(h.b.hit??=new Set).add(a);damage(a,28,null,h.b.vx,h.b.vz);a.vx+=h.b.vx*.5;a.vz+=h.b.vz*.5;sfx('crash',a.x,a.z)}}}
 function stepWorld(dt){stepFire(dt);
+ for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
  ambStep(dt);aniStep(dt);if(TRAIN)trainStep(dt);if(HARB)harborStep(dt);
@@ -2019,10 +2039,11 @@ function creekBridge(at){const s=SM[TR.creek],wm=mL(0xffffff,{map:woodTex()}),y=
 function speedwayWalls(at){const W=TR.wall,bo=Math.sign(TR.bk.reduce((a,b)=>a+b,0)),cm=mL(0xffffff,{map:wallTex(),side:THREE.DoubleSide}),fm=new THREE.MeshBasicMaterial({color:0x2a2e33,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}),pl=[];
  const strip=(pts,mat)=>{const v=[],uv=[],ix=[];let u=0;pts.forEach((q,k)=>{if(k)u+=Math.hypot(q[0]-pts[k-1][0],q[2]-pts[k-1][2])/4;v.push(...q.slice(0,3),...q.slice(3));uv.push(u,0,u,1);if(k<pts.length-1)ix.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2)});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;world.add(m)};
- for(const sg of[-1,1]){const f=[],b=[],t=[],fe=[];
-  for(let i=0;i<=N;i++){const q=at(i,sg*W),r=at(i,sg*(W+.8)),y=H(q.x,q.z),yr=H(r.x,r.z);f.push([q.x,y-.5,q.z,q.x,y+1.4,q.z]);t.push([q.x,y+1.4,q.z,r.x,y+1.4,r.z]);b.push([r.x,yr-.5,r.z,r.x,y+1.4,r.z]);
+ // the wall opens where a shortcut strip leaves the track (flush ends the current wall run)
+ for(const sg of[-1,1]){let f=[],b=[],t=[],fe=[];const flush=()=>{if(f.length>1){strip(f,cm);strip(t,cm);strip(b,cm);if(fe.length>1)strip(fe,fm)}f=[];b=[];t=[];fe=[]};
+  for(let i=0;i<=N;i++){const q=at(i,sg*W);if(TR.scS&&segD(q.x,q.z,...TR.scS)<SCG){flush();continue}const r=at(i,sg*(W+.8)),y=H(q.x,q.z),yr=H(r.x,r.z);f.push([q.x,y-.5,q.z,q.x,y+1.4,q.z]);t.push([q.x,y+1.4,q.z,r.x,y+1.4,r.z]);b.push([r.x,yr-.5,r.z,r.x,y+1.4,r.z]);
    if(sg==bo){fe.push([r.x,y+1.4,r.z,r.x,y+5,r.z]);if(i%5==0)pl.push({x:r.x,y:y+1.4,z:r.z,sx:1,sy:1,sz:1,r:0})}}
-  strip(f,cm);strip(t,cm);strip(b,cm);if(fe.length)strip(fe,fm)}
+  flush()}
  world.add(inst(C7(.07,.07,3.6,5).translate(0,1.8,0),mL(0x55595e),pl))}
 function fallenTrees(at){TR.blk=[...(TR.rail?TR.yb:[])];const bark=0x5a4330,vm=mL(0xffffff,{vertexColors:true});
  for(const [i,sd,len] of TR.falls||[]){const R=at(i,sd*(RW+3)),T=at(i+2,sd*(RW+3-len)),dx=T.x-R.x,dz=T.z-R.z,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,y=H(R.x,R.z);
@@ -2035,6 +2056,7 @@ function fallenTrees(at){TR.blk=[...(TR.rail?TR.yb:[])];const bark=0x5a4330,vm=m
 // AI lane choice near obstacles: line up in the open lane before a fallen tree (aim just short of the trunk, then just past
 // it, so the steering line never cuts across it), and give an animal on the road a wide berth. Returns {o: offset, i: target index}
 function aiDodge(t,off,look){let i;for(const b of [...TR.blk||[]].sort((p,q)=>(q.i-t.idx+N)%N-(p.i-t.idx+N)%N)){const g=(b.i+2-t.idx+N)%N;if(g>=48)continue;if(off>b.a-3&&off<b.b+3)off=b.o;if(g<=look+3){off=b.o;i=(b.i+(g>8?-1:5)+N)%N}}
+ for(const q of BARS){if(!q.b.on)continue;const g=(q.i-t.idx+N)%N;if(g<16&&Math.abs(off-q.lat)<3.4)off=clamp(q.lat+(off<q.lat?-3.6:3.6),-RW+1.5,RW-1.5)}
  for(const a of G.anim||[]){if(Math.abs(a.lat)>RW+2)continue;const g=(a.i-t.idx+N)%N;if(g<10&&Math.abs(off-a.lat)<4)off=clamp(a.lat+(off<a.lat?-4:4),-RW+1.5,RW-1.5)}return{o:off,i}}
 /* wildlife (env.animals): now and then a deer, fox or boar wanders across the road ahead of a player. Harmless: a tank
    within `near` m makes it bolt away from the tank; it never blocks or hurts anyone and shells fly past it. A spawn needs
@@ -2352,6 +2374,8 @@ function showResults(){const C=G.cfg,ord=raceOrder();
   chH=`<div class="cup rv" style="--c:${v.p}"><span class=rvB style="background:${v.p}">${v.n[0]}</span><div class=ci><h3>${won?`You beat ${v.n}`:`${v.n} beat you`}</h3><p>“${won?v.win:v.lose}”</p></div></div>`;
   if(won&&first&&S.rv<RIVALS.length)btn.push([`Next rival: ${RIVALS[S.rv].n}`,()=>{toMenu();rvRender();show2('rivals')}]);
   btn.push(['Rematch',()=>launch(rvCfg(C.rv))],['Rivals',()=>{toMenu();rvRender();show2('rivals')}],['Main menu',toMenu])}
+ else if(C.dly){const D=S.daily,w=DTW[C.dly.tw];chH=`<h3>Daily challenge · ${w.n}</h3><p>${D.k==C.dly.k&&D.best?`Today's best: P${D.best} · paid ${cash(D.pd||0)} of ${cash(DLY.pay[0])}`:'No finish yet today.'}${D.st>1?` · ${D.st}-day streak`:''}. A new challenge starts at midnight.</p>`;
+  btn.push(['Retry daily',()=>launch(C)],['Main menu',toMenu])}
  else{const nt=(()=>{for(let k=1;k<TRACKS.length;k++){const j=(C.track+k)%TRACKS.length;if(S.tracks.includes(TRACKS[j].id))return j}return C.track})();
   btn.push(['Race again',()=>launch(C)]);if(nt!=C.track)btn.push([`Next track: ${TRACKS[nt].name}`,()=>launch({...C,track:nt,seed:Math.floor(Math.random()*10)})]);
   btn.push(['Garage',()=>{garageBack=Object.assign(()=>{showRes()},{l:'Results'});openGarage()}]);btn.push(['Main menu',toMenu])}
@@ -2363,6 +2387,28 @@ function showResults(){const C=G.cfg,ord=raceOrder();
  const hl=[G.nu&&'New upgrade unlocked: '+G.nu.join(', '),...rw.news.filter(n=>/Promoted|Unlocked|trophy/.test(n)).map(n=>n.replace(/<[^>]+>/g,''))].filter(Boolean);
  if(hl.length){mToast(hl.join(' · '));setTimeout(()=>sfx('rank'),700)}}
 // cash, XP, medals and contracts for player 1; returns {L: payout lines [name,$], news, xp}
+/* ---------- daily challenge: one race a day, the same for the whole day: an unlocked circuit, a loaner tank and a twist.
+   Pay goes by best place today; a better finish later the same day pays the difference. Finishing on consecutive days builds a streak bonus. ---------- */
+const DTW={mir:{n:'Mirror run',d:'The circuit is mirrored'},nitro:{n:'Nitro frenzy',d:'Every item box holds Nitro'},glass:{n:'Glass cannons',d:'Every tank takes 60% more damage'},
+ vet:{n:'Veteran field',d:'Seven hard rivals'},barrels:{n:'Powder keg',d:'Explosive barrels litter the road: dodge them'}},
+ DLY={pay:[1500,1000,700],fin:300,xp:150,streak:100,stMax:7,glass:1.6};
+const dayKey=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// Powder keg twist: KEG.n explosive barrels scattered across the road (not at the start, on decks or by ramps); a blown barrel
+// comes back after KEG.re s once no tank is within 12 m. The AI steers around live ones (aiDodge).
+const KEG={n:26,from:20,to:12,re:12};let BARS=[];
+function dlyBarrels(){for(let k=0;k<KEG.n;k++)for(let tr=0;tr<6;tr++){const i=KEG.from+Math.floor((N-KEG.from-KEG.to)*(k+Math.random()*.7)/KEG.n),lat=rnd(-RW+1.6,RW-1.6),q=SM[i],x=q.x+q.nx*lat,z=q.z+q.nz*lat,sf=surfAt(x,z);
+  if(sf=='water'||sf=='wood'||TR.gz?.[i]||CV?.[i]||TR.ramps.some(r=>Math.abs(r-i)<8))continue;addOb('barrel',x,z,0);BARS.push({i,lat,b:obst[obst.length-1],rt:0});break}}
+function dailyCfg(k=dayKey()){let a=2166136261;for(const c of k)a=Math.imul(a^c.charCodeAt(0),16777619);// FNV-1a of the date seeds a mulberry32 stream
+ const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pick=L=>L[Math.floor(r()*L.length)];r();r();
+ const track=pick(TRACKS.flatMap((t,i)=>S.tracks.includes(t.id)?[i]:[])),tank=Math.floor(r()*TANKS.length),tw=pick(Object.keys(DTW));
+ return{mode:'quick',mir:+(tw=='mir'),track,p:[tank],laps:3,diff:tw=='vet'?2:1,ai:tw=='vet'?7:6,rb:true,seed:Math.floor(r()*10),dly:{k,tw}}}
+// pays the daily on a finish; returns the XP to add
+function dlyPay(c,fin,pi,add){const D=S.daily;if(D.k!=c.k)Object.assign(D,{k:c.k,best:0,pd:0,done:0});if(!fin)return 0;let xp=0;
+ if(!D.best||pi+1<D.best)D.best=pi+1;const v=(DLY.pay[pi]??DLY.fin)-(D.pd||0);if(v>0){add(D.pd?`Daily challenge: improved to P${pi+1}`:`Daily challenge: P${pi+1}`,v);D.pd=(D.pd||0)+v}
+ if(!D.done){D.done=1;xp=DLY.xp;D.st=D.last==dayKey(-1)?(D.st||0)+1:1;D.last=c.k;if(D.st>1)add(`Daily streak: ${D.st} days`,Math.min(D.st,DLY.stMax)*DLY.streak)}return xp}
+function dlyRender(){const c=dailyCfg(),w=DTW[c.dly.tw],D=S.daily,today=D.k==c.dly.k&&D.best;
+ $('#mDlyT').innerHTML='Daily challenge'+(today?` <span class=badge>P${D.best}</span>`:' <span class=badge>New</span>');
+ $('#mDly').textContent=`${TRACKS[c.track].name} · ${TANKS[c.p[0]].name} · ${w.n}: ${w.d}`}
 function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.champ:1,add=(n,v)=>{if(v>0){L.push([n,v]);S.money+=v}};let xp=Math.round(p.odo/XPV.m);
  if(C.mode=='trial'){if(G.recB)L.push(['New lap record (paid on the lap)',G.recB]);xp+=(G.ttL||0)*XPV.lap;medalAward('trial',TR.key,ttTier(TR.id,p.best),news)}
  else{const fin=!!p.fin,won=pi==0,clean=fin&&p.dmgT<=0,cb=fin&&p.grid-(pi+1)>=3,fl=isFinite(p.best)&&G.tanks.every(o=>o==p||!(o.best<=p.best));
@@ -2371,6 +2417,7 @@ function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.
   if(won&&!S.stats.winsByTrack[TR.id])add('First win on this circuit',PAY.first);
   if(won&&fl&&!S.tanks.includes('rabbit')){S.tanks.push('rabbit');news.push('🔓 Unlocked new tank: <b>Jack Rabbit</b> (pick it in the Garage)')}
   xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode]){const tier=p.fin&&pi<3?3-pi:0,n0=news.length;medalAward(C.mode,TR.key,tier,news);if(tier){S.mc??={g:0,s:0,b:0};const k='bsg'[tier-1];S.mc[k]=(S.mc[k]||0)+1;if(news.length==n0)news.push(`${mdl(tier)} <b>${MEDAL[tier]} medal</b> (${S.mc[k]} total)`)}}
+  if(C.dly)xp+=dlyPay(C.dly,fin,pi,add);
   for(const [k,n] of[['fin',+fin],['win',+won],['winC',+(won&&C.mode=='combat')],['kills',p.kills],['pod',+(pi<3)],['clean',+clean],['flap',+fl]]){const c=ctAdd(k,n);if(c)news.push(`Contract complete: <b>${c}</b> (claim it from the main menu)`)}}
  const [rb]=addXP(xp,news);if(rb)L.push(['Promotion bonus',rb]);return{L,news,xp}}
 // end of a cup: trophy (best placing per cup); first win pays a bonus and unlocks the cup's exclusive cosmetic
@@ -2390,8 +2437,8 @@ let mode='quick',mir=0,selTrack=0,selTank=[tkIdx(S.lastTank),0],laps=3,diff=1,ai
 function show2(id){if($('#touch')){$('#touch').hidden=!(TOUCH&&G&&!id);resetSticks()}$('#tut').hidden=!(G?.tut&&!id);$$('.ov').forEach(o=>o.classList.toggle('on',o.id==id));ST.on=id=='garage'||id=='shop';$('#stage').hidden=!ST.on;if(!ST.on){ST.try=null;ST.ptr={};ST.pd=0}$('#money').textContent=`Bank: ${cash(S.money)}`;if(id=='main')mainRender();if(id&&!TOUCH)$(`#${id} .pri`)?.focus({preventScroll:true})}
 function toMenu(){if(G){G.bettys.forEach(killBetty);G.anvils.forEach(killAnvil);G.crates.forEach(killCrate);G.bolts.forEach(killBolt);G.hooks.forEach(k=>killHook(k));G.ret?.forEach(m=>scene.remove(m));for(const t of G.tanks)scene.remove(t.g);if(G.ghost)scene.remove(G.ghost);if(G.fr)scene.remove(G.fr.g);for(const s of shells){s.on=0;s.m.visible=false}}G=null;$('#hudwrap').innerHTML='';ambStop();playSong('menu');
  buildWorld(0);show2('main')}
-function launch(cfg){startRace(cfg)}
-function mainRender(){const mc=S.mc||{};$('#mMed').innerHTML=[[3,'g'],[2,'s'],[1,'b']].map(([t,k])=>`<span>${mdl(t)}${mc[k]||0}</span>`).join('');$('#mRank').innerHTML=rankHTML();$('#tutOffer').hidden=!!(S.tutDone||S.xp);const n=ctReady();$('#mCt b').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
+function launch(cfg){startRace(cfg);if(cfg.dly){const w=DTW[cfg.dly.tw];toast(G.hum[0],`Daily challenge · ${w.n}: ${w.d}`)}}
+function mainRender(){const mc=S.mc||{};$('#mMed').innerHTML=[[3,'g'],[2,'s'],[1,'b']].map(([t,k])=>`<span>${mdl(t)}${mc[k]||0}</span>`).join('');$('#mRank').innerHTML=rankHTML();$('#tutOffer').hidden=!!(S.tutDone||S.xp);dlyRender();const n=ctReady();$('#mCt b').innerHTML='Contracts'+(n?` <span class=badge>${n}</span>`:'')}
 function ctRender(){ctSync();$('#ctBody').innerHTML=S.ct.L.map((c,i)=>{const D=CTK[c.k],done=c.p>=D.g;
  return`<div class="ct ${c.c?'cl':''}"><span><b>${D.n}</b><small>Pay ${cash(D.$)} · ${D.x} XP · ${c.p}/${D.g}</small><div class=xpb><i style="width:${100*c.p/D.g}%"></i></div></span>${c.c?'<em>✓ Claimed</em>':`<button data-cl=${i} ${done?'class=pri':'disabled'}>${done?'Claim':'In progress'}</button>`}</div>`}).join('')+rankHTML()}
 $('#contracts').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const c=S.ct.L[+b.dataset.cl],D=CTK[c.k];if(c.c||c.p<D.g)return;
@@ -2450,6 +2497,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
  if(g=='modes'||g=='tanks'){show2(g);return}if(g=='tlist'){tkRender();show2('tlist');return}
  if(g=='back'){if(G?.paused&&$('#settings').classList.contains('on')){show2('pause');return}if(shopBack&&$('#shop').classList.contains('on')){const f=shopBack;shopBack=null;f();return}if(garageBack&&g=='back'&&$('#garage').classList.contains('on')){const f=garageBack;garageBack=null;f();return}if(mode=='champ'&&$('#setup').classList.contains('on')){cupsRender();show2('cups');return}if(hubBack&&from!=hubBack){show2(hubBack);return}hubBack='';show2('main');return}
  if(g=='champ'){mode=g;cupsRender();show2('cups');return}
+ if(g=='daily'){launch(dailyCfg());return}
  if(g=='rivals'){rvRender();show2('rivals');return}
  if(g=='garage'){garageBack=from=='tanks'?()=>show2('tanks'):null;openGarage();return}if(g=='shop'){shopBack=null;stOpen('shop');return}if(g=='settings'){openSettings();return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
  mode=g;if(!S.tracks.includes(TRACKS[selTrack].id))selTrack=0;selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
