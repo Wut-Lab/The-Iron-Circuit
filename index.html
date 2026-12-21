@@ -1810,7 +1810,7 @@ function wallHit(t){const s=SM[idxAt(t.x,t.z)],sd=(t.x-s.x)*s.nx+(t.z-s.z)*s.nz,
 function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.wo=0;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
 function fire(t,home){const st=t.st,s=shells.find(s=>!s.on);if(!s)return;s.fb=0;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;
  Object.assign(s,{on:1,x:t.x+dx*o,z:t.z+dz*o,vx:dx*st.sp,vz:dz*st.sp,o:t,life:st.rng/st.sp,dmg:st.dmg,trav:0,home,close:st.close,rail:!!st.chg});const my=t.y+st.sz[1]+1+(st.hov||0);s.m.visible=true;t.shots++;
- emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(st.fix!=1)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix==1?.05:.25)}
+ emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(st.fix!=1)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix==1?.05:SHK.fire)}
 // flamethrower and chain lightning tuning
 const FL={cone:.3,burn:2.5,bdps:4,v:40},ZP={cone:.2,jump:18,fall:[1,.7,.5],jam:.35,life:.2};
 // world position of the muzzle (barrel tip) from the tank's turret angle
@@ -1858,11 +1858,11 @@ function statHit(t){S.stats.hits++;unlockCheck(t);const c=ctAdd('hits');if(c)toa
 function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}if(G?.cfg.dly?.tw=='glass')dmg*=DLY.glass;
  const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l;
  dmg*=1-(t.st.dr||0);if(t.st.fa&&dot<-.5){dmg*=1-t.st.fa;emit(t.x+fx*2.6,t.y+1.2,t.z+fz*2.6,5,{c:0xffdd88,v:4,l:.2,s:.6})}
- t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,Math.min(.4,.05+dmg*.03));const z=dot>.5?'eng':dot<-.5?'tur':'trk';
+ t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,Math.min(SHK.hitMax,dmg*SHK.hit));const z=dot>.5?'eng':dot<-.5?'tur':'trk';
  t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.burn=0;t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
- if(by&&by!=t)by.kills++;if(G.bty?.t==t){const v=G.bty.v;if(by&&by!=t){by.btyE=(by.btyE||0)+v;by.btyN=(by.btyN||0)+1;btyMsg(o=>o==by?`Bounty claimed: +${cash(v)}`:o==t?`${by.name} took your bounty`:`${by.name} claimed the bounty on ${t.name}`)}else btyMsg(()=>`${t.name} is down: the bounty is void`);btyDrop()}igniteAt(t.x,t.z,by,3);emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);G.shake(t,1)}
+ if(by&&by!=t)by.kills++;if(G.bty?.t==t){const v=G.bty.v;if(by&&by!=t){by.btyE=(by.btyE||0)+v;by.btyN=(by.btyN||0)+1;btyMsg(o=>o==by?`Bounty claimed: +${cash(v)}`:o==t?`${by.name} took your bounty`:`${by.name} claimed the bounty on ${t.name}`)}else btyMsg(()=>`${t.name} is down: the bounty is void`);btyDrop()}igniteAt(t.x,t.z,by,3);emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);blastShake(t.x,t.z,SHK.kill)}
 function igniteAt(x,z,by,m=1.5){if(!G)return;for(const p of TR.pt)if(p.t=='oil'&&!p.fire&&inPatch(p,x,z,m)){p.fire=9;p.by=by;p.gl.visible=true;sfx('boomS',p.x,p.z);emit(p.x,H(p.x,p.z)+1,p.z,30,{c:0xff8a2a,v:6,up:7,l:.7,s:2.4})}}
 function stepFire(dt){for(const p of TR.pt){if(!p.fire)continue;p.fire=Math.max(0,p.fire-dt);const k=Math.min(1,p.fire/2),y=H(p.x,p.z);p.gl.material.opacity=(.45+.2*Math.sin(G.t*23+p.x))*k;
   for(let n=0;n<Math.ceil(p.r*p.r*.25*dt*k*10);n++){const a=Math.random()*TAU,f=Math.sqrt(Math.random())*.95,R=p.r*pf(p,a)*f,x=p.x+Math.cos(a)*R,z=p.z+Math.sin(a)*R;
@@ -1870,7 +1870,7 @@ function stepFire(dt){for(const p of TR.pt){if(!p.fire)continue;p.fire=Math.max(
   for(const t of G.tanks)if(!t.dead&&t.shield<=0&&inPatch(p,t.x,t.z,.5)){t.hp-=16*dt*(1-(t.st.dr||0))*k;t.hitT=G.t;if(Math.random()<dt*8)emit(t.x,t.y+1.2,t.z,2,{c:0xff8a2a,v:2,up:3,l:.4,s:1.2});if(t.hp<=0)kill(t,p.by!=t?p.by:null)}
   if(!p.fire){p.t='burnt';p.gl.visible=false;p.m.material.color.set(0x16110e);p.m.material.roughness=.95;p.m.material.metalness=0;p.m.material.opacity=.85}}}
 function hitOb(b,dmg,by){b.hp-=dmg;if(b.hp<=0&&b.on){b.on=0;world.remove(b.m);emit(b.x,1+H(b.x,b.z),b.z,14,{c:b.t=='barrel'?0xff6622:b.t=='rubble'?0x8a8680:0x9b7440,v:5,up:6,l:.8,s:1.2,g:10});sfx('crash',b.x,b.z);
- if(b.t=='barrel'){emit(b.x,1+H(b.x,b.z),b.z,30,{c:0xffaa33,v:7,up:8,l:.7,s:2.2});sfx('boomS',b.x,b.z);igniteAt(b.x,b.z,by,6);for(const t of G.tanks)if(Math.hypot(t.x-b.x,t.z-b.z)<10)damage(t,30,by,t.x-b.x,t.z-b.z)}}}
+ if(b.t=='barrel'){emit(b.x,1+H(b.x,b.z),b.z,30,{c:0xffaa33,v:7,up:8,l:.7,s:2.2});sfx('boomS',b.x,b.z);blastShake(b.x,b.z,SHK.barrel);igniteAt(b.x,b.z,by,6);for(const t of G.tanks)if(Math.hypot(t.x-b.x,t.z-b.z)<10)damage(t,30,by,t.x-b.x,t.z-b.z)}}}
 function useItem(t){const it=t.item;t.item=null;if(G.tut&&t.pi==0)G.tut.used=1;sfx('pick',t.x,t.z);const fx=Math.sin(t.h),fz=Math.cos(t.h);
  if(it=='nitro'){t.nitro=3;sfx('nitro',t.x,t.z)}else if(it=='repair'){t.hp=Math.min(t.st.arm,t.hp+t.st.arm*.5);for(const k in t.zn)t.zn[k]=Math.min(1,t.zn[k]+.5)}
  else if(it=='shield')t.shield=5;
@@ -2200,7 +2200,7 @@ function evImpact(m,dt){m.t+=dt;const f=m.t/EV.warn;m.ring.material.opacity=.25+
  if(m.m){m.m.position.y=m.y+40*(1-f*f);m.m.rotation.x+=dt*5;if(m.fx=='lava'&&Math.random()<.5)emit(m.m.position.x,m.m.position.y,m.m.position.z,1,{c:0xff8a2a,v:.5,l:.4,s:1})}
  if(f<1)return;m.done=1;world.remove(m.ring);if(m.m)world.remove(m.m);
  if(m.fx=='zap'){for(let y=0;y<30;y+=1.5)emit(m.x+rnd(-.6,.6),m.y+y,m.z+rnd(-.6,.6),1,{c:0xaaddff,v:.5,l:.25,s:1.4});sfx('emp',m.x,m.z)}else sfx('boomS',m.x,m.z);
- emit(m.x,m.y+1,m.z,26,{c:m.c,v:7,up:8,l:.8,s:2});if(m.fx=='lava')igniteAt(m.x,m.z,null,4);
+ emit(m.x,m.y+1,m.z,26,{c:m.c,v:7,up:8,l:.8,s:2});blastShake(m.x,m.z,SHK.impact,20);if(m.fx=='lava')igniteAt(m.x,m.z,null,4);
  for(const t of G.tanks){const dx=t.x-m.x,dz=t.z-m.z,r=Math.hypot(dx,dz);if(r<EV.rad&&!t.dead){damage(t,EV.dmg*(1-r/EV.rad*.5),null,dx,dz);t.vy=Math.max(t.vy,5)}}}
 /* ---------- bounty ("Most Wanted"): from lap 2 the race leader is wanted, marked by a red beacon and a minimap ring.
    The bounty starts at BTY.base and grows BTY.step every BTY.every s held, up to BTY.max. Whoever destroys the wanted tank
@@ -2388,6 +2388,10 @@ function frame(now){requestAnimationFrame(frame);let rdt=Math.min(.1,(now-lastT)
   R.setViewport(k*w,0,w,innerHeight);R.setScissor(k*w,0,w,innerHeight);if(k==0){sun.position.set(t.x+sunDir.x*200,t.y+sunDir.y*200,t.z+sunDir.z*200);sun.target.position.set(t.x,t.y,t.z)}sky.position.copy(cm.position);R.render(scene,cm);xhair(t,cm,w)});
  hudT-=rdt;if(hudT<=0){hudT=.05;updHud()}}
 function shake(t,a){if(t.pi>=0&&cams[t.pi])cams[t.pi].sh=Math.min(1.5,cams[t.pi].sh+a)}
+// an explosion shakes each player by distance: full strength at the blast, nothing beyond r m
+function blastShake(x,z,a,r=SHK.r){for(const h of G.hum){const d=Math.hypot(h.x-x,h.z-z);if(d<r)shake(h,a*(1-d/r))}}
+// camera shake strengths: explosions (kill, barrel, event impact) are kept weak; a hit scales with its damage so rapid small hits barely register
+const SHK={r:30,kill:.35,barrel:.3,impact:.25,hit:.012,hitMax:.3,fire:.15};
 
 /* ---------- menu showroom ---------- */
 const mcam=new THREE.PerspectiveCamera(45,1,.5,900);let show=null,showKey='',ma=0;
