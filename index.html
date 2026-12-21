@@ -2523,10 +2523,12 @@ function stKey(code,sh,pad){if(code=='Escape'){const b=$('.ov.on [data-go=back]'
  if(code=='Tab'||code=='PageUp'||code=='PageDown'){const n=ST.menu=='garage'?4:3;ST.tab[ST.menu]=(ST.tab[ST.menu]+(code=='PageUp'||sh?n-1:1))%n;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender();return 1}
  if(code=='ArrowUp'||code=='ArrowDown'){const L=[...document.querySelectorAll('.ov.on .pan button:not([disabled])')],i=L.indexOf(document.activeElement);(L[i<0?0:(i+(code=='ArrowUp'?L.length-1:1))%L.length]||L[0])?.focus();return 1}
  if(code=='Enter'&&pad){document.activeElement?.click?.();return 1}return 0}
-function stTank(dl,abs){ST.ci=abs!=null?abs:(ST.ci+dl+TANKS.length)%TANKS.length;ST.try=null;ST.cf=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender()}
+// in the Shop, the tank strip hides locked tanks that are not for sale
+const stVis=t=>ST.menu!='shop'||S.tanks.includes(t.id)||!!t.$;
+function stTank(dl,abs){if(abs!=null)ST.ci=abs;else{let c=ST.ci;do c=(c+dl+TANKS.length)%TANKS.length;while(!stVis(TANKS[c])&&c!=ST.ci);ST.ci=c}ST.try=null;ST.cf=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender()}
 function stOpen(id){ST.menu=id;ST.ci=tkIdx(S.lastTank);ST.try=null;ST.sel=-1;ST.gh=null;ST.idle=9;ST.zoom=1;stRender();show2(id)}
 function stRender(){const ci=ST.ci,id=TANKS[ci].id,lk=!S.tanks.includes(id);stBuild();
- $('#stNames').innerHTML=TANKS.map((t,i)=>`<button class="opt ${i==ci?'sel':''}" data-ti=${i}>${S.tanks.includes(t.id)?'':t.$?'🛒 ':'🔒 '}${t.name}</button>`).join('');$('#stNames .sel')?.scrollIntoView?.({block:'nearest',inline:'center'});
+ $('#stNames').innerHTML=TANKS.map((t,i)=>!stVis(t)?'':`<button class="opt ${i==ci?'sel':''}" data-ti=${i}>${S.tanks.includes(t.id)?'':t.$?'🛒 ':'🔒 '}${t.name}</button>`).join('');$('#stNames .sel')?.scrollIntoView?.({block:'nearest',inline:'center'});
  $('#stTag').innerHTML=`<b>${TANKS[ci].name}</b> <span>${TANKS[ci].d}</span>${lk?`<em>${TANKS[ci].$?'🛒':'🔒'} ${lockTxt(TANKS[ci])}</em>`:''}${id==S.lastTank?'<em class=ok>In use</em>':''}`;
  const bank=`Bank: ${cash(S.money)}`;$('#gMoney').textContent=bank;$('#sMoney').textContent=bank;(ST.menu=='shop'?shopRender:garRender)()}
 function tabs(el,L,cur){$(el).innerHTML=L.map((n,i)=>`<button class="opt ${i==cur?'sel':''}" data-tab=${i}>${n}</button>`).join('')}
