@@ -1964,7 +1964,8 @@ function trainStep(dt){const T=TRAIN;
    The canal cuts the circuit twice; each crossing is a two-leaf drawbridge. Every so often a bridge warns (lights, gates, bell),
    raises its leaves, holds, and lowers again; while it is not fully down the span is closed and tanks are held at the bank.
    Dock cranes swing a container across the road on a fixed rhythm; the load knocks tanks aside. The AI waits for both. */
-const HB={warn:3,move:3,hold:2,gap:[22,34],ang:1.15},CRN={R:16,A:1.25,per:9,hr:1.8};
+// drawbridge: a short lift about once a minute, closed ~4 s, so it is a mild delay
+const HB={warn:2.5,move:1.5,hold:.8,gap:[45,65],ang:1.15},CRN={R:16,A:1.25,per:9,hr:1.8};
 function canalGaps(){const b=TR.hb,inC=i=>Math.abs(SM[(i+N)%N].x-b.cx)<b.cw+1;TR.gap=new Uint8Array(N);TR.br=[];
  for(let i=0;i<N;i++){if(!inC(i)||inC(i-1))continue;let j=i;while(inC(j+1))j++;for(let k=i;k<=j;k++)TR.gap[k%N]=1;TR.br.push({ia:(i-1+N)%N,ib:(j+1)%N})}}
 function harborWorks(at){const b=TR.hb,dm=mL(0xffffff,{map:metalTex(),metalness:.4,roughness:.6}),cm=mL(0x7a7a76,{side:THREE.DoubleSide}),bridges=[],cranes=[];
@@ -1980,7 +1981,7 @@ function harborWorks(at){const b=TR.hb,dm=mL(0xffffff,{map:metalTex(),metalness:
    add(box(RW*2+1,.5,L),dm,0,-.13,L/2);for(const e of[-1,1])add(box(.25,.9,L),mL(0xd8a030),e*(RW+.4),.3,L/2);
    leaves.push(pv)}
   const op=at(ia,RW+5);{const h=new THREE.Mesh(box(4,4,4),mL(0x9aa0a8));h.position.set(op.x,H(op.x,op.z)+2,op.z);h.rotation.y=A.a;world.add(h);solids.push({x:op.x,z:op.z,r:2.6})}
-  const xg={i:Math.round(ia+((ib-ia+N)%N)/2)%N,r:24,M,s:c,half,leaves,gates:[],lights:[],bt:0,st:'down',t:10+bridges.length*12,ang:0,warn:0};gateGear(M,c,half+4,xg);bridges.push(xg);TR.stops.push(xg)}
+  const xg={i:Math.round(ia+((ib-ia+N)%N)/2)%N,r:24,M,s:c,half,leaves,gates:[],lights:[],bt:0,st:'down',t:30+bridges.length*20,ang:0,warn:0};gateGear(M,c,half+4,xg);bridges.push(xg);TR.stops.push(xg)}
  const cX=SM.reduce((a,q)=>a+q.x,0)/N,cZ=SM.reduce((a,q)=>a+q.z,0)/N,ym=mL(0xe0902a),dk=mL(0x2a2c30);
  for(const [x,z,sc] of TR.cranes){let i=0,bd=1e12;SM.forEach((q,k)=>{const d=(q.x-x)**2+(q.z-z)**2;if(d<bd){bd=d;i=k}});const s=SM[i],sd=(s.nx*(s.x-cX)+s.nz*(s.z-cZ)>0?1:-1)*sc,P=at(i,sd*CRN.R),y=H(P.x,P.z);
   const base=new THREE.Group();base.position.set(P.x,y,P.z);world.add(base);const add=(p,g,m,x,yy,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,yy,z);o.castShadow=S.q>0;p.add(o);return o};
@@ -2351,7 +2352,9 @@ function showResults(){const C=G.cfg,ord=raceOrder();
   chH=`<div class="cup rv" style="--c:${v.p}"><span class=rvB style="background:${v.p}">${v.n[0]}</span><div class=ci><h3>${won?`You beat ${v.n}`:`${v.n} beat you`}</h3><p>“${won?v.win:v.lose}”</p></div></div>`;
   if(won&&first&&S.rv<RIVALS.length)btn.push([`Next rival: ${RIVALS[S.rv].n}`,()=>{toMenu();rvRender();show2('rivals')}]);
   btn.push(['Rematch',()=>launch(rvCfg(C.rv))],['Rivals',()=>{toMenu();rvRender();show2('rivals')}],['Main menu',toMenu])}
- else btn.push(['Race again',()=>launch(C)],['Main menu',toMenu]);
+ else{const nt=(()=>{for(let k=1;k<TRACKS.length;k++){const j=(C.track+k)%TRACKS.length;if(S.tracks.includes(TRACKS[j].id))return j}return C.track})();
+  btn.push(['Race again',()=>launch(C)]);if(nt!=C.track)btn.push([`Next track: ${TRACKS[nt].name}`,()=>launch({...C,track:nt,seed:Math.floor(Math.random()*10)})]);
+  btn.push(['Garage',()=>{garageBack=Object.assign(()=>{showRes()},{l:'Results'});openGarage()}]);btn.push(['Main menu',toMenu])}
  html+=(C.mode=='rival'?chH:'')+payHTML(rw)+(C.mode=='rival'?'':chH);
  if(G.nu)html+=G.nu.map(n=>`<p class=unl>🔓 New upgrade unlocked: <b>${n}</b> (now in the Shop)</p>`).join('');
  save();$('#rTitle').textContent=C.mode=='trial'?'Time trial':ord[0].pi>=0?`${ord[0].name} wins!`:'Race over';$('#rBody').innerHTML=html;
