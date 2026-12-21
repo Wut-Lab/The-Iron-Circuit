@@ -265,7 +265,8 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 <div class="og"><label>Laps</label><div class="row seg" id="laps"></div></div>
 <div id="aiOpts"><div class="og"><label>Difficulty</label><div class="row seg" id="diff"></div></div>
 <div class="og"><label>Opponents</label><div class="row seg" id="aic"></div></div>
-<div class="og"><label>Rubber-banding</label><div class="row seg" id="rb"></div></div></div>
+<div class="og"><label>Rubber-banding</label><div class="row seg" id="rb"></div></div>
+<div class="og" id="btyW"><label>Bounty (also used by the Daily challenge)</label><div class="row seg" id="bty"></div></div></div>
 </div></div>
 </div>
 <footer class="ft"><span class="ftInfo" id="stSum"></span><button class="pri go" id="goRace">Start race<kbd>Enter</kbd></button></footer>
@@ -613,7 +614,7 @@ const ttTier=(tid,t)=>{const p=TPAR[tid];if(!p||!isFinite(t))return 0;for(let i=
 const CT=[{k:'win',n:'Win a race',g:1,$:250,x:120},{k:'winC',n:'Win a Combat race',g:1,$:300,x:150},{k:'kills',n:'Score 5 takedowns',g:5,$:220,x:110},
  {k:'fin',n:'Finish 3 races',g:3,$:180,x:100},{k:'pod',n:'Reach the podium twice',g:2,$:220,x:110},{k:'clean',n:'Finish a race without taking hull damage',g:1,$:260,x:130},
  {k:'flap',n:'Set the fastest lap of a race',g:1,$:200,x:100},{k:'hits',n:'Land 30 cannon hits on rivals',g:30,$:200,x:100},{k:'tt',n:'Complete 3 Time trial laps',g:3,$:150,x:90},
- {k:'scrap',n:'Collect 8 scrap in Free roam',g:8,$:120,x:60}],CTK=Object.fromEntries(CT.map(c=>[c.k,c]));
+ {k:'scrap',n:'Collect 8 scrap in Free roam',g:8,$:120,x:60},{k:'bty',n:'Claim 3 bounties',g:3,$:240,x:120}],CTK=Object.fromEntries(CT.map(c=>[c.k,c]));
 const today=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 function ctSync(){const d=today();if(S.ct?.d==d&&S.ct.L?.length==3&&S.ct.L.every(c=>CTK[c.k]))return;
  const r=rng([...d].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt(0)|0,7)),pool=CT.map(c=>c.k),L=[];while(L.length<3)L.push({k:pool.splice(r()*pool.length|0,1)[0],p:0,c:0});S.ct={d,L};save()}
@@ -1717,7 +1718,7 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
   const leader=[...G.tanks].sort((p,q)=>q.score-p.score)[0];
   for(const o of G.tanks){if(o==t||o.dead)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d>t.st.rng*.9)continue;if(inSmoke(o))continue;
    const fw=(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d;let w=d;if(t.st.flame&&fw<.6)continue;
-   if(a.pers=='aggressive'&&o==leader)w*=.3;if(a.pers=='defensive'&&fw>0)continue;if(a.pers=='clean'&&(fw<.9||d>45))continue;if(fw<0)w*=1.6;
+   if(a.pers=='aggressive'&&o==leader)w*=.3;if(G.bty?.t==o&&!G.bty.hide)w*=BTY.ai;if(a.pers=='defensive'&&fw>0)continue;if(a.pers=='clean'&&(fw<.9||d>45))continue;if(fw<0)w*=1.6;
    if(w<best){best=w;a.tgt=o}}
   // items
   const it=t.item;if(it){const behind=G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<30&&o.score<t.score);
@@ -1781,10 +1782,10 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  t.score=t.lap*N+bi+(t.cp==7&&bi<50?N:0)-(t.cp==0&&bi>350?N:0);
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
 const dustC=s=>({asphalt:0x999999,snow:0xffffff,ice:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,wetsand:0xa89070,wood:0x9b7a52})[s];
-function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.lap==2&&!G.ev)evStart(t);if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
+function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.lap==2&&!G.ev)evStart(t);if(t.lap==2&&!G.bty&&btyOn(G.cfg))G.bty={t:null,v:0,held:0,wait:0,hide:0,m:null};if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
   if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.key];if(!b||lt<b.t){S.best[TR.key]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
- if(t.lap>G.cfg.laps&&!t.fin){t.fin=1;t.ft=G.t;G.fin.push(t);
+ if(t.lap>G.cfg.laps&&!t.fin){t.fin=1;t.ft=G.t;G.fin.push(t);if(G.bty?.t==t){t.btyS=G.bty.v;btyMsg(o=>o==t?`You survived as Most Wanted: +${cash(t.btyS)}`:`${t.name} survived as Most Wanted`);btyDrop()}
   if(t.pi>=0){if(G.tanks.some(o=>o!=t&&!o.fin&&Math.abs(o.score-t.score)<8)){G.slow=2;toast(t,'Photo finish!')}
   }
   // race ends once the top 4 (or every tank, if fewer) are home, or every human is; the rest are ranked by progress as DNF
@@ -1861,7 +1862,7 @@ function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.
  t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.burn=0;t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
- if(by&&by!=t)by.kills++;igniteAt(t.x,t.z,by,3);emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);G.shake(t,1)}
+ if(by&&by!=t)by.kills++;if(G.bty?.t==t){const v=G.bty.v;if(by&&by!=t){by.btyE=(by.btyE||0)+v;by.btyN=(by.btyN||0)+1;btyMsg(o=>o==by?`Bounty claimed: +${cash(v)}`:o==t?`${by.name} took your bounty`:`${by.name} claimed the bounty on ${t.name}`)}else btyMsg(()=>`${t.name} is down: the bounty is void`);btyDrop()}igniteAt(t.x,t.z,by,3);emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);G.shake(t,1)}
 function igniteAt(x,z,by,m=1.5){if(!G)return;for(const p of TR.pt)if(p.t=='oil'&&!p.fire&&inPatch(p,x,z,m)){p.fire=9;p.by=by;p.gl.visible=true;sfx('boomS',p.x,p.z);emit(p.x,H(p.x,p.z)+1,p.z,30,{c:0xff8a2a,v:6,up:7,l:.7,s:2.4})}}
 function stepFire(dt){for(const p of TR.pt){if(!p.fire)continue;p.fire=Math.max(0,p.fire-dt);const k=Math.min(1,p.fire/2),y=H(p.x,p.z);p.gl.material.opacity=(.45+.2*Math.sin(G.t*23+p.x))*k;
   for(let n=0;n<Math.ceil(p.r*p.r*.25*dt*k*10);n++){const a=Math.random()*TAU,f=Math.sqrt(Math.random())*.95,R=p.r*pf(p,a)*f,x=p.x+Math.cos(a)*R,z=p.z+Math.sin(a)*R;
@@ -1873,7 +1874,7 @@ function hitOb(b,dmg,by){b.hp-=dmg;if(b.hp<=0&&b.on){b.on=0;world.remove(b.m);em
 function useItem(t){const it=t.item;t.item=null;if(G.tut&&t.pi==0)G.tut.used=1;sfx('pick',t.x,t.z);const fx=Math.sin(t.h),fz=Math.cos(t.h);
  if(it=='nitro'){t.nitro=3;sfx('nitro',t.x,t.z)}else if(it=='repair'){t.hp=Math.min(t.st.arm,t.hp+t.st.arm*.5);for(const k in t.zn)t.zn[k]=Math.min(1,t.zn[k]+.5)}
  else if(it=='shield')t.shield=5;
- else if(it=='smoke')G.smokes.push({x:t.x-fx*6,z:t.z-fz*6,r:12,t:6});
+ else if(it=='smoke')(G.bty?.t==t&&(G.bty.hide=BTY.hide)),G.smokes.push({x:t.x-fx*6,z:t.z-fz*6,r:12,t:6});
  else if(it=='mine'){const x=t.x-fx*(t.st.sz[2]/2+2),z=t.z-fz*(t.st.sz[2]/2+2),m=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.35,10),new THREE.MeshLambertMaterial({color:0x333333,emissive:0x550000}));m.position.set(x,H(x,z)+.2,z);world.add(m);G.mines.push({x,z,o:t,arm:1,m})}
  else if(it=='emp'){sfx('emp',t.x,t.z);for(let a=0;a<TAU;a+=.2)emit(t.x+Math.sin(a)*3,t.y+1,t.z+Math.cos(a)*3,1,{c:0x88aaff,v:.1,l:.6,s:1.5});for(const o of G.tanks)if(o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<40){o.emp=4;emit(o.x,o.y+2,o.z,8,{c:0x88aaff,v:2,l:.6})}}
  else if(it=='betty')dropBetty(t);else if(it=='anvil')dropAnvil(t);else if(it=='crate')throwCrate(t);else if(it=='harpoon')fireHook(t);
@@ -1901,7 +1902,7 @@ function collide(dt){const T=G.tanks;G.bump??={};
   for(const m of G.mines){if(m.arm>0||m.o==a&&m.age<1)continue;if(Math.hypot(m.x-a.x,m.z-a.z)<2.2){m.dead=1;damage(a,32,m.o,0,0);igniteAt(m.x,m.z,m.o,4);a.vy=9;a.y+=.2;emit(m.x,a.y+.5,m.z,30,{c:0xff7733,v:6,up:8,l:.6,s:2});sfx('boomS',m.x,m.z)}}
   for(const p of pickups){if(p.t>0||a.item)continue;if(Math.hypot(p.x-a.x,p.z-a.z)<2.8){p.t=8;p.m.visible=false;p.f=0;a.item=G.tut||G.cfg.dly?.tw=='nitro'?'nitro':PICK[Math.floor(Math.random()*PICK.length)];if(a.pi>=0)sfx('pick')}}
   for(const h of hazR)if(h.b&&Math.hypot(h.b.x-a.x,h.b.z-a.z)<h.b.r+ra*.6&&!h.b.hit?.has(a)){(h.b.hit??=new Set).add(a);damage(a,28,null,h.b.vx,h.b.vz);a.vx+=h.b.vx*.5;a.vz+=h.b.vz*.5;sfx('crash',a.x,a.z)}}}
-function stepWorld(dt){stepFire(dt);evStep(dt);
+function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
@@ -2201,6 +2202,24 @@ function evImpact(m,dt){m.t+=dt;const f=m.t/EV.warn;m.ring.material.opacity=.25+
  if(m.fx=='zap'){for(let y=0;y<30;y+=1.5)emit(m.x+rnd(-.6,.6),m.y+y,m.z+rnd(-.6,.6),1,{c:0xaaddff,v:.5,l:.25,s:1.4});sfx('emp',m.x,m.z)}else sfx('boomS',m.x,m.z);
  emit(m.x,m.y+1,m.z,26,{c:m.c,v:7,up:8,l:.8,s:2});if(m.fx=='lava')igniteAt(m.x,m.z,null,4);
  for(const t of G.tanks){const dx=t.x-m.x,dz=t.z-m.z,r=Math.hypot(dx,dz);if(r<EV.rad&&!t.dead){damage(t,EV.dmg*(1-r/EV.rad*.5),null,dx,dz);t.vy=Math.max(t.vy,5)}}}
+/* ---------- bounty ("Most Wanted"): from lap 2 the race leader is wanted, marked by a red beacon and a minimap ring.
+   The bounty starts at BTY.base and grows BTY.step every BTY.every s held, up to BTY.max. Whoever destroys the wanted tank
+   collects it (an AI claim is just lost to the player); a wanted tank that finishes keeps it. BTY.re s after a claim or finish,
+   the new leader is marked. Smoke hides the holder's beacon for BTY.hide s, and AI gunners favour the wanted tank (BTY.ai).
+   On in Combat races, and in Quick races and the Daily challenge when switched on (S.bty). ---------- */
+const BTY={base:250,step:50,every:15,max:750,re:5,hide:3,ai:.35};
+const btyOn=c=>(c.mode=='combat'||c.mode=='quick'&&!!S.bty)&&c.laps>=2;
+function btyMsg(f){for(const h of G.hum)toast(h,f(h))}
+function btyDrop(){const B=G.bty;B.t=null;B.wait=BTY.re;if(B.m)B.m.visible=false}
+function btyMark(t){const B=G.bty;B.t=t;B.v=BTY.base;B.held=0;B.hide=0;
+ if(!B.m){B.m=new THREE.Group();const red=new THREE.MeshBasicMaterial({color:0xff2a2a});B.gem=new THREE.Mesh(new THREE.OctahedronGeometry(.75),red);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,14,8,1,true).translate(0,7,0),new THREE.MeshBasicMaterial({color:0xff3a2a,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));
+  B.m.add(B.gem,beam);world.add(B.m)}
+ B.m.visible=true;sfx('lock',t.x,t.z);btyMsg(o=>o==t?`You're WANTED: survive to the line to keep ${cash(B.v)}+`:`${t.name} is WANTED: take them out for ${cash(B.v)}+`)}
+function btyStep(dt){const B=G?.bty;if(!B)return;
+ if(!B.t){if((B.wait-=dt)<=0){const L=raceOrder().find(o=>!o.fin&&!(o.dead>0));if(L)btyMark(L)}return}
+ const t=B.t;if((B.held+=dt)>=BTY.every){B.held-=BTY.every;if(B.v<BTY.max){B.v=Math.min(BTY.max,B.v+BTY.step);if(t.pi>=0)toast(t,`Your bounty is now ${cash(B.v)}`)}}
+ B.hide=Math.max(0,B.hide-dt);B.m.visible=!B.hide&&!(t.dead>0);B.m.position.set(t.x,t.y+4.2+.25*Math.sin(G.t*4),t.z);B.gem.rotation.y+=dt*3}
 /* Explosive Crate: lobbed to where the reticle points. It sits as a road hazard: bumping it sets it off at once;
    otherwise it starts to glow after 2 s and blows 2 s later. Balance: hits harder and wider than a Bouncing Betty (28 dmg, r 7),
    but it is visible, telegraphed, and dodgeable, so it is mostly zoning. */
@@ -2380,7 +2399,7 @@ function menuScene(dt){if(!world)buildWorld(0)
 /* ---------- HUD ---------- */
 function buildHud(){const w=$('#hudwrap');w.innerHTML='';const sp=G.hum.length>1;
  G.hum.forEach((t,k)=>{const d=document.createElement('div');d.className='hud';d.style.left=sp?k*50+'%':'0';d.style.width=sp?'50%':'100%';
-  d.innerHTML=`<div class=tl><div class=pos>-</div><span class=lap></span><span class=tm style="display:block"></span><span class=bl style="display:block;color:#cdd"></span>${G.cfg.mode=='rival'?'<span class="cupT rvT"></span>':''}${G.cfg.cup?(c=>`<span class=cupT style="color:${c.col}">${cupIco(c,16)} ${c.n} · Race ${G.cfg.champ.i+1} of ${c.r.length}</span>`)(cupOf(G.cfg.cup)):''}</div><canvas class=mm width=280 height=280></canvas><div class=msg></div>
+  d.innerHTML=`<div class=tl><div class=pos>-</div><span class=lap></span><span class=tm style="display:block"></span><span class=bl style="display:block;color:#cdd"></span>${G.cfg.mode=='rival'?'<span class="cupT rvT"></span>':''}${btyOn(G.cfg)?'<span class="cupT btyT"></span>':''}${G.cfg.cup?(c=>`<span class=cupT style="color:${c.col}">${cupIco(c,16)} ${c.n} · Race ${G.cfg.champ.i+1} of ${c.r.length}</span>`)(cupOf(G.cfg.cup)):''}</div><canvas class=mm width=280 height=280></canvas><div class=msg></div>
   <div class=br><div class=gauge><div><b class=spd>0</b>km/h</div></div><div class=side><div class=dm><i class=t></i><i class=u></i><i class=t style="grid-column:3"></i><i class=e></i></div>Armor<div class="bar hp"><i></i></div>Heat<div class="bar heat"><i></i></div>Reload<div class="bar rl"><i></i></div><span class=it>No item</span></div></div>`;
   d.insertAdjacentHTML('beforeend','<svg class=xh viewBox="-22 -22 44 44"><circle r=14 class=rg /><path d="M-21 0h8M13 0h8M0-21v8M0 13v8"/><circle r=1.8 class=dot /></svg>');if(TR.wind)d.insertAdjacentHTML('beforeend','<div class=wnd style="position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;font:700 11px var(--d);background:rgba(20,22,27,.75);border-radius:10px;padding:4px 10px;letter-spacing:.08em"><svg width=34 height=34 viewBox="-17 -17 34 34"><path d="M0-14L8 7 0 2-8 7Z" fill="#9fe3ff"/></svg><div>WIND</div></div>');
   w.appendChild(d);t.hud=d;t.xh=d.querySelector('.xh')});
@@ -2398,6 +2417,7 @@ function updHud(){const order=raceOrder();if(G.tut)tutHud();
   q('.tm').textContent=fmt(Math.max(0,t.fin?t.ft:G.t));const bb=S.best[TR.key];q('.bl').textContent=G.fr?`Targets down ${G.fr.kd}`:`Best ${fmt(t.best)}`+(G.cfg.mode=='trial'&&bb?` · Record ${fmt(bb.t)}`:'');
   q('.spd').textContent=Math.round(Math.hypot(t.vx,t.vz)*3.6);q('.gauge').style.setProperty('--p',Math.min(1,Math.hypot(t.vx,t.vz)/40));
   q('.hp i').style.width=100*t.hp/t.st.arm+'%';q('.heat i').style.width=100*t.heat/t.st.heat+'%';q('.rl i').style.width=100*clamp(1-t.rel/t.st.rel,0,1)+'%';
+  const bt=q('.btyT');if(bt){const B=G.bty;bt.style.color=B?.t==t?'#ff5a4a':'#f2b31b';bt.textContent=!B?'Bounty from lap 2':!B.t?'Bounty: new target soon':B.t==t?`WANTED · ${cash(B.v)} · survive to the line`:`Bounty: ${B.t.name} · ${cash(B.v)}`}
   const rt=q('.rvT');if(rt){const R=G.tanks.find(o=>o.rival),m=Math.round((R.score-t.score)*G.mstep),ah=R.fin&&!t.fin||!t.fin&&m>0;rt.style.color=ah?'#e7766a':'#7fd27f';rt.textContent=`Rival ${R.name}: ${t.fin&&R.fin?(order.indexOf(t)<order.indexOf(R)?'beaten':'ahead of you'):ah?(R.fin?'finished':`${m} m ahead`):`${-m} m behind`}`}
   const wn=q('.wnd');if(wn){const f=WND.f/TR.wind.f;wn.querySelector('svg').style.transform=`rotate(${-(WND.a-cams[G.hum.indexOf(t)].ch)}rad) scale(${.75+f*.45})`;wn.querySelector('div').textContent=f>.45?(inCover(t.idx)?'SHELTERED':'GUST'):'WIND';wn.style.opacity=.55+.45*f}
   q('.it').textContent=t.item?`${ITEM[t.item].i} ${ITEM[t.item].n}`:'No item';
@@ -2406,7 +2426,7 @@ function updHud(){const order=raceOrder();if(G.tut)tutHud();
   else if(G.end&&!t.fin)m='Race Over';else if(t.over>0)m='<small>Overheated!</small>';else if(t.emp>0)m='<small>Turret jammed by EMP</small>';else if(t.fin)m=`Finished P${G.fin.indexOf(t)+1}`;else if(t.toast>0)m=`<small>${t.tmsg}</small>`;
   t.toast-=.05;if(h._m!==m){q('.msg').innerHTML=m;h._m=m}
   const c=q('.mm'),x=c.getContext('2d'),mm=G.mm,X=s=>20+(s.x-mm.mx)*mm.s,Z=s=>20+(s.z-mm.mz)*mm.s;x.clearRect(0,0,280,280);x.lineWidth=10;x.strokeStyle='rgba(0,0,0,.5)';x.beginPath();SM.forEach((s,i)=>i?x.lineTo(X(s),Z(s)):x.moveTo(X(s),Z(s)));x.closePath();x.stroke();
-  x.lineWidth=4;x.strokeStyle='#e8e5de';x.stroke();for(const o of G.tanks){x.fillStyle=o==t?'#f2a541':o.pi>=0?'#5ec2b7':o.rival?'#ff3d6a':'#e7766a';x.beginPath();x.arc(X(o),Z(o),o==t||o.rival?8:5,0,TAU);x.fill()}})}
+  x.lineWidth=4;x.strokeStyle='#e8e5de';x.stroke();for(const o of G.tanks){x.fillStyle=o==t?'#f2a541':o.pi>=0?'#5ec2b7':o.rival?'#ff3d6a':'#e7766a';x.beginPath();x.arc(X(o),Z(o),o==t||o.rival?8:5,0,TAU);x.fill();if(G.bty?.t==o&&!G.bty.hide){x.strokeStyle='#ff2a2a';x.lineWidth=3;x.beginPath();x.arc(X(o),Z(o),13,0,TAU);x.stroke()}}})}
 function xhair(t,cm,w){const x=t.xh;if(!x)return;if(t.dead>0||G.end){x.style.display='none';return}
  let px,py,pz;if(t.lock){px=t.lock.x;pz=t.lock.z;py=t.lock.y+1.5}else{const d=40;px=t.x+Math.sin(t.tw)*d;pz=t.z+Math.cos(t.tw)*d;py=H(px,pz)+1.5}
  V.set(px,py,pz).project(cm);if(V.z>1){x.style.display='none';return}x.style.display='';x.style.transform=`translate(${(V.x+1)/2*w}px,${(1-V.y)/2*innerHeight}px)`;
@@ -2481,7 +2501,8 @@ function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.
   if(won&&fl&&!S.tanks.includes('rabbit')){S.tanks.push('rabbit');news.push('🔓 Unlocked new tank: <b>Jack Rabbit</b> (pick it in the Garage)')}
   xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode]){const tier=p.fin&&pi<3?3-pi:0,n0=news.length;medalAward(C.mode,TR.key,tier,news);if(tier){S.mc??={g:0,s:0,b:0};const k='bsg'[tier-1];S.mc[k]=(S.mc[k]||0)+1;if(news.length==n0)news.push(`${mdl(tier)} <b>${MEDAL[tier]} medal</b> (${S.mc[k]} total)`)}}
   if(C.dly)xp+=dlyPay(C.dly,fin,pi,add);
-  for(const [k,n] of[['fin',+fin],['win',+won],['winC',+(won&&C.mode=='combat')],['kills',p.kills],['pod',+(pi<3)],['clean',+clean],['flap',+fl]]){const c=ctAdd(k,n);if(c)news.push(`Contract complete: <b>${c}</b> (claim it from the main menu)`)}}
+  if(p.btyE)add(`Bounty claimed${p.btyN>1?' x'+p.btyN:''}`,p.btyE);if(p.btyS)add('Survived as Most Wanted',p.btyS);
+  for(const [k,n] of[['fin',+fin],['win',+won],['winC',+(won&&C.mode=='combat')],['kills',p.kills],['pod',+(pi<3)],['clean',+clean],['flap',+fl],['bty',p.btyN||0]]){const c=ctAdd(k,n);if(c)news.push(`Contract complete: <b>${c}</b> (claim it from the main menu)`)}}
  const [rb]=addXP(xp,news);if(rb)L.push(['Promotion bonus',rb]);return{L,news,xp}}
 // end of a cup: trophy (best placing per cup); first win pays a bonus and unlocks the cup's exclusive cosmetic
 const placeName=i=>['Champion','Runner-up','Third place'][i]||`Finished ${i+1}th`;
@@ -2541,7 +2562,7 @@ function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race
  opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
  $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;
- opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i);
+ opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i);$('#btyW').style.display=m=='quick'?'':'none';opts('#bty',['Off','On'],S.bty?1:0,i=>{S.bty=i;save()});
  $('#stSum').textContent=setupSum(m)}
 // one-line recap of the current choices, shown beside the Start button
 function setupSum(m){const tn=TANKS[selTank[0]].name,c=m=='champ'?cupOf(selCup).n:TRACKS[selTrack].name+(mir?' (Mirror)':'');
