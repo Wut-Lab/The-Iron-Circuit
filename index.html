@@ -494,7 +494,7 @@ const TRACKS=[
   landmarks:[{k:'chimney',i:150,s:-1,d:45,c:0x8a5a48},{k:'crane',i:235,s:1,d:40,c:0xd8a030},{k:'wtower',i:300,s:-1,d:35,c:0x8a9aa0},{k:'mast',i:330,s:1,d:35,c:0x8a8e94}],
   ambient:[{fx:'dust',r:3,c:0x888888},{fx:'birds',n:6,c:0x1a1a1a}],weather:null,sound:{type:'hum',vol:.04},rut:[0,.14]},
  pts:[[150,212],[40,218],[-70,218],[-160,205],[-220,140],[-212,60],[-205,-30],[-235,-120],[-170,-200],[-70,-195],[-20,-130],[40,-190],[140,-212],[225,-140],[212,-40],[205,60],[225,150]],
- ramps:[322],spill:[322],patch:[[200,2,6,'oil'],[80,-2,5,'oil'],[300,2,5.5,'puddle'],[360,-3,5,'puddle']],rocks:[]},
+ ramps:[322],hump:1,spill:[322],patch:[[200,2,6,'oil'],[80,-2,5,'oil'],[300,2,5.5,'puddle'],[360,-3,5,'puddle']],rocks:[]},
 // hb = harbour: basin beyond z>q, canal |x-cx|<cw (drawbridges where the road meets it), dk = x-range of the dock run (sea wall
 // a few metres off the road, dense buildings inland); cranes = [x, z, side] swinging loads (side 1 = outer, -1 = inner)
 {id:'harbor',name:'Blackwater Harbor',sc:[354,388],road:'asphalt',off:'asphalt',sky:0x1a2438,gc:0x44464c,amp:.3,can:0,deco:'lamp',sea:-2,tide:0,fall:1,hb:{q:211,cx:40,cw:10,dk:[-190,140]},cranes:[[-110,198,-1],[130,-207,1]],
@@ -1024,6 +1024,8 @@ function distAt(x,z){const fx=clamp((x-GO)/GS,0,GW-1.001),fz=clamp((z-GO)/GS,0,G
 const wk=i=>TR.wk?TR.wk[(i%N+N)%N]:1;
 function idxAt(x,z){return GI[clamp(Math.round((z-GO)/GS),0,GW-1)*GW+clamp(Math.round((x-GO)/GS),0,GW-1)]}
 // vis=1: ground mesh (gorges drop under decks, rock rises beside tunnels; the arch keeps the road opening clear)
+// TR.hump: this track's ramps are low road humps instead; up over HUMP.a metres to a crest HUMP.h high, down over HUMP.b
+const HUMP={a:4.4,b:1.3,h:.9},humpH=s=>s<=-HUMP.a||s>=HUMP.b?0:HUMP.h*(s<0?1+s/HUMP.a:1-s/HUMP.b);
 function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.012+TR.ph)*Math.cos(z*.01)+.5*Math.sin((X-z)*.019));
  if(TR.el){const i=idxAt(x,z),s=SM[i],u=(x-s.x)*s.tx+(z-s.z)*s.tz,j=(u<0?i+N-1:i+1)%N,f=Math.min(1,Math.abs(u)/TR.sp),k=(x-s.x)*s.nx+(z-s.z)*s.nz>0?1:0,o=Math.max(0,d-RW-1.5);
   h=h*Math.min(1,.3+o*.05)+lerp(TR.el[i],TR.el[j],f)+o*lerp(TR.ls[i*2+k],TR.ls[j*2+k],f);
@@ -1034,11 +1036,11 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
  if(TR.creek!=null&&(vis||d>RW+1.5)){const s=SM[TR.creek],a=Math.abs((x-s.x)*s.tx+(z-s.z)*s.tz);if(a<CRK.w&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<CRK.l)h-=CRK.dp*(.5+.5*Math.cos(Math.PI*a/CRK.w))}
  // rooftop leap: the ground drops away around the deck (clear of the road) so it stands as a roof; the deck itself is physics-only
  if(TR.dk){const q=deckAt(x,z,10);if(q){const e=Math.abs(q.l)-q.hw;if(q.s<TR.dk.L-12)h-=4*clamp((10-e)/4,0,1)*clamp((d-RW-TR.guard-1)/4,0,1);if(!vis&&e<=0)h=Math.max(h,q.y)}}
- if(!vis){let rh=0;for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,ls=dx*r.dz-dz*r.dx,l=Math.abs(ls);if(l<(r.hw??RW+1)&&s>-10&&s<0)rh=Math.max(rh,(s+10)*.24+(r.rl?r.rl*(r.rs*ls+r.hw):0))}h+=rh}
+ if(!vis){let rh=0;for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,ls=dx*r.dz-dz*r.dx,l=Math.abs(ls);if(TR.hump){if(l<RW+1.3)rh=Math.max(rh,humpH(s))}else if(l<(r.hw??RW+1)&&s>-10&&s<0)rh=Math.max(rh,(s+10)*.24+(r.rl?r.rl*(r.rs*ls+r.hw):0))}h+=rh}
  return h}
 const pf=(p,a)=>1+p.sh.reduce((v,[k,A,ph])=>v+A*Math.sin(k*a+ph),0);
 // oil behind a ramp: metres from the lip to its centre, mean radius
-const SPILL={d:7,r:7.4};
+const SPILL={d:5.6,r:5.8};
 // is (x, z) inside patch p (grown by m metres)? burnt-out oil no longer counts
 function inPatch(p,x,z,m=0){if(p.t=='burnt')return 0;const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz,R=(p.sh?p.r*1.5:p.r)+m;if(d2>R*R)return 0;return!p.sh||Math.sqrt(d2)<p.r*pf(p,Math.atan2(dz,dx))+m}
 function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
@@ -1557,7 +1559,7 @@ function buildWorld(ti,mir){const rnd=srn;
  for(const [i,o,r,t] of TR.patch)TR.pt.push({...at(i,o),r,t,sh:[[2,.16],[3,.12],[4,.08],[5,.06],[7,.04]].map(([k,A])=>[k,A*rnd(.5,1),rnd(0,TAU)])});
  // oil spill across the full road right behind a ramp (TR.spill = [ramp samples]); at speed a tank flies over it.
  // Harmonics 2 and 4, turned to the road's heading, stretch the blob sideways and square it off to reach both kerbs
- for(const i of TR.spill||[]){const s=SM[i],a=Math.atan2(s.nz,s.nx);TR.pt.push({x:s.x+s.tx*SPILL.d,z:s.z+s.tz*SPILL.d,r:SPILL.r,t:'oil',sh:[[2,.2,Math.PI/2-2*a],[4,.1,-Math.PI/2-4*a],[5,.03,1],[7,.02,4]]})}
+ for(const i of TR.spill||[]){const s=SM[i],a=Math.atan2(s.nz,s.nx);TR.pt.push({x:s.x+s.tx*SPILL.d,z:s.z+s.tz*SPILL.d,r:SPILL.r,t:'oil',sh:[[2,.36,Math.PI/2-2*a],[4,.04,-Math.PI/2-4*a],[5,.03,1],[7,.02,4]]})}
  if(TR.bridge!=null)for(let o=-54;o<=54;o+=10)TR.pt.push({...at(TR.bridge,o),r:8,t:'water'});
  TR.scS=TR.sc?[at(TR.sc[0]),at(TR.sc[1])]:null;
  if(TR.coal)sootSpots();
@@ -1596,7 +1598,7 @@ function buildWorld(ti,mir){const rnd=srn;
  for(const p of TR.pt)mkPatch(p);
  // ramps
  {const rm=mL(0xbbbbbb,{map:metalTex(),metalness:.5,roughness:.45,side:THREE.DoubleSide}),hm=mL(0xffffff,{map:hazTex()});
-  for(const r of TR.rp){world.add(rampWedge(r,rm));const p=rampPt(r,-.35,0),st=new THREE.Mesh(box(RW*2+2.4,.12,.6),hm);st.position.set(p.x,p.y+.06,p.z);st.rotation.y=SM[r.i].a;st.rotateX(-Math.atan(.24));world.add(st)}}
+  if(TR.hump)for(const r of TR.rp)roadHump(r);else for(const r of TR.rp){world.add(rampWedge(r,rm));const p=rampPt(r,-.35,0),st=new THREE.Mesh(box(RW*2+2.4,.12,.6),hm);st.position.set(p.x,p.y+.06,p.z);st.rotation.y=SM[r.i].a;st.rotateX(-Math.atan(.24));world.add(st)}}
  // start gantry
  // each post stands on the ground under it (sunk 0.6 m, with a footing) and reaches the beam, which sits 8 m above the higher post
  {const s=SM[0],gm2=mL(0x333333),P=[-RW-1,RW+1].map(o=>{const x=s.x+s.nx*o,z=s.z+s.nz*o;return{x,z,y:H(x,z)}}),top=Math.max(...P.map(q=>q.y))+8;
@@ -1673,6 +1675,14 @@ function buildSea(){const n=128,dd=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for
    'vec3 c=mix(sh,dp,smoothstep(0.,.8,D));c+=vec3(.05)*sin(vW.x*.9+tm*2.)*sin(vW.y*.7-tm*1.6);float fo=smoothstep(.1,0.,D)*(.65+.35*sin(D*70.+tm*3.));'+
    'float wv=smoothstep(.8,1.,sin(D*22.+tm*1.6))*smoothstep(.5,.06,D)*.75;c=mix(c,vec3(.96,.97,1.),clamp(fo+wv,0.,1.));c+=sk*.22*(vH*5.+.35);gl_FragColor=vec4(c,max(mix(.5,.93,smoothstep(0.,.35,D)),fo));\n#include <fog_fragment>\n}'});
  SEA=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600,[30,60,90][S.q],[30,60,90][S.q]).rotateX(-Math.PI/2),m);SEA.position.y=TR.sea;SEA.renderOrder=1;world.add(SEA)}
+// road hump: a worn tarmac hump over the full road and kerbs, with a hazard band painted along the crest
+function roadHump(r){const W=RW+1.4,C=12,{a,b}=HUMP,grid=(L,lift,mat)=>{const v=[],uv=[],ix=[];
+  L.forEach((s,j)=>{for(let k=0;k<=C;k++){const o=-W+2*W*k/C,c=clamp(o,-RW-1.2,RW+1.2),e=k==0||k==C?-.25-humpH(s):0,x=r.x+r.dx*s,z=r.z+r.dz*s;v.push(x+r.dz*o,H(x+r.dz*c,z-r.dx*c)+lift+e,z-r.dx*o);uv.push(o*.6,(s+a)*.5)}
+   if(j)for(let k=0;k<C;k++){const p=(j-1)*(C+1)+k,q=p+C+1;ix.push(p,q,p+1,p+1,q,q+1)}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=S.q>0;world.add(m)};
+ grid([-a-.3,-a,-3,-2,-1,-.3,0,.3,.8,b,b+.3],.17,mL(0x55524e,{side:THREE.DoubleSide,flatShading:false,roughness:.95}));
+ grid([-1.5,-1,-.3,0,.3],.19,mL(0xffffff,{map:hazTex(),side:THREE.DoubleSide,flatShading:false,polygonOffset:true,polygonOffsetFactor:-2}))}
 function addOb(t,x,z,r){const y=H(x,z);let m;
  if(t=='crate')m=new THREE.Mesh(box(2,2,2),mL(0xffffff,{map:woodTex()}));else if(t=='barrel')m=new THREE.Mesh(merge([part(C7(.8,.8,1.8,14),0xb8322a),part(C7(.83,.83,.1,14),0x2a2a2a,0,.5),part(C7(.83,.83,.1,14),0x2a2a2a,0,-.5),part(C7(.82,.82,.34,14),0xf2b31b),part(C7(.6,.6,.04,12),0x3a1a14,0,.91),part(C7(.1,.1,.12,8),0xd8d8d8,.4,.95)]),mL(0xffffff,{vertexColors:true,metalness:.4,roughness:.5}));else if(t=='rubble')m=new THREE.Mesh(merge([part(DO(1.1),0x8a8680,0,-.2),part(DO(.7),0x6e6a64,.9,-.4,.5),part(box(1.6,.3,.3),0x7a4a3a,-.5,.3,-.6,.5),part(DO(.5),0x9a948a,-.8,-.5,.6)]),mL(0xffffff,{vertexColors:true,roughness:1}));
  else if(t=='log')m=new THREE.Mesh(merge([part(C7(.55,.6,2.3,9).rotateZ(Math.PI/2),0x5a4330),part(C7(.5,.5,.05,9).rotateZ(Math.PI/2),0xc8a070,1.16),part(C7(.5,.5,.05,9).rotateZ(Math.PI/2),0xc8a070,-1.16)]),mL(0xffffff,{vertexColors:true,roughness:.95}));
