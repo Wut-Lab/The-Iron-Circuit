@@ -1000,7 +1000,7 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
  if(TR.creek!=null&&(vis||d>RW+1.5)){const s=SM[TR.creek],a=Math.abs((x-s.x)*s.tx+(z-s.z)*s.tz);if(a<CRK.w&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<CRK.l)h-=CRK.dp*(.5+.5*Math.cos(Math.PI*a/CRK.w))}
  // rooftop leap: the ground drops away around the deck (clear of the road) so it stands as a roof; the deck itself is physics-only
  if(TR.dk){const q=deckAt(x,z,10);if(q){const e=Math.abs(q.l)-q.hw;if(q.s<TR.dk.L-12)h-=4*clamp((10-e)/4,0,1)*clamp((d-RW-TR.guard-1)/4,0,1);if(!vis&&e<=0)h=Math.max(h,q.y)}}
- if(!vis)for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,l=Math.abs(dx*r.dz-dz*r.dx);if(l<RW+1&&s>-10&&s<0)h+=(s+10)*.24}
+ if(!vis){let rh=0;for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,l=Math.abs(dx*r.dz-dz*r.dx);if(l<(r.hw??RW+1)&&s>-10&&s<0)rh=Math.max(rh,(s+10)*.24)}h+=rh}
  return h}
 const pf=(p,a)=>1+p.sh.reduce((v,[k,A,ph])=>v+A*Math.sin(k*a+ph),0);
 // is (x, z) inside patch p (grown by m metres)? burnt-out oil no longer counts
@@ -1342,14 +1342,14 @@ function leapDeck(){const L=TR.leap,n=L.p.length,cv=new THREE.CatmullRomCurve3(L
    const me=new THREE.Mesh(g,mat);me.receiveShadow=true;me.castShadow=!!sh;world.add(me);return me},
   E=(p,o,dy=0)=>({x:p.x+p.tz*o,z:p.z-p.tx*o,y:p.y+dy,u:o/4,w:p.s/4}),gnd=q=>({...q,y:H(q.x,q.z,1)-1}),
   rf=mL(0x6a6680,{map:metalTex(),metalness:.35,roughness:.6,side:THREE.DoubleSide}),sk=mL(0x2c2a38,{metalness:.2,roughness:.8,side:THREE.DoubleSide}),
-  ne=[new THREE.MeshBasicMaterial({color:CYP[3],side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({color:CYP[4],side:THREE.DoubleSide})];
+  ne=[new THREE.MeshBasicMaterial({color:0x39ff5a,side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({color:0xb040ff,side:THREE.DoubleSide})];
  band(P.map(p=>E(p,-p.hw)),P.map(p=>E(p,p.hw)),rf);
  for(const sg of[-1,1]){const o=p=>sg*p.hw;
   band(P.map(p=>E(p,o(p))),P.map(p=>gnd(E(p,o(p)))),sk);
   band(P.map(p=>E(p,o(p),.55)),P.map(p=>E(p,o(p)+sg*.3,.55)),sk,0);band(P.map(p=>E(p,o(p),.55)),P.map(p=>E(p,o(p))),sk,0);
-  band(P.map(p=>E(p,o(p),.57)),P.map(p=>E(p,o(p)+sg*.3,.57)),ne[0],0);band(P.map(p=>E(p,o(p)+sg*.32,.1)),P.map(p=>E(p,o(p)+sg*.32,.4)),ne[1],0)}
+  band(P.map(p=>E(p,o(p),.57)),P.map(p=>E(p,o(p)+sg*.3,.57)),ne[0],0);band(P.map(p=>E(p,o(p)+sg*.32,.1)),P.map(p=>E(p,o(p)+sg*.32,.4)),ne[1],0);band(P.map(p=>E(p,o(p)-sg*.7,.03)),P.map(p=>E(p,o(p)-sg*1,.03)),ne[1],0)}
  const bk=(p,d)=>({...p,x:p.x-p.tx*d,z:p.z-p.tz*d});   // chevrons down the roof pointing the way
- for(let k=4;k<K-8;k+=5){const p=P[k],w=p.hw*.5;for(const sg of[-1,1])band([E(p,0,.03),E(bk(p,2.2),sg*w,.03)],[E(bk(p,.9),0,.03),E(bk(p,3.1),sg*w,.03)],ne[1],0)}
+ for(let k=4;k<K-8;k+=5){const p=P[k],w=p.hw*.5;for(const sg of[-1,1])band([E(p,0,.03),E(bk(p,2.2),sg*w,.03)],[E(bk(p,.9),0,.03),E(bk(p,3.1),sg*w,.03)],ne[0],0)}
  for(const p of[P[0],P[K]])band([E(p,-p.hw),E(p,p.hw)],[gnd(E(p,-p.hw)),gnd(E(p,p.hw))],sk)}
 // deck point s metres along the strip, o metres across (+ = right of travel)
 function dkPt(s,o=0){const D=TR.dk,k=clamp(Math.floor(s/D.ds),0,D.P.length-2),a=D.P[k],b=D.P[k+1],f=(s-a.s)/D.ds,x=lerp(a.x,b.x,f),z=lerp(a.z,b.z,f);return{x:x+a.tz*o,z:z-a.tx*o,y:lerp(a.y,b.y,f)}}
@@ -1361,17 +1361,20 @@ function deckAt(x,z,m=0){const D=TR.dk;if(x<D.x0||x>D.x1||z<D.z0||z>D.z1)return 
 function deckHit(t){const q=deckAt(t.x,t.z,3);if(!q||t.y<q.y-.6||Math.abs(q.l)>q.hw+3)return;const lim=q.hw-t.st.sz[0]/2-.1,a=Math.abs(q.l);if(a<=lim)return;
  const g=Math.sign(q.l),nx=q.p.tz*g,nz=-q.p.tx*g,vn=t.vx*nx+t.vz*nz;t.x-=nx*(a-lim);t.z-=nz*(a-lim);if(vn>0){t.vx-=nx*vn*1.3;t.vz-=nz*vn*1.3;if(vn>4)sfx('scrape',t.x,t.z)}}
 
-// collapsing billboards (lap-2 event 'fold'): a big board on each side of TR.fold that topples onto the road as a ramp ending at TR.fold
-function foldBoards(){const i=TR.fold,s=SM[i],up=new THREE.Vector3(0,1,0),fm=mL(0x3a3a44,{metalness:.5,roughness:.5}),r={x:s.x,z:s.z,dx:s.tx,dz:s.tz,i},
-  tg=new THREE.Vector3(s.tx,0,s.tz),xr=tg.clone().addScaledVector(up,.24).normalize(),B=[],C=10.9;TR.fb={r,B};
- for(const sg of[-1,1]){const g=new THREE.Group(),inw=new THREE.Vector3(-sg*s.nx,0,-sg*s.nz),o=sg*(RW+TR.guard+1.4);
+// collapsing billboards (lap-2 event 'fold'): a big board on each side of TR.fold that topples onto the road as a ramp ending at TR.fold.
+// Each fallen board is its own ramp (F.rs); on a leap track the board on the gap side lies yawed FLR out toward the gap, pivoting on its tail.
+const FLR=.28;
+function foldBoards(){const i=TR.fold,s=SM[i],up=new THREE.Vector3(0,1,0),fm=mL(0x3a3a44,{metalness:.5,roughness:.5}),r={x:s.x,z:s.z,dx:s.tx,dz:s.tz,i},B=[],rs=[],C=10.9;TR.fb={r,B,rs};
+ for(const sg of[-1,1]){const a=TR.leap&&sg==TR.leap.g[0][2]?sg*FLR:0,dx=s.tx*Math.cos(a)+s.nx*Math.sin(a),dz=s.tz*Math.cos(a)+s.nz*Math.sin(a),
+   tx=s.x-s.tx*10+s.nx*sg*3.8,tz=s.z-s.tz*10+s.nz*sg*3.8,br={x:tx+dx*10,z:tz+dz*10,dx,dz,i,hw:4.1};rs.push(br);
+   const tg=new THREE.Vector3(dx,0,dz),xr=tg.clone().addScaledVector(up,.24).normalize();const g=new THREE.Group(),inw=new THREE.Vector3(-sg*s.nx,0,-sg*s.nz),o=sg*(RW+TR.guard+1.4);
   for(const x of[-3.6,3.6]){const p=new THREE.Mesh(box(.5,7.4,.5),fm);p.position.set(x,3.5,0);g.add(p)}
   const f=new THREE.Mesh(box(11,7.8,.4),fm);f.position.set(0,C,-.1);g.add(f);
   const ad=new THREE.Mesh(box(10.6,7.4,.12),new THREE.MeshBasicMaterial({map:cyAd(),color:CYP[sg>0?0:3]}));ad.position.set(0,C,.12);g.add(ad);
   const bk=ad.clone();bk.position.z=-.34;bk.rotation.y=Math.PI;g.add(bk);
   const hx=s.x+s.nx*o-s.tx*5,hz=s.z+s.nz*o-s.tz*5,p0=new THREE.Vector3(hx,H(hx,hz)-.2,hz),q0=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up,inw),up,inw));
   // fallen: board length rises along the road like a ramp, its top edge points across the road and its centre lies over that half of the deck
-  const q1=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xr,inw,new THREE.Vector3().crossVectors(xr,inw))),cp=rampPt(r,-5,sg*3.8),p1=new THREE.Vector3(cp.x,cp.y+1.4,cp.z).addScaledVector(inw,-C);
+  const fi=new THREE.Vector3(-sg*dz,0,sg*dx),q1=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xr,fi,new THREE.Vector3().crossVectors(xr,fi))),cp=rampPt(br,-5,0),p1=new THREE.Vector3(cp.x,cp.y+1.4,cp.z).addScaledVector(fi,-C);
   g.position.copy(p0);g.quaternion.copy(q0);world.add(g);B.push({g,p0,q0,p1,q1});EX.push({x:hx,z:hz,r:7})}
  if(TR.dk)leapBoard(fm)}
 // rooftop sign at the deck's far end: stands facing the deck, then falls back onto it face down as the kicker (wedge revealed on landing)
@@ -1391,10 +1394,10 @@ function leapBoard(fm){const D=TR.dk,P=D.P[D.P.length-1],up=new THREE.Vector3(0,
  const K=new THREE.Mesh(gk,mL(0x3a3a44,{metalness:.5,roughness:.5,side:THREE.DoubleSide}));K.visible=false;K.castShadow=K.receiveShadow=true;world.add(K);Object.assign(TR.fb,{K,posts})}
 function foldStep(e,el){const F=TR.fb;if(!F||F.done)return;const k=clamp(el/1.2,0,1),w=k*k;
  for(const b of F.B){b.g.position.lerpVectors(b.p0,b.p1,w);b.g.quaternion.copy(b.q0).slerp(b.q1,w)}
- if(k<1)return;F.done=1;TR.rp.push(F.r);sfx('crash',F.r.x,F.r.z);
+ if(k<1)return;F.done=1;TR.rp.push(...F.rs);sfx('crash',F.r.x,F.r.z);
  if(TR.leap){TR.gapOn=1;for(const m of TR.gw)m.visible=false;for(const [a,b,sg] of TR.leap.g)for(let i=a;i!=b;i=(i+1)%N)if(Math.random()<.4){const p=gwPt(i,sg*(RW+TR.guard),.6);emit(p[0],p[1],p[2],2,{c:0x6a6080,v:4,up:3,l:.9,s:1.4})}}
  if(F.K){F.K.visible=true;for(const p of F.posts)p.visible=false;const e=dkPt(TR.dk.L-5);sfx('crash',e.x,e.z);for(let n=0;n<14;n++)emit(e.x+rnd(-4,4),e.y+1,e.z+rnd(-4,4),2,{c:0x9a90b0,v:5,up:4,l:1,s:1.8})}
- for(let n=0;n<24;n++){const p=rampPt(F.r,rnd(-10,0),rnd(-RW,RW));emit(p.x,p.y+.5,p.z,2,{c:0x9a90b0,v:5,up:4,l:1,s:1.8})}
+ for(let n=0;n<24;n++){const p=rampPt(F.rs[n&1],rnd(-10,0),rnd(-4,4));emit(p.x,p.y+.5,p.z,2,{c:0x9a90b0,v:5,up:4,l:1,s:1.8})}
  for(const t of G.hum)if(Math.hypot(t.x-F.r.x,t.z-F.r.z)<70)G.shake(t,.6)}
 
 // 7 structures for elevation tracks: tunnels, overhangs, rope bridges/piers, cliff guard posts, inside barriers, flags, clouds, wind sock, lighthouse beam
@@ -1954,19 +1957,31 @@ function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepa
   const rs=an?14:st==0?10:I.st*st<0?14:5.5;I.st=appr(I.st,st,rs*dt);I.th=appr(I.th,th,(an?14:8)*dt)})}
 
 /* AI */
+// rooftop leap (once the lap-2 signs fall): line up on the far side of the road, run the flared board at the gap, follow the deck, jump its kicker home.
+// Sets a.lp to the steering target and returns 1 while the leap is under way.
+const LPX=26; // how far before the fold the AI starts its turn at the deck
+function aiLeap(t,a,dt){const D=TR.dk,F=TR.fold,s=SM[F],sg=TR.leap.g[0][2],m=(F-t.idx+N)%N*TR.sp;
+ if(!a.inLp){if(m>30&&m<60){a.inLp=1;a.lpT=a.lpS=0}else return 0}
+ a.lpT+=dt;const q=deckAt(t.x,t.z,3);if(q)a.lpS=q.s;
+ if(a.lpT>14||!q&&a.lpS>D.L-6&&!t.air||!a.lpS&&(t.idx-F+N)%N>8&&(t.idx-F+N)%N<N/2&&!t.air){a.inLp=a.lpS=0;return 0}
+ if(q||a.lpS){const e=dkPt(Math.min(a.lpS+12,D.L+30));a.lp={x:e.x,z:e.z};return 1}
+ // on the road: hold the far side, then turn hard across the flared board straight at the deck
+ const x=(t.x-s.x)*s.tx+(t.z-s.z)*s.tz;if(x<-LPX){const j=(t.idx+Math.round(16/TR.sp))%N,r=SM[j],o=-sg*5;a.lp={x:r.x+r.nx*o,z:r.z+r.nz*o};return 1}
+ const e=dkPt(8);a.lp={x:e.x,z:e.z};return 1}
 function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(t.fin){a.useSc=0}
- let look=TR.el?Math.max(3,Math.round((12+Math.abs(sF)*.8)/TR.sp)):Math.floor(7+Math.abs(sF)*.35);if(TR.el){const ok=l=>{const q=SM[(t.idx+l)%N];return distAt((t.x+q.x)/2,(t.z+q.z)/2)<RW+3};while(look>4&&!ok(look))look-=2;if(distAt(t.x,t.z)>RW+3.5&&!(TR.scS&&segD(t.x,t.z,...TR.scS)<6)){a.off=(a.off||0)+dt;if(a.off>3){a.off=0;respawn(t);return}}else a.off=0}
+ let look=TR.el?Math.max(3,Math.round((12+Math.abs(sF)*.8)/TR.sp)):Math.floor(7+Math.abs(sF)*.35);if(TR.el){const ok=l=>{const q=SM[(t.idx+l)%N];return distAt((t.x+q.x)/2,(t.z+q.z)/2)<RW+3};while(look>4&&!ok(look))look-=2;if(distAt(t.x,t.z)>RW+3.5&&!(TR.scS&&segD(t.x,t.z,...TR.scS)<6)&&!a.inLp){a.off=(a.off||0)+dt;if(a.off>3){a.off=0;respawn(t);return}}else a.off=0}
  const ti=(t.idx+look)%N,s=SM[ti];let off=(a.lane+Math.sin(G.t*a.wf+a.ph)*a.d.er)*(TR.gz&&[0,4,8,12].some(k=>TR.gz[(t.idx+k)%N])?0:1);
  const dj=aiDodge(t,off,look),sj=SM[dj.i??ti];off=dj.o;let tx=sj.x+sj.nx*off,tz=sj.z+sj.nz*off;if(WND.f){const k=WND.f*(t.st.wind||1)*1.2;tx-=WND.x*k;tz-=WND.z*k}
  if(TR.sc&&a.useSc&&!t.fin){const [sa,sb]=TR.sc,r=(t.idx-sa+N)%N;if(r>N-12||r<3)a.inSc=1;if(a.inSc){// follow the strip: aim 14 m ahead of our spot along it, then on past the exit along the road
   const [A,e]=TR.scS,L=Math.hypot(e.x-A.x,e.z-A.z),ux=(e.x-A.x)/L,uz=(e.z-A.z)/L,k=Math.max(6,(t.x-A.x)*ux+(t.z-A.z)*uz+14),d=Math.hypot(e.x-t.x,e.z-t.z);
   let lo=0;for(const q of TR.scB||[])if(q.b.on){const g=q.f*L-(k-14);if(g>-2&&g<24)lo=q.o>0?-SCB-.4:SCB+.4}
   if(k<L){tx=A.x+ux*k+uz*lo;tz=A.z+uz*k-ux*lo}else{tx=e.x+SM[sb].tx*(k-L+4);tz=e.z+SM[sb].tz*(k-L+4)}if(d<6||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
- if(a.pers=='opportunist'&&!t.item&&!a.inSc){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
- const diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h),I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
+ if(TR.dk&&TR.fb?.done&&a.useSc&&!t.fin&&aiLeap(t,a,dt))({x:tx,z:tz}=a.lp);
+ if(a.pers=='opportunist'&&!t.item&&!a.inSc&&!a.inLp){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
+ const diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h),I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc&&!a.inLp?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
  const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*(1-clamp(c*a.d.bk,0,.55))*(t.fin?.6:1);
- I.th=sF<vt?1:sF>vt+4?-.6:.2;if(Math.abs(diff)>1.3)I.th=.35;
+ I.th=sF<vt?1:sF>vt+4?-.6:.2;if(Math.abs(diff)>1.3)I.th=.35;if(a.inLp)I.th=a.lpS||t.air||sF<34?1:-.5;
  a.wait=0;for(const c of TR.stops){const g=(c.i-t.idx+N)%N;if(c.warn&&g>1&&g<c.r){a.wait=1;I.th=sF>.5?-1:0}}
  // stuck
  if(Math.abs(sF)<2&&G.t>1&&!a.wait){a.stuck+=dt;if(a.stuck>1.8){a.rev=1.1;a.stuck=0}}else a.stuck=0;
@@ -2074,7 +2089,7 @@ function wallHit(t){const ii=idxAt(t.x,t.z),s=SM[ii],sd=(t.x-s.x)*s.nx+(t.z-s.z)
  const g=Math.sign(sd),vn=(t.vx*s.nx+t.vz*s.nz)*g;t.x-=s.nx*g*(Math.abs(sd)-lim);t.z-=s.nz*g*(Math.abs(sd)-lim);
  if(vn>0){t.vx-=s.nx*g*vn*1.3;t.vz-=s.nz*g*vn*1.3;t.vx*=.97;t.vz*=.97;if(vn>4)sfx('scrape',t.x,t.z);if(vn>9&&G.t>1){damage(t,vn*.6,null,-s.nx*g,-s.nz*g);sfx('crash',t.x,t.z)}
   if(Math.random()<.5)emit(t.x+s.nx*g*1.5,t.y+.8,t.z+s.nz*g*1.5,2,{c:0xffcc66,v:3,l:.25,s:.5})}}
-function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.wo=0;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
+function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.wo=0;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;if(t.ai)t.ai.inLp=t.ai.lpS=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
 function fire(t,home){const st=t.st,s=shells.find(s=>!s.on);if(!s)return;s.fb=0;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;
  Object.assign(s,{on:1,x:t.x+dx*o,z:t.z+dz*o,vx:dx*st.sp,vz:dz*st.sp,o:t,life:st.rng/st.sp,dmg:st.dmg,trav:0,home,close:st.close,rail:!!st.chg});const my=t.y+st.sz[1]+1+(st.hov||0);s.m.visible=true;t.shots++;
  emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(st.fix!=1)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix==1?.05:SHK.fire)}
