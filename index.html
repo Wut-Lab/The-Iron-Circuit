@@ -416,13 +416,28 @@ const mkOpt=(l,u=upOf(l))=>({p2:l.p2,fin:l.fin,dm:l.dm||DNAT[l.d]||0,dc:l.dc,pt:
 function applyUp(st,u){for(const x of UPG){const v=upVal(x.k,u[x.k]||0);if(v)x.fx(st,v)}return st}
 const pct=v=>'+'+Math.round(v*1000)/10+'%',pips=lv=>`<span class=pips>${'●'.repeat(lv)+'○'.repeat(5-lv)}</span>`,lvName=(k,lv)=>`${UPK[k].n} Lv ${lv}/5 ${pips(lv)}`;
 const fitHTML=u=>{const L=UPG.filter(x=>u[x.k]>0);return`<p class=fit>Fitted (${L.length}/${SLOTS}): ${L.length?L.map(x=>lvName(x.k,u[x.k])).join(' · '):'none'}</p>`};
-// random AI loadout: n distinct upgrades (default: DIFF[di].up range), levels in the DIFF[di].lv range
-const rndI=([a,b])=>a+Math.floor(Math.random()*(b-a+1));
-function aiUp(di,n){const D=DIFF[di]||DIFF[1],u={},k=UPG.map(x=>x.k).sort(()=>Math.random()-.5).slice(0,Math.min(SLOTS,n??rndI(D.up)));for(const x of k)u[x]=rndI(D.lv);return u}
+/* ---------- tech classes ----------
+   Tech Rating (TR) sums a tank's upgraded stats, weighting race pace most: top speed 40%, accel, handling, armor and
+   firepower 15% each. Upgrades the stats miss get a stand-in: Reactive repair counts as extra armor (x1.4 its damage cut),
+   the Slipstream Kit as a quarter of its drafting bonus on top speed. Cosmetics never count. The class is the TR band. */
+const TCLS=[{k:'C',lo:-Infinity},{k:'B',lo:300},{k:'A',lo:450},{k:'S',lo:600}],
+ techR=s=>{const sp=s.spd*(1+(s.slp||0)*.25),ar=s.arm/(1-(s.dr||0))*(1+(s.dr||0)*1.4),fp=s.dmg/s.rel;
+  return Math.round(100+400*(.4*(sp-30)/5+.15*(s.acc-15)/10+.15*(s.turn*(s.grip||1)-1.8)/1.2+.15*(ar-60)/130+.15*(fp-10)/10))},
+ tankTR=(ci,u)=>techR(applyUp({...TANKS[ci]},u)),clsOf=tr=>TCLS.reduce((c,x,i)=>tr>=x.lo?i:c,0),clsName=tr=>`${TCLS[clsOf(tr)].k} ${tr}`;
+// AI loadout aimed at a target TR: n distinct upgrades (any levels) on tank ci, or on any tank when ci is null. Samples random
+// builds, scores them by TR gap (+ a penalty for leaving the target's class and for repeating a tank already on the grid),
+// takes one of the best few for variety, then nudges its levels one step at a time while that closes the gap.
+const rndI=([a,b])=>a+Math.floor(Math.random()*(b-a+1)),AIB={tries:90,pick:4,cls:60,dup:25};
+function aiBuild(n,target,ci=null,used={}){const keys=UPG.map(x=>x.k),err=(c,u)=>{const tr=tankTR(c,u);return{tr,e:Math.abs(tr-target)+(clsOf(tr)!=clsOf(target)?AIB.cls:0)+(used[c]||0)*AIB.dup}},C=[];
+ for(let i=0;i<AIB.tries;i++){const c=ci??Math.floor(Math.random()*TANKS.length),u={};for(const k of [...keys].sort(()=>Math.random()-.5).slice(0,Math.min(SLOTS,n)))u[k]=rndI([1,5]);C.push({ci:c,u,...err(c,u)})}
+ C.sort((a,b)=>a.e-b.e);const b=C[Math.floor(Math.random()*Math.min(AIB.pick,C.length))];
+ for(let go=1;go;){go=0;for(const k in b.u)for(const dl of[-1,1]){const lv=b.u[k]+dl;if(lv<1||lv>5)continue;const u={...b.u,[k]:lv},r=err(b.ci,u);if(r.e<b.e){Object.assign(b,{u},r);go=1}}}
+ used[b.ci]=(used[b.ci]||0)+1;return b}
+const trHTML=(ci,u,g)=>{const a=tankTR(ci,u),b=g?tankTR(ci,g):a;return`<p class=fit>Tech class: <b>${clsName(a)}</b>${b!=a?` → <b style="color:${b>a?'#7fd49a':'var(--red)'}">${clsName(b)}</b>`:''}</p>`};
 let MT=0;function mToast(m){const e=$('#mt');e.textContent=m;e.classList.add('on');clearTimeout(MT);MT=setTimeout(()=>e.classList.remove('on'),2200)}
 const SK=[['Speed',s=>s.spd],['Accel',s=>s.acc],['Armor',s=>s.arm/(1-(s.dr||0))],['Handling',s=>s.turn*(s.grip||1)],['Firepower',s=>s.dmg/s.rel]];let SMX=null;
 function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(applyUp({...t},Object.fromEntries(UPG.map(x=>[x.k,5])))))));const a=applyUp({...TANKS[ci]},u),b=g&&applyUp({...TANKS[ci]},g);
- return`<div class=stat>${SK.map(([n,f],i)=>{const x=100*f(a)/SMX[i],y=b?100*f(b)/SMX[i]:x;return`<span>${n}</span><div class=bar><b class=${y<x?'dn':''} style="width:${Math.max(x,y)}%"></b><i style="width:${Math.min(x,y)}%"></i></div>`}).join('')}</div>${fitHTML(u)}`}
+ return`<div class=stat>${SK.map(([n,f],i)=>{const x=100*f(a)/SMX[i],y=b?100*f(b)/SMX[i]:x;return`<span>${n}</span><div class=bar><b class=${y<x?'dn':''} style="width:${Math.max(x,y)}%"></b><i style="width:${Math.min(x,y)}%"></i></div>`}).join('')}</div>${fitHTML(u)}${trHTML(ci,u,g)}`}
 const tkIdx=id=>Math.max(0,TANKS.findIndex(t=>t.id==id));
 if(!S.lo){S.lo={};for(const t of TANKS)S.lo[t.id]={p:S.paint||LOD.p,d:S.decal||LOD.d}}delete S.paint;delete S.decal;S.own=S.own||[];for(const id in S.lo)normEq(S.lo[id]);
 if(!S.lastTank||!S.tanks.includes(S.lastTank))S.lastTank=S.tanks[0];save();
@@ -533,12 +548,17 @@ const NAMES=['Rook','Havoc','Mira','Brick','Juno','Vex','Ox','Talon','Sable','Ki
 const PERS=['aggressive','defensive','opportunist','clean'];
 /* ---------- AI difficulty ----------
    sk = skill 0..1 (how smart the AI drives and fights; aiSkill derives the knobs), sm = top-speed factor (kept apart so
-   smarter never just means faster), sc = chance each AI takes shortcuts, up / lv = [min,max] upgrade count / level.
+   smarter never just means faster), sc = chance each AI takes shortcuts, up = [min,max] upgrade count (aiBuild picks the levels to reach the player's TR).
    Each cup further down the list adds CUPSK skill on top of the chosen difficulty. */
 const CUPSK=.05,SHARP=.65;
 // skill -> re reaction s, sp aim error, er lane wobble m, bk corner braking, lk hazard look-ahead, wa / lt item waste / hesitation
 function aiSkill(d,sk){sk=clamp(sk,0,1);return{...d,sk,re:.75-.75*sk,sp:.16-.16*sk,er:6.3-6.3*sk,bk:1-.5*sk,lk:.6+.8*sk,wa:Math.max(0,.35-sk)*.8,lt:Math.min(1,.4+1.2*sk)}}
-const DIFF=[{n:'Easy',sk:.2,sm:.88,sc:0,up:[0,1],lv:[1,1]},{n:'Normal',sk:.5,sm:.96,sc:.3,up:[1,2],lv:[1,2]},{n:'Hard',sk:.8,sm:1.02,sc:.6,up:[2,3],lv:[2,4]}].map(d=>aiSkill(d,d.sk));
+const DIFF=[{n:'Easy',sk:.2,sm:.88,sc:0,up:[0,1]},{n:'Normal',sk:.5,sm:.96,sc:.3,up:[1,2]},{n:'Hard',sk:.8,sm:1.02,sc:.6,up:[2,3]}].map(d=>aiSkill(d,d.sk));
+// rubber-banding: AI pace eases from x(1-dn) when RBD.span track steps ahead of the leading human to x(1+up) that far behind
+const RBD={up:.12,dn:.09,span:100};
+// rivals race one tech class above the player (target TR: player + up, held inside that class); above S they are S+:
+// player + sp. A rival tank that cannot reach its target on upgrades makes up the gap in top speed (1 TR = 1/32 m/s, capped).
+const RVC={up:150,sp:90,edge:20,cap:.18};
 const N=400,RW=7,PTS=[10,8,6,5,4,3,2,1],PRIZE=[700,500,350,250,180,120,90,60];
 /* ---------- progression: payout bonuses, XP & ranks, medals, cup trophies, daily contracts ---------- */
 // cash on top of PRIZE (+60/kill, x1.5 in a cup): bonuses, contracts and rank bonuses add roughly a third to typical income
@@ -1794,10 +1814,12 @@ function startRace(cfg){
  cfg.p.forEach((ci,k)=>{const l0=LO(TANKS[ci].id),lo=k?{...l0,p:'#3f8fd2',d:'band',dm:0,dc:null}:l0,t=newTank(ci,{col:lo.p,decal:lo.d,lo,name:k?'Player 2':'Player 1',pi:k,up:true});tanks.push(t);hum.push(t)});
  const nai=['trial','free','tut'].includes(cfg.mode)?0:cfg.ai,used=new Set();
  const RV=cfg.mode=='rival'?RIVALS[cfg.rv]:null,pack=RV?RVPACK:NAMES;
- if(RV){const u=aiUp(2,SLOTS);for(const k in u)u[k]=Math.min(5,u[k]+RV.b);const d=aiSkill({...DIFF[RV.di],sm:DIFF[RV.di].sm+RV.b*.045},DIFF[RV.di].sk+RV.b*.04),t=newTank(tkIdx(RV.tk),{col:RV.p,decal:RV.d,u,name:RV.n,
-  ai:{pers:RV.pers,d,tm:0,lane:rnd(-2,2),wf:rnd(.2,.4),ph:rnd(0,6),useSc:true,inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-.5,.5)}});t.rival=1;
+ const pTR=Math.max(...hum.map(t=>techR(t.st))),pc=clsOf(pTR),tkU={};
+ if(RV){const nx=TCLS[pc+1],tgt=nx?clamp(pTR+RVC.up,nx.lo+RVC.edge,(TCLS[pc+2]?.lo??Infinity)-RVC.edge):pTR+RVC.sp,ci=tkIdx(RV.tk),bd=aiBuild(SLOTS,tgt,ci,tkU),u=bd.u,
+   sp=applyUp({...TANKS[ci]},u).spd,d=aiSkill({...DIFF[RV.di],sm:DIFF[RV.di].sm*(1+Math.min(RVC.cap,Math.max(0,tgt-bd.tr)/32/sp))},DIFF[RV.di].sk+RV.b*.04),t=newTank(ci,{col:RV.p,decal:RV.d,u,name:RV.n,
+  ai:{pers:RV.pers,d,tm:0,lane:rnd(-2,2),wf:rnd(.2,.4),ph:rnd(0,6),useSc:true,inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-.5,.5)}});t.rival=1;t.tcls=nx?nx.k:'S+';
   const mk=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0xe7466a}));mk.position.y=4.4;t.g.add(mk);t.rvM=mk;tanks.push(t)}
- const aiD=aiSkill(DIFF[cfg.diff],DIFF[cfg.diff].sk+cupLvl(cfg.cup)*CUPSK),t0=Math.floor(Math.random()*TANKS.length);for(let k=RV?1:0;k<nai;k++){const ci=(t0+k)%TANKS.length,d=aiD;tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u:aiUp(cfg.diff),name:pack[(k+(cfg.seed||0))%pack.length],
+ const aiD=aiSkill(DIFF[cfg.diff],DIFF[cfg.diff].sk+cupLvl(cfg.cup)*CUPSK),D0=DIFF[cfg.diff];for(let k=RV?1:0;k<nai;k++){const {ci,u}=aiBuild(rndI(D0.up),pTR,null,tkU),d=aiD;tanks.push(newTank(ci,{col:new THREE.Color().setHSL(k/nai,.55,.45),decal:['stripe','band','star','none'][k%4],u,name:pack[(k+(cfg.seed||0))%pack.length],
   ai:{pers:PERS[k%4],d,tm:0,lane:rnd(-3,3),wf:rnd(.2,.5),ph:rnd(0,6),useSc:Math.random()<d.sc,inSc:0,stuck:0,rev:0,tgt:null,er:rnd(-1,1)}}))}
  // grid: player(s) start mid-pack
  const order=[...tanks.slice(hum.length)];order.splice(Math.min(order.length,Math.floor(order.length/2)),0,...hum);
@@ -1913,7 +1935,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  if(G.t<0){I.th=0;I.fire=0;I.item=0}
  if(t.fin&&t.pi>=0){t.ai||(t.ai={pers:'clean',d:DIFF[1],tm:0,lane:0,wf:.3,ph:0,useSc:0,stuck:0,rev:0,er:0})}
  const d=distAt(t.x,t.z),sf=surfAt(t.x,t.z,d),S1=st.hov?HSURF(sf):SURF[sf],S0=offRoad(t.x,t.z,d,sf)?{g:S1.g,s:Math.min(S1.s,(st.hov?HSURF(TR.road):SURF[TR.road]).s*OFFK)}:S1;if(sf=='water'&&t.surf!='water'&&Math.hypot(t.vx,t.vz)>6)sfx('splash',t.x,t.z);t.surf=sf;
- const rb=G.cfg.rb&&t.ai&&t.pi<0&&G.hum.length?(()=>{const p=G.hum[0].score-t.score;return p>60?1.08:p<-60?.93:1})():1;
+ const rb=G.cfg.rb&&t.ai&&t.pi<0&&G.hum.length?(()=>{const p=clamp((Math.max(...G.hum.map(h=>h.score))-t.score)/RBD.span,-1,1);return 1+p*(p>0?RBD.up:RBD.dn)})():1;
  if(st.rgn&&t.hp<st.arm&&G.t-t.hitT>4)t.hp=Math.min(st.arm,t.hp+st.arm*st.rgn*dt);
  const sb=st.slp?st.slp*draft(t,dt):0;
  const vmax=st.spd*(1+sb)*S0.s*(.55+.45*t.zn.eng)*(t.over>0?.6:1)*(t.nitro>0?1.45:1)*(t.ai&&t.pi<0?t.ai.d.sm:1)*rb;
@@ -2604,7 +2626,7 @@ function updHud(){const order=raceOrder();if(G.tut)tutHud();
   q('.spd').textContent=Math.round(Math.hypot(t.vx,t.vz)*3.6);q('.gauge').style.setProperty('--p',Math.min(1,Math.hypot(t.vx,t.vz)/40));
   q('.hp i').style.width=100*t.hp/t.st.arm+'%';q('.heat i').style.width=100*t.heat/t.st.heat+'%';q('.rl i').style.width=100*clamp(1-t.rel/t.st.rel,0,1)+'%';
   const bt=q('.btyT');if(bt){const B=G.bty;bt.style.color=B?.t==t?'#ff5a4a':'#f2b31b';bt.textContent=!B?'Bounty from lap 2':!B.t?'Bounty: new target soon':B.t==t?`WANTED · ${cash(B.v)} · survive to the line`:`Bounty: ${B.t.name} · ${cash(B.v)}`}
-  const rt=q('.rvT');if(rt){const R=G.tanks.find(o=>o.rival),m=Math.round((R.score-t.score)*G.mstep),ah=R.fin&&!t.fin||!t.fin&&m>0;rt.style.color=ah?'#e7766a':'#7fd27f';rt.textContent=`Rival ${R.name}: ${t.fin&&R.fin?(order.indexOf(t)<order.indexOf(R)?'beaten':'ahead of you'):ah?(R.fin?'finished':`${m} m ahead`):`${-m} m behind`}`}
+  const rt=q('.rvT');if(rt){const R=G.tanks.find(o=>o.rival),m=Math.round((R.score-t.score)*G.mstep),ah=R.fin&&!t.fin||!t.fin&&m>0;rt.style.color=ah?'#e7766a':'#7fd27f';rt.textContent=`Rival ${R.name} (${R.tcls}): ${t.fin&&R.fin?(order.indexOf(t)<order.indexOf(R)?'beaten':'ahead of you'):ah?(R.fin?'finished':`${m} m ahead`):`${-m} m behind`}`}
   const wn=q('.wnd');if(wn){const f=WND.f/TR.wind.f;wn.querySelector('svg').style.transform=`rotate(${-(WND.a-cams[G.hum.indexOf(t)].ch)}rad) scale(${.75+f*.45})`;wn.querySelector('div').textContent=f>.45?(inCover(t.idx)?'SHELTERED':'GUST'):'WIND';wn.style.opacity=.55+.45*f}
   q('.it').textContent=t.item?`${ITEM[t.item].i} ${ITEM[t.item].n}`:'No item';
   const dm=h.querySelectorAll('.dm i');dm[0].style.background=dm[2].style.background=zc(t.zn.trk);dm[1].style.background=zc(t.zn.tur);dm[3].style.background=zc(t.zn.eng);
@@ -2748,7 +2770,7 @@ function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race
  trkCards(tl,tk,m);
  opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
- $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;
+ $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}${trHTML(selTank[0],upOf(LO(t.id)))}`;
  opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i);$('#btyW').style.display=m=='quick'?'':'none';opts('#bty',['Off','On'],S.bty?1:0,i=>{S.bty=i;save()});
  $('#stSum').textContent=setupSum(m)}
 // one-line recap of the current choices, shown beside the Start button
