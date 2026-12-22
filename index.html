@@ -528,8 +528,8 @@ const TRACKS=[
 // back down the interleaved arm (the point mirror of the climb) and a hairpin onto the start; 3rd pt value = elevation.
 // cyber = neon city build (cyberCity); gates = single torii over the road, senbon = a row of torii, alley = facades walled in close,
 // hang = [pt, side] billboards hung over the road from a tower
-{id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13.2,wide:[12,14,1.5],badge:12.6,shrine:[12.6,1],
- leap:{p:[[17.8,13,47.9,5],[23,21,47.6,7],[30,30,47.3,7],[40,26,45.8,6],[52,12,43.6,5.5],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[13.1,13.75,1],[17.8,18.8,1]]},
+{id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13,wide:[12,14,1.5],badge:12.6,shrine:[12.6,1],
+ leap:{p:[[19.6,-5,46.8,5],[20.4,13,46.8,5.8],[22.6,28,46.8,7.8],[30,36,46.6,8],[42,30.5,45.5,6.8],[52,13,43.6,5.8],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[12.9,13.75,1],[17.8,18.8,1]]},
  gates:[2.5,6,9.6,19.5,24.4,28.6],senbon:[[15.5,17.6]],hang:[[3.2,1],[8,-1],[11,1],[18.7,-1],[26,1],[29.4,-1]],alley:[[1.3,2.2],[20.5,22.4],[27.2,28.2]],
  env:{horizon:{type:'skyline',c:0x1c0c34,h:130},scatter:[{k:'sakura',n:120,min:11,max:70,cl:16,sp:12,t:[0xffffff,0xfff0f4]},{k:'lamp',n:46,min:10.4,max:11.2,cl:0,t:[0xffffff]},
   {k:'cratepile',n:24,min:10,max:60,cl:6,t:[0xffffff,0xb8a8d0]},{k:'barrels',n:20,min:10,max:60,cl:6,t:[0xffffff,0xc0b0e0]}],
@@ -1367,9 +1367,10 @@ const inGap=(i,sd)=>TR.leap.g.some(([a,b,sg])=>(i-a+N)%N<=(b-a+N)%N&&sd*sg>0),ga
 // wall point: o metres across sample i, y metres above the road surface at the wall's centre line
 function gwPt(i,o,y){const s=SM[i],k=wk(i),c=Math.sign(o)*(RW+TR.guard)*k;o*=k;return[s.x+s.nx*o,H(s.x+s.nx*c,s.z+s.nz*c)+y,s.z+s.nz*o]}
 
-// rooftop leap (TR.leap): a raised deck beside the summit, reachable only by jumping the fold ramp at an angle through the breach
+// rooftop leap (TR.leap): a raised deck beside the summit, reached by jumping the fold ramp at an angle through the breach
 // once the guard wall is down. p = [x, z, deck height, half-width] control points; the deck is a smooth strip sampled every ~1.5 m.
 // Its end gets a kicker (a second fallen board) that throws tanks back over the second breach onto the descent.
+const LDG=2; // a deck edge within this many metres of the guard wall line counts as open to the road
 function leapDeck(){const L=TR.leap,n=L.p.length,cv=new THREE.CatmullRomCurve3(L.p.map(q=>new THREE.Vector3(q[0],q[2],q[1])),false,'centripetal'),len=cv.getLength(),K=Math.ceil(len/1.5),P=[];
  for(let k=0;k<=K;k++){const u=k/K,p=cv.getPointAt(u),t=cv.getTangentAt(u),h=Math.hypot(t.x,t.z),c=cv.getUtoTmapping(u)*(n-1),j=Math.min(n-2,Math.floor(c));
   P.push({x:p.x,z:p.z,y:p.y,tx:t.x/h,tz:t.z/h,hw:lerp(L.p[j][3],L.p[j+1][3],c-j),s:u*len})}
@@ -1384,10 +1385,12 @@ function leapDeck(){const L=TR.leap,n=L.p.length,cv=new THREE.CatmullRomCurve3(L
   rf=mL(0x6a6680,{map:metalTex(),metalness:.35,roughness:.6,side:THREE.DoubleSide}),sk=mL(0x2c2a38,{metalness:.2,roughness:.8,side:THREE.DoubleSide}),
   ne=[new THREE.MeshBasicMaterial({color:0x39ff5a,side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({color:0xb040ff,side:THREE.DoubleSide})];
  band(P.map(p=>E(p,-p.hw)),P.map(p=>E(p,p.hw)),rf);
- for(const sg of[-1,1]){const o=p=>sg*p.hw;
+ for(const sg of[-1,1]){const o=p=>sg*p.hw,
+   // the side facing the road stays open along the breach, so tanks can also drive on: the parapet starts where the deck turns away
+   j=P.findIndex(p=>{const e=E(p,o(p));return p.s>1&&distAt(e.x,e.z)>RW+TR.guard+LDG}),Q=P.slice(j);
   band(P.map(p=>E(p,o(p))),P.map(p=>gnd(E(p,o(p)))),sk);
-  band(P.map(p=>E(p,o(p),.55)),P.map(p=>E(p,o(p)+sg*.3,.55)),sk,0);band(P.map(p=>E(p,o(p),.55)),P.map(p=>E(p,o(p))),sk,0);
-  band(P.map(p=>E(p,o(p),.57)),P.map(p=>E(p,o(p)+sg*.3,.57)),ne[0],0);band(P.map(p=>E(p,o(p)+sg*.32,.1)),P.map(p=>E(p,o(p)+sg*.32,.4)),ne[1],0);band(P.map(p=>E(p,o(p)-sg*.7,.03)),P.map(p=>E(p,o(p)-sg*1,.03)),ne[1],0)}
+  band(Q.map(p=>E(p,o(p),.55)),Q.map(p=>E(p,o(p)+sg*.3,.55)),sk,0);band(Q.map(p=>E(p,o(p),.55)),Q.map(p=>E(p,o(p))),sk,0);
+  band(Q.map(p=>E(p,o(p),.57)),Q.map(p=>E(p,o(p)+sg*.3,.57)),ne[0],0);band(P.map(p=>E(p,o(p)+sg*.32,.1)),P.map(p=>E(p,o(p)+sg*.32,.4)),ne[1],0);band(P.map(p=>E(p,o(p)-sg*.7,.03)),P.map(p=>E(p,o(p)-sg*1,.03)),ne[1],0)}
  const bk=(p,d)=>({...p,x:p.x-p.tx*d,z:p.z-p.tz*d});   // chevrons down the roof pointing the way
  for(let k=4;k<K-8;k+=5){const p=P[k],w=p.hw*.5;for(const sg of[-1,1])band([E(p,0,.03),E(bk(p,2.2),sg*w,.03)],[E(bk(p,.9),0,.03),E(bk(p,3.1),sg*w,.03)],ne[0],0)}
  for(const p of[P[0],P[K]])band([E(p,-p.hw),E(p,p.hw)],[gnd(E(p,-p.hw)),gnd(E(p,p.hw))],sk)}
