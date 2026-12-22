@@ -526,8 +526,8 @@ const TRACKS=[
 // back down the interleaved arm (the point mirror of the climb) and a hairpin onto the start; 3rd pt value = elevation.
 // cyber = neon city build (cyberCity); gates = single torii over the road, senbon = a row of torii, alley = facades walled in close,
 // hang = [pt, side] billboards hung over the road from a tower
-{id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13.2,
- leap:{p:[[13,13,47.9,5],[19,21,47.6,7],[28,30,47.3,7],[40,26,45.8,6],[52,12,43.6,5.5],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[13.1,13.75,1],[17.8,18.8,1]]},
+{id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13.2,wide:[12,14,1.5],badge:12.6,
+ leap:{p:[[17.8,13,47.9,5],[23,21,47.6,7],[30,30,47.3,7],[40,26,45.8,6],[52,12,43.6,5.5],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[13.1,13.75,1],[17.8,18.8,1]]},
  gates:[2.5,6,9.6,19.5,24.4,28.6],senbon:[[15.5,17.6]],hang:[[3.2,1],[8,-1],[11,1],[18.7,-1],[26,1],[29.4,-1]],alley:[[1.3,2.2],[20.5,22.4],[27.2,28.2]],
  env:{horizon:{type:'skyline',c:0x1c0c34,h:130},scatter:[{k:'sakura',n:120,min:11,max:70,cl:16,sp:12,t:[0xffffff,0xfff0f4]},{k:'lamp',n:46,min:10.4,max:11.2,cl:0,t:[0xffffff]},
   {k:'cratepile',n:24,min:10,max:60,cl:6,t:[0xffffff,0xb8a8d0]},{k:'barrels',n:20,min:10,max:60,cl:6,t:[0xffffff,0xc0b0e0]}],
@@ -751,14 +751,16 @@ function groundTex(id){return tex('g'+id,256,256,(u,v)=>{const a=fbm(u,v,8,8,2,5
  if(id=='spire'){const l=Math.min(fr(u*4),fr(v*4))<.02?1:0,s=30+18*a+6*b;return[s*1.05+30*l,s*.85+6*l,s*1.25+50*l]}
  if(id=='caldera'){const c=Math.abs(fbm(u,v,4,4,9,4)-.5)<.01?1:0,s=46+30*a+10*b;return c?[190,70+30*a,20]:[s*1.05,s*.95,s*.9]}
  const g=fbm(u,v,16,16,14,4);return[36+52*g,84+80*g+26*b,24+28*g]})}
-function roadTex(k){return tex('r'+k,128,512,(u,v)=>{const a=fbm(u,v,4,16,5,4),b=th(Math.floor(u*128),Math.floor(v*512),2),rut=Math.exp(-((u-.3)**2)/.003)+Math.exp(-((u-.7)**2)/.003);
- if(k=='asphalt'){let s=56+30*a+16*b-10*rut;if(u<.03||u>.97)s=225;else if(Math.abs(u-.5)<.011&&fr(v*4)<.5)s=215;return[s,s,s*1.04]}
+// nd: no centre dash (the stretch under a road badge)
+function roadTex(k,nd){return tex('r'+k+(nd?'n':''),128,512,(u,v)=>{const a=fbm(u,v,4,16,5,4),b=th(Math.floor(u*128),Math.floor(v*512),2),rut=Math.exp(-((u-.3)**2)/.003)+Math.exp(-((u-.7)**2)/.003);
+ if(k=='asphalt'){let s=56+30*a+16*b-10*rut;if(u<.03||u>.97)s=225;else if(!nd&&Math.abs(u-.5)<.011&&fr(v*4)<.5)s=215;return[s,s,s*1.04]}
  if(k=='snow'){const s=226+22*a+6*b-40*rut;return[s-14,s-6,s+2].map(x=>Math.min(255,x))}
  const s=1+.3*(a-.5)-.24*rut+.12*(b-.5);return k=='wetsand'?[168*s,142*s,104*s]:[132*s,98*s,62*s]})}
-function ribbon(o0,o1,lift,mat,vs){const v=[],uv=[],ix=[];let d=0;
+// keep(i): optional filter on which segments are built
+function ribbon(o0,o1,lift,mat,vs,keep){const v=[],uv=[],ix=[];let d=0;
  for(let i=0;i<=N;i++){const s=SM[i%N];if(i){const p=SM[i-1];d+=Math.hypot(s.x-p.x,s.z-p.z)}
-  for(const [o,u] of [[o0,0],[o1,1]]){const x=s.x+s.nx*o,z=s.z+s.nz*o;v.push(x,H(x,z)+lift,z);uv.push(u,d/vs)}
-  if(i<N&&!(TR.gz&&(TR.gz[i]||TR.gz[(i+1)%N]))&&!(TR.gap&&(TR.gap[i]||TR.gap[(i+1)%N]))){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}
+  for(const [o,u] of [[o0*wk(i),0],[o1*wk(i),1]]){const x=s.x+s.nx*o,z=s.z+s.nz*o;v.push(x,H(x,z)+lift,z);uv.push(u,d/vs)}
+  if(i<N&&(!keep||keep(i))&&!(TR.gz&&(TR.gz[i]||TR.gz[(i+1)%N]))&&!(TR.gap&&(TR.gap[i]||TR.gap[(i+1)%N]))){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;world.add(m);return m}
 // ramps: deck point at s metres along the ramp from its lip (negative = before it) and o metres to the side, sitting on the ramp's physics surface
@@ -1008,6 +1010,8 @@ let TRAIN=null,HARB=null,TR,SM=[],GD,GI,world=null,solids=[],obst=[],pickups=[],
 const GS=2,GO=-330,GW=330;
 function distAt(x,z){const fx=clamp((x-GO)/GS,0,GW-1.001),fz=clamp((z-GO)/GS,0,GW-1.001),ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,i=iz*GW+ix;
  return lerp(lerp(GD[i],GD[i+1],tx),lerp(GD[i+GW],GD[i+GW+1],tx),tz)}
+// road width scale at sample i (TR.wide: a stretch widened by k); distAt returns distance in scaled units so RW-based checks follow it
+const wk=i=>TR.wk?TR.wk[(i%N+N)%N]:1;
 function idxAt(x,z){return GI[clamp(Math.round((z-GO)/GS),0,GW-1)*GW+clamp(Math.round((x-GO)/GS),0,GW-1)]}
 // vis=1: ground mesh (gorges drop under decks, rock rises beside tunnels; the arch keeps the road opening clear)
 function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.012+TR.ph)*Math.cos(z*.01)+.5*Math.sin((X-z)*.019));
@@ -1234,7 +1238,7 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
   const ok=(x,z)=>{if(Math.abs(x)>320||Math.abs(z)>320)return 0;if(e.z=='dock'&&!inDock(x,z))return 0;const d=distAt(x,z);if(d<e.min||d>e.max)return 0;if(TR.creek!=null&&surfAt(x,z,d)=='water'||TR.rl&&railD(x,z)<7)return 0;if(TR.scS&&segD(x,z,...TR.scS)<9)return 0;if(TR.dk&&deckAt(x,z,4))return 0;if(TR.sea!=null){const hh=H(x,z),sl=TR.sea;if(e.z=='sea'?hh>sl-1.2:e.z=='shore'?hh<sl-.4||hh>sl+1.2:hh<sl+(e.z=='land'?1:.35))return 0}for(const o of EX)if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return 0;return d};
   for(let k=0;k<(e.cl||0);k++)for(let t=0;t<60;t++){const x=srn(-300,300),z=srn(-300,300);if(ok(x,z)){cs.push([x,z]);break}}
   let tries=0;while(L.length<n&&tries++<n*30){let x,z,r=sr()*TAU;
-   if(e.cl===0){const s=SM[Math.floor(sr()*N)],sg=sr()<.5?-1:1,o=sg*srn(e.min,e.max);x=s.x+s.nx*o;z=s.z+s.nz*o;r=Math.atan2(sg*s.nz,-sg*s.nx)}
+   if(e.cl===0){const j=Math.floor(sr()*N),s=SM[j],sg=sr()<.5?-1:1,o=sg*srn(e.min,e.max)*wk(j);x=s.x+s.nx*o;z=s.z+s.nz*o;r=Math.atan2(sg*s.nz,-sg*s.nx)}
    else if(cs.length){const c=cs[Math.floor(sr()*cs.length)],rr=Math.sqrt(-2*Math.log(sr()+1e-6))*(e.sp||22),a=sr()*TAU;x=c[0]+Math.cos(a)*rr;z=c[1]+Math.sin(a)*rr}else{x=srn(-310,310);z=srn(-310,310)}
    const d=ok(x,z);if(!d)continue;const [sx,sy,sz]=Pk.s(),fr=(FP[e.k]||0)*Math.max(sx,sz);if(Pk.sol&&d-(Pk.box?Math.max(sx,sz):sx)*Pk.sol<RW+1.5)continue;if(fr){if(occ(x,z,fr))continue;EX.push({x,z,r:fr})}if(Pk.wr)r=WND.a0-Math.PI/2+srn(-.3,.3);L.push({x,z,y:Pk.fl?TR.sea-.2:H(x,z),sx,sy,sz,r});
    if(Pk.sl)for(const [lx,lz,rr] of Pk.sl){const q=loc({x,z},r,lx*sx,lz*sz);solids.push({x:q.x,z:q.z,r:rr*sz})}if(Pk.ex)EX.push({x,z,r:Pk.ex*sx});if(Pk.sol)solids.push({x,z,r:(Pk.box?Math.max(sx,sz):sx)*Pk.sol});if(Pk.lamp)AMB.push({fx:'lamp',x:x+Math.cos(r)*1.7*sx,y:H(x,z)+6.7*sy,z:z-Math.sin(r)*1.7*sx})}
@@ -1345,7 +1349,7 @@ function guardWalls(){TR.gapOn=0;TR.gw=[];
 // leap breaches: sample ranges [a,b] on side sg (sign of the offset) where the guard wall is down once the fold event has fired
 const inGap=(i,sd)=>TR.leap.g.some(([a,b,sg])=>(i-a+N)%N<=(b-a+N)%N&&sd*sg>0),gapAt=(x,z)=>{const i=idxAt(x,z),s=SM[i];return inGap(i,(x-s.x)*s.nx+(z-s.z)*s.nz)};
 // wall point: o metres across sample i, y metres above the road surface at the wall's centre line
-function gwPt(i,o,y){const s=SM[i],c=Math.sign(o)*(RW+TR.guard);return[s.x+s.nx*o,H(s.x+s.nx*c,s.z+s.nz*c)+y,s.z+s.nz*o]}
+function gwPt(i,o,y){const s=SM[i],k=wk(i),c=Math.sign(o)*(RW+TR.guard)*k;o*=k;return[s.x+s.nx*o,H(s.x+s.nx*c,s.z+s.nz*c)+y,s.z+s.nz*o]}
 
 // rooftop leap (TR.leap): a raised deck beside the summit, reachable only by jumping the fold ramp at an angle through the breach
 // once the guard wall is down. p = [x, z, deck height, half-width] control points; the deck is a smooth strip sampled every ~1.5 m.
@@ -1384,13 +1388,13 @@ function deckHit(t){const q=deckAt(t.x,t.z,3);if(!q||t.y<q.y-.6||Math.abs(q.l)>q
 // collapsing billboards (lap-2 event 'fold'): a big board on each side of TR.fold that topples onto the road as a ramp ending at TR.fold.
 // Each fallen board is its own ramp (F.rs); on a leap track the board on the gap side lies yawed FLR out toward the gap, pivoting on its tail.
 const FLR=.28;
-function foldBoards(){const i=TR.fold,s=SM[i],up=new THREE.Vector3(0,1,0),fm=mL(0x3a3a44,{metalness:.5,roughness:.5}),r={x:s.x,z:s.z,dx:s.tx,dz:s.tz,i},B=[],rs=[],C=10.9;TR.fb={r,B,rs};
+function foldBoards(){const i=TR.fold,s=SM[i],up=new THREE.Vector3(0,1,0),fm=mL(0x3a3a44,{metalness:.5,roughness:.5}),r={x:s.x,z:s.z,dx:s.tx,dz:s.tz,i},B=[],rs=[],k=wk(i),bw=11+(k-1)*2,bh=7.8+(k-1)*6,C=7+bh/2,co=3.8+(k-1)*3.2;TR.fb={r,B,rs};   // boards grow with a widened road
  for(const sg of[-1,1]){const a=TR.leap&&sg==TR.leap.g[0][2]?sg*FLR:0,dx=s.tx*Math.cos(a)+s.nx*Math.sin(a),dz=s.tz*Math.cos(a)+s.nz*Math.sin(a),
-   tx=s.x-s.tx*10+s.nx*sg*3.8,tz=s.z-s.tz*10+s.nz*sg*3.8,br={x:tx+dx*10,z:tz+dz*10,dx,dz,i,hw:4.1};rs.push(br);
-   const tg=new THREE.Vector3(dx,0,dz),xr=tg.clone().addScaledVector(up,.24).normalize();const g=new THREE.Group(),inw=new THREE.Vector3(-sg*s.nx,0,-sg*s.nz),o=sg*(RW+TR.guard+1.4);
-  for(const x of[-3.6,3.6]){const p=new THREE.Mesh(box(.5,7.4,.5),fm);p.position.set(x,3.5,0);g.add(p)}
-  const f=new THREE.Mesh(box(11,7.8,.4),fm);f.position.set(0,C,-.1);g.add(f);
-  const ad=new THREE.Mesh(box(10.6,7.4,.12),new THREE.MeshBasicMaterial({map:cyAd(),color:CYP[sg>0?0:3]}));ad.position.set(0,C,.12);g.add(ad);
+   tx=s.x-s.tx*10+s.nx*sg*co,tz=s.z-s.tz*10+s.nz*sg*co,br={x:tx+dx*10,z:tz+dz*10,dx,dz,i,hw:4.1+(k-1)*2.2};rs.push(br);
+   const tg=new THREE.Vector3(dx,0,dz),xr=tg.clone().addScaledVector(up,.24).normalize();const g=new THREE.Group(),inw=new THREE.Vector3(-sg*s.nx,0,-sg*s.nz),o=sg*((RW+TR.guard)*k+1.4);
+  for(const x of[-bw/2+1.9,bw/2-1.9]){const p=new THREE.Mesh(box(.5,7.4,.5),fm);p.position.set(x,3.5,0);g.add(p)}
+  const f=new THREE.Mesh(box(bw,bh,.4),fm);f.position.set(0,C,-.1);g.add(f);
+  const ad=new THREE.Mesh(box(bw-.4,bh-.4,.12),new THREE.MeshBasicMaterial({map:cyAd(),color:CYP[sg>0?0:3]}));ad.position.set(0,C,.12);g.add(ad);
   const bk=ad.clone();bk.position.z=-.34;bk.rotation.y=Math.PI;g.add(bk);
   const hx=s.x+s.nx*o-s.tx*5,hz=s.z+s.nz*o-s.tz*5,p0=new THREE.Vector3(hx,H(hx,hz)-.2,hz),q0=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up,inw),up,inw));
   // fallen: board length rises along the road like a ramp, its top edge points across the road and its centre lies over that half of the deck
@@ -1477,17 +1481,33 @@ function ambStop(){ambGn=null;if(ambN)for(const n of ambN)try{n.stop()}catch(e){
 // surface patch mesh (also used at runtime by track events)
 function mkPatch(p){const g=patchGeo(p),wet=p.t=='water'||p.t=='puddle',m=new THREE.MeshStandardMaterial({color:SURF[p.t].c,roughness:{water:.08,puddle:.04,oil:.03,ice:.12}[p.t]??.95,metalness:wet||p.t=='ice'?.35:p.t=='oil'?.6:0,transparent:wet||p.t=='oil',opacity:p.t=='oil'?.92:.8,polygonOffset:true,polygonOffsetFactor:-4,flatShading:false});
   p.m=new THREE.Mesh(g,m);world.add(p.m);if(p.t=='oil'){p.gl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5}));p.gl.position.y=.06;p.gl.visible=false;world.add(p.gl)}}
+// road badge (TR.badge): the track's emblem painted across the centre line, which breaks around it
+const BDG={r:6.5};
+function badgeTex(id){return cvTex('bdg'+id,512,512,(c,S)=>{c.translate(S/2,S/2);const R=S*.44;
+ // sakura: five notched petals, white at the heart blending to pink, a neon rim and a dark centre with stamens
+ const pet=new Path2D();pet.moveTo(0,-R*.12);pet.bezierCurveTo(R*.42,-R*.3,R*.5,-R*.78,R*.17,-R*.98);pet.lineTo(0,-R*.84);pet.lineTo(-R*.17,-R*.98);pet.bezierCurveTo(-R*.5,-R*.78,-R*.42,-R*.3,0,-R*.12);
+ const gr=c.createRadialGradient(0,0,R*.08,0,0,R);gr.addColorStop(0,'#fff4f8');gr.addColorStop(.45,'#ffc2dc');gr.addColorStop(1,'#ff5fb8');
+ for(let k=0;k<5;k++){c.save();c.rotate(k*TAU/5);c.shadowColor='#ff3fa8';c.shadowBlur=S*.03;c.fillStyle=gr;c.fill(pet);c.shadowBlur=0;c.lineWidth=S*.012;c.strokeStyle='#d8409a';c.stroke(pet);c.restore()}
+ c.fillStyle='#5a1038';c.beginPath();c.arc(0,0,R*.16,0,TAU);c.fill();c.strokeStyle='#ffe08a';c.lineWidth=S*.008;
+ for(let k=0;k<10;k++){const a=k*TAU/10+.3;c.beginPath();c.moveTo(Math.cos(a)*R*.1,Math.sin(a)*R*.1);c.lineTo(Math.cos(a)*R*.3,Math.sin(a)*R*.3);c.stroke();c.fillStyle='#ffe08a';c.beginPath();c.arc(Math.cos(a)*R*.3,Math.sin(a)*R*.3,S*.009,0,TAU);c.fill()}})}
+function roadBadge(){const s=SM[TR.badge],D=BDG.r*2,g=new THREE.PlaneGeometry(D,D,12,12).rotateX(-Math.PI/2).rotateY(s.a+Math.PI),pa=g.attributes.position;
+ for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.17);g.computeVertexNormals();
+ const t=badgeTex(TR.id),m=new THREE.Mesh(g,mL(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));
+ m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
  world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
+ // widened stretch: full scale between the two control points, easing back to 1 over 12 samples either side
+ TR.wk=null;if(TR.wide){const [a,b,k]=TR.wide,f=ptF(),ia=f(a),n=(f(b)-ia+N)%N;TR.wk=new Float32Array(N);
+  for(let i=0;i<N;i++){const u=(i-ia+N)%N,e=u<=n?0:Math.min(u-n,N-u);const w=clamp(1-e/12,0,1);TR.wk[i]=1+(k-1)*w*w*(3-2*w)}}
  // distance grid
  GD=new Float32Array(GW*GW);GI=new Uint16Array(GW*GW);
  for(let j=0;j<GW;j++)for(let i=0;i<GW;i++){const x=GO+i*GS,z=GO+j*GS;let m=1e12,mi=0;for(let k=0;k<N;k+=2){const d=(SM[k].x-x)**2+(SM[k].z-z)**2;if(d<m){m=d;mi=k}}
-  for(let k=mi-2;k<=mi+2;k++){const s=SM[(k+N)%N],d=(s.x-x)**2+(s.z-z)**2;if(d<=m){m=d;mi=(k+N)%N}}GD[j*GW+i]=Math.sqrt(m);GI[j*GW+i]=mi}
- const at=(i,o=0)=>{const s=SM[(i+N)%N];return{x:s.x+s.nx*o,z:s.z+s.nz*o}};
+  for(let k=mi-2;k<=mi+2;k++){const s=SM[(k+N)%N],d=(s.x-x)**2+(s.z-z)**2;if(d<=m){m=d;mi=(k+N)%N}}GD[j*GW+i]=Math.sqrt(m)/wk(mi);GI[j*GW+i]=mi}
+ const at=(i,o=0)=>{const s=SM[(i+N)%N];o*=wk(i);return{x:s.x+s.nx*o,z:s.z+s.nz*o}};
  TR.gap=null;TR.stops=[];if(TR.hb)canalGaps();
  TR.bk=null;if(TR.bank){const k=SM.map((_,i)=>wrapA(SM[(i+6)%N].a-SM[(i+N-6)%N].a));TR.bk=new Float32Array(N);
   for(let i=0;i<N;i++){let a=0;for(let j=-12;j<=12;j++)a+=k[(i+j+N)%N];TR.bk[i]=-Math.sign(a)*Math.min(TR.bank,Math.abs(a/25)*1.6)}
@@ -1505,7 +1525,9 @@ function buildWorld(ti,mir){const rnd=srn;
  const gt=groundTex(TR.id);gt.repeat.set(60,60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
  if(TR.sea!=null)buildSea();
  // road ribbon (+start line stripes)
- ribbon(-RW,RW,.12,mL(0xffffff,{map:roadTex(TR.road),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'?.75:.95}),20);
+ {const rm=t=>mL(0xffffff,{map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'?.75:.95}),
+   bz=TR.badge!=null?i=>{const c=Math.abs(i-TR.badge);return Math.min(c,N-c)*TR.sp<BDG.r+2.5}:null;
+  ribbon(-RW,RW,.12,rm(roadTex(TR.road)),20,bz&&(i=>!bz(i)));if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge()}}
  if(TR.road=='asphalt'){const km=mL(0xffffff,{map:kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
  {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const g=new THREE.PlaneGeometry(RW*2,2.6,14,2).rotateX(-Math.PI/2).rotateY(s.a),pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.16);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
@@ -1572,10 +1594,12 @@ function patchGeo(p){const n=40,v=[p.x,H(p.x,p.z)+.16,p.z],ix=[],R=a=>p.sh?p.r*p
  for(const f of[.5,1])for(let k=0;k<n;k++){const a=k/n*TAU,x=p.x+Math.cos(a)*R(a)*f,z=p.z+Math.sin(a)*R(a)*f;v.push(x,H(x,z)+.16,z)}
  for(let k=0;k<n;k++){const a=1+k,b=1+(k+1)%n,c=1+n+k,d=1+n+(k+1)%n;ix.push(0,b,a,a,b,d,a,d,c)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return g}
+// control-point position (3.5 = halfway from pt 3 to pt 4) -> sample index
+function ptF(){const L=TR.pts.length,pi=TR.pts.map(p=>{let b=0,bd=1e12;SM.forEach((s,i)=>{const d=(s.x-p[0])**2+(s.z-p[1])**2;if(d<bd){bd=d;b=i}});return b});
+ return v=>{const k=Math.floor(v),a=pi[k%L],b=pi[(k+1)%L];return Math.round(a+((b-a+N)%N)*(v-k))%N}}
 // pu:1 tracks give feature positions in control-point units (3.5 = halfway from pt 3 to pt 4); 3rd pt value = elevation
 function prepTrack(at){const rng=(a,b,f)=>{for(let i=a;;i=(i+1)%N){f(i);if(i==b)break}};
- if(TR.pu&&!TR.cv){const L=TR.pts.length,pi=TR.pts.map(p=>{let b=0,bd=1e12;SM.forEach((s,i)=>{const d=(s.x-p[0])**2+(s.z-p[1])**2;if(d<bd){bd=d;b=i}});return b}),
-  f=v=>{const k=Math.floor(v),a=pi[k%L],b=pi[(k+1)%L];return Math.round(a+((b-a+N)%N)*(v-k))%N};
+ if(TR.pu&&!TR.cv){const f=ptF();if(TR.badge!=null)TR.badge=f(TR.badge);
   TR.ramps=TR.ramps.map(f);TR.rocks=TR.rocks.map(f);if(TR.gates)TR.gates=TR.gates.map(f);if(TR.hang)TR.hang=TR.hang.map(h=>[f(h[0]),h[1]]);if(TR.fold!=null)TR.fold=f(TR.fold);if(TR.leap)TR.leap.g=TR.leap.g.map(g=>[f(g[0]),f(g[1]),g[2]]);TR.patch=TR.patch.map(p=>[f(p[0]),...p.slice(1)]);for(const k of['span','cover','cl','senbon','alley'])if(TR[k])TR[k]=TR[k].map(r=>[f(r[0]),f(r[1]),...r.slice(2)]);
   if(TR.sc)TR.sc=TR.sc.map(f);for(const l of TR.env.landmarks)l.i=f(l.i);TR.cv=1}
  TR.el=TR.gz=null;CV=null;SEA=null;FLG=null;CLD=[];TR.seaL=TR.sea;WND.f=WND.t=WND.a=0;if(TR.pts[0].length<3)return;
@@ -1981,14 +2005,14 @@ function readInputs(dt){const pads=navigator.getGamepads?[...navigator.getGamepa
 /* AI */
 // rooftop leap (once the lap-2 signs fall): line up on the far side of the road, run the flared board at the gap, follow the deck, jump its kicker home.
 // Sets a.lp to the steering target and returns 1 while the leap is under way.
-const LPX=26; // how far before the fold the AI starts its turn at the deck
+const LPX=30; // how far before the fold the AI starts its turn at the deck
 function aiLeap(t,a,dt){const D=TR.dk,F=TR.fold,s=SM[F],sg=TR.leap.g[0][2],m=(F-t.idx+N)%N*TR.sp;
  if(!a.inLp){if(m>30&&m<60){a.inLp=1;a.lpT=a.lpS=0}else return 0}
  a.lpT+=dt;const q=deckAt(t.x,t.z,3);if(q)a.lpS=q.s;
  if(a.lpT>14||!q&&a.lpS>D.L-6&&!t.air||!a.lpS&&(t.idx-F+N)%N>8&&(t.idx-F+N)%N<N/2&&!t.air){a.inLp=a.lpS=0;return 0}
  if(q||a.lpS){const e=dkPt(Math.min(a.lpS+12,D.L+30));a.lp={x:e.x,z:e.z};return 1}
  // on the road: hold the far side, then turn hard across the flared board straight at the deck
- const x=(t.x-s.x)*s.tx+(t.z-s.z)*s.tz;if(x<-LPX){const j=(t.idx+Math.round(16/TR.sp))%N,r=SM[j],o=-sg*5;a.lp={x:r.x+r.nx*o,z:r.z+r.nz*o};return 1}
+ const x=(t.x-s.x)*s.tx+(t.z-s.z)*s.tz;if(x<-LPX){const j=(t.idx+Math.round(16/TR.sp))%N,r=SM[j],o=-sg*5*wk(F);a.lp={x:r.x+r.nx*o,z:r.z+r.nz*o};return 1}
  const e=dkPt(8);a.lp={x:e.x,z:e.z};return 1}
 function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(t.fin){a.useSc=0}
@@ -2103,7 +2127,7 @@ function draft(t,dt){const fx=Math.sin(t.h),fz=Math.cos(t.h);let on=0;
 // SCG = half-width of the wall gap at a shortcut. A tank that leaves through it (t.wo) is kept outside the wall until it comes back in through the gap.
 const SCG=6,SCW=3.5,SCB=1.6; // SCW = half-width of a shortcut strip, SCB = how far its barrels sit off the middle
 // speedway walls (TR.wall, offset from the centreline) and guard walls (TR.guard, offset from the road edge)
-function wallHit(t){const ii=idxAt(t.x,t.z),s=SM[ii],sd=(t.x-s.x)*s.nx+(t.z-s.z)*s.nz,hw=t.st.sz[0]/2,W=TR.wall||RW+TR.guard,lim=W-.3-hw;
+function wallHit(t){const ii=idxAt(t.x,t.z),s=SM[ii],sd=(t.x-s.x)*s.nx+(t.z-s.z)*s.nz,hw=t.st.sz[0]/2,W=TR.wall||(RW+TR.guard)*wk(ii),lim=W-.3-hw;
  if(TR.gapOn&&inGap(ii,sd)){t.wo=Math.abs(sd)>W;return}
  if(TR.scS&&segD(t.x,t.z,...TR.scS)<SCG){t.wo=Math.abs(sd)>W;return}
  if(t.wo){const lo=W+1.1+hw,g=Math.sign(sd);if(Math.abs(sd)>=lo)return;t.x+=s.nx*g*(lo-Math.abs(sd));t.z+=s.nz*g*(lo-Math.abs(sd));const vn=(t.vx*s.nx+t.vz*s.nz)*g;if(vn<0){t.vx-=s.nx*g*vn*1.3;t.vz-=s.nz*g*vn*1.3}return}
