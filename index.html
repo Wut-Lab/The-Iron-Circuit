@@ -485,7 +485,8 @@ const TRACKS=[
  ramps:[40,345],patch:[[190,2,8,'mud'],[290,-3,8,'mud'],[100,2,5,'puddle'],[240,-2,5.5,'puddle']],rocks:[]},
 // rail = main line end points (a timed train runs it; crossings are found where it meets the road);
 // yard = parked cars angled across the road [x, z, side, metres blocked from the edge]
-{id:'yard',name:'Coalgate Junction',sc:[212,238],road:'asphalt',off:'dirt',sky:0xa8aeb4,gc:0x6a665e,amp:1.5,can:0,deco:'bldg',rail:[[-330,40],[330,40]],yard:[[20,218,1,9],[-50,218,-1,9],[-120,212,1,9]],
+{id:'yard',name:'Coalgate Junction',sc:[212,238],road:'asphalt',pave:'slab',off:'dirt',sky:0xa8aeb4,gc:0x54504a,amp:1.5,can:0,deco:'bldg',rail:[[-330,40],[330,40]],yard:[[20,218,1,9],[-50,218,-1,9],[-120,212,1,9]],
+ coal:{pit:[-236,212,.5,1.25],belts:[[92,190],[-125,-225]],heaps:[[-40,170,34,7],[-20,256,60,8],[-262,60,26,5],[-170,10,26,5],[-262,-110,24,5],[90,-150,30,6],[255,-60,26,5],[165,130,28,5]]},
  env:{horizon:{type:'skyline',c:0x4a4e58,h:60},scatter:[{k:'warehouse',n:14,min:24,max:30,cl:0,t:[0xb8a890,0x9aa4ac,0xa86a50,0xc8c0a8]},{k:'cratepile',n:50,min:10,max:120,cl:10,t:[0xffffff,0xc8c0b0]},
   {k:'wreck',n:24,min:10,max:120,cl:6,t:[0xffffff,0x9aa0a8,0xc89070]},{k:'lamp',n:40,min:9,max:10.5,cl:0,t:[0xffffff]},{k:'rubble',n:70,min:10,max:160,cl:10,t:[0xffffff,0xd0c8c0]},
   {k:'tuft',n:160,min:9,max:200,cl:18,sp:12,t:[0xa0a070,0xb8b088]},{k:'bldg',n:40,min:60,max:300,cl:6,t:[0xffffff,0xd8c8b8,0xb8c0c8]},{k:'pallet',n:40,min:10,max:120,cl:10,t:[0xffffff]},{k:'barrels',n:40,min:10,max:140,cl:10,t:[0xffffff,0xc8c0b0]},{k:'cone',n:30,min:9.5,max:12,cl:0,t:[0xffffff]}],
@@ -493,7 +494,7 @@ const TRACKS=[
   landmarks:[{k:'chimney',i:150,s:-1,d:45,c:0x8a5a48},{k:'crane',i:235,s:1,d:40,c:0xd8a030},{k:'wtower',i:300,s:-1,d:35,c:0x8a9aa0},{k:'mast',i:330,s:1,d:35,c:0x8a8e94}],
   ambient:[{fx:'dust',r:3,c:0x888888},{fx:'birds',n:6,c:0x1a1a1a}],weather:null,sound:{type:'hum',vol:.04},rut:[0,.14]},
  pts:[[150,212],[40,218],[-70,218],[-160,205],[-220,140],[-212,60],[-205,-30],[-235,-120],[-170,-200],[-70,-195],[-20,-130],[40,-190],[140,-212],[225,-140],[212,-40],[205,60],[225,150]],
- ramps:[],patch:[[200,2,6,'oil'],[80,-2,5,'oil'],[300,2,5.5,'puddle'],[360,-3,5,'puddle']],rocks:[]},
+ ramps:[322],hump:1,spill:[322],patch:[[200,2,6,'oil'],[80,-2,5,'oil'],[300,2,5.5,'puddle'],[360,-3,5,'puddle']],rocks:[]},
 // hb = harbour: basin beyond z>q, canal |x-cx|<cw (drawbridges where the road meets it), dk = x-range of the dock run (sea wall
 // a few metres off the road, dense buildings inland); cranes = [x, z, side] swinging loads (side 1 = outer, -1 = inner)
 {id:'harbor',name:'Blackwater Harbor',sc:[354,388],road:'asphalt',off:'asphalt',sky:0x1a2438,gc:0x44464c,amp:.3,can:0,deco:'lamp',sea:-2,tide:0,fall:1,hb:{q:211,cx:40,cw:10,dk:[-190,140]},cranes:[[-110,198,-1],[130,-207,1]],
@@ -541,7 +542,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps])q[0]=-q[0];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -735,6 +736,7 @@ const boxTex=()=>cvTex('ibox',128,128,(x,w)=>{x.fillStyle='#7a5232';x.fillRect(0
 const boxGlow=()=>cvTex('iboxg',128,128,(x,w)=>{x.fillStyle='#000';x.fillRect(0,0,w,w);x.strokeStyle='#f2a541';x.lineWidth=4;rrect(x,24,24,80,80,10);x.stroke();sparkFill(x)});
 const haloTex=()=>cvTex('halo',64,64,(x,w)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,w)});
 const chkTex=()=>tex('chk',64,64,(u,v)=>(Math.floor(u*8)+Math.floor(v*8))%2?[240,240,240]:[25,25,25]);
+const hazKerbTex=()=>tex('hkerb',32,128,(u,v)=>{const w=.8+.3*fbm(u,v,4,16,6,3);return(fr(v*4+u)<.5?[226,168,40]:[34,33,34]).map(c=>c*w)});
 const kerbTex=()=>tex('kerb',16,64,(u,v)=>fr(v*2)<.5?[200,45,40]:[235,235,235]);
 const winTex=()=>tex('win',64,128,(u,v)=>{const cx=fr(u*4),cy=fr(v*8),w=cx>.2&&cx<.8&&cy>.25&&cy<.8,b=th(Math.floor(u*4),Math.floor(v*8),9),g=100+40*fbm(u,v,8,8,4,3);return w?(b>.85?[235,190,120]:b>.5?[28,30,36]:[62,72,86]):[g,g*.97,g*.92]});
 const wallTex=()=>tex('wall',64,64,(u,v)=>{const a=fbm(u,v,4,4,3,3)*14;return v>.82?(fr(u*2)<.5?[200,40,32]:[235,235,230]):v<.1?[60,62,66]:[198+a,196+a,190+a]});
@@ -745,22 +747,30 @@ function groundTex(id){return tex('g'+id,256,256,(u,v)=>{const a=fbm(u,v,8,8,2,5
  if(id=='coast'){const r=.5+.5*Math.sin((u*14+a*3)*TAU);return[222+22*a+8*r,204+20*a+6*r,170+18*a].map(x=>Math.min(255,x))}
  if(id=='city'){const s=82+55*a+(b>.92?35:0);return[s*1.05,s,s*.9]}
  if(id=='harbor'){const g=fbm(u,v,16,16,14,4),s=92+40*g+(b>.93?20:0)-(fr(u*8)<.03||fr(v*8)<.03?22:0);return[s,s,s*1.03]}
- if(id=='yard'){const g=fbm(u,v,16,16,14,4),s=96+48*g+(b>.9?28:0);return[s*1.05,s,s*.88]}
+ if(id=='yard'){const g=fbm(u,v,16,16,14,4),s=70+50*g+(b>.92?26:0)-(b<.1?26:0);return[s*1.03,s,s*.93]}
  if(id=='forest'){const g=fbm(u,v,16,16,14,4);return[46+42*g+16*b,62+54*g+10*b,30+22*g]}
  if(id=='grid'){const l=Math.min(u,1-u,v,1-v)<.012?1:0,s=24+14*a+4*b;return[s*.7+18*l,s+44*l,s*1.35+58*l]}
  if(id=='spire'){const l=Math.min(fr(u*4),fr(v*4))<.02?1:0,s=30+18*a+6*b;return[s*1.05+30*l,s*.85+6*l,s*1.25+50*l]}
  if(id=='caldera'){const c=Math.abs(fbm(u,v,4,4,9,4)-.5)<.01?1:0,s=46+30*a+10*b;return c?[190,70+30*a,20]:[s*1.05,s*.95,s*.9]}
  const g=fbm(u,v,16,16,14,4);return[36+52*g,84+80*g+26*b,24+28*g]})}
+// concrete slabs, two lanes of 5 m panels: each its own shade, tarred joints, hairline cracks, soot in the wheel tracks, worn yellow lines
+const slabTex=()=>tex('rslab',256,512,(u,v)=>{const pu=u*2,pv=v*4,i=Math.floor(pu),j=Math.floor(pv),a=fbm(u,v,6,8,5,4),b=th(Math.floor(u*256),Math.floor(v*512),2),x=Math.min(fr(pu),1-fr(pu))*7,y=Math.min(fr(pv),1-fr(pv))*5,
+  rut=Math.exp(-((u-.3)**2)/.004)+Math.exp(-((u-.7)**2)/.004),wear=fbm(u,v,24,32,8,2);let s=104+26*(th(i,j,61)-.5)+34*(a-.5)+14*(b-.5)-26*rut*(.6+a*.7);
+ if(th(i,j,62)<.55){const q=fr(pv),c=.25+.5*th(i,j,63)+.9*(th(i,j,64)-.5)*(q-.5)+.5*(fbm(u,v,10,20,12,4)-.5);if(Math.abs(fr(pu)-c)*7<.05&&q<.45+th(i,j,65))s*=.6}if(Math.min(x,y)<.09)s=34+20*a;
+ if((u<.045&&u>.02||u>.955&&u<.98||Math.abs(u-.5)<.013&&fr(v*4+.25)<.5)&&wear>.38)return[196-20*b,156-20*b,60];
+ return[s*1.02,s,s*.95]});
 // nd: no centre dash (the stretch under a road badge)
-function roadTex(k,nd){return tex('r'+k+(nd?'n':''),128,512,(u,v)=>{const a=fbm(u,v,4,16,5,4),b=th(Math.floor(u*128),Math.floor(v*512),2),rut=Math.exp(-((u-.3)**2)/.003)+Math.exp(-((u-.7)**2)/.003);
+function roadTex(k,nd){if(k=='slab')return slabTex();return tex('r'+k+(nd?'n':''),128,512,(u,v)=>{const a=fbm(u,v,4,16,5,4),b=th(Math.floor(u*128),Math.floor(v*512),2),rut=Math.exp(-((u-.3)**2)/.003)+Math.exp(-((u-.7)**2)/.003);
  if(k=='asphalt'){let s=56+30*a+16*b-10*rut;if(u<.03||u>.97)s=225;else if(!nd&&Math.abs(u-.5)<.011&&fr(v*4)<.5)s=215;return[s,s,s*1.04]}
  if(k=='snow'){const s=226+22*a+6*b-40*rut;return[s-14,s-6,s+2].map(x=>Math.min(255,x))}
  const s=1+.3*(a-.5)-.24*rut+.12*(b-.5);return k=='wetsand'?[168*s,142*s,104*s]:[132*s,98*s,62*s]})}
 // keep(i): optional filter on which segments are built
-function ribbon(o0,o1,lift,mat,vs,keep){const v=[],uv=[],ix=[];let d=0;
+// (ramps are left out of the height, so the road runs flat under each wedge and never pokes past its lip)
+function ribbon(o0,o1,lift,mat,vs,keep){const v=[],uv=[],ix=[],rp=TR.rp;let d=0;TR.rp=[];
  for(let i=0;i<=N;i++){const s=SM[i%N];if(i){const p=SM[i-1];d+=Math.hypot(s.x-p.x,s.z-p.z)}
   for(const [o,u] of [[o0*wk(i),0],[o1*wk(i),1]]){const x=s.x+s.nx*o,z=s.z+s.nz*o;v.push(x,H(x,z)+lift,z);uv.push(u,d/vs)}
   if(i<N&&(!keep||keep(i))&&!(TR.gz&&(TR.gz[i]||TR.gz[(i+1)%N]))&&!(TR.gap&&(TR.gap[i]||TR.gap[(i+1)%N]))){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}
+ TR.rp=rp;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;world.add(m);return m}
 // ramps: deck point at s metres along the ramp from its lip (negative = before it) and o metres to the side, sitting on the ramp's physics surface
@@ -1014,6 +1024,8 @@ function distAt(x,z){const fx=clamp((x-GO)/GS,0,GW-1.001),fz=clamp((z-GO)/GS,0,G
 const wk=i=>TR.wk?TR.wk[(i%N+N)%N]:1;
 function idxAt(x,z){return GI[clamp(Math.round((z-GO)/GS),0,GW-1)*GW+clamp(Math.round((x-GO)/GS),0,GW-1)]}
 // vis=1: ground mesh (gorges drop under decks, rock rises beside tunnels; the arch keeps the road opening clear)
+// TR.hump: this track's ramps are low road humps instead; up over HUMP.a metres to a crest HUMP.h high, down over HUMP.b
+const HUMP={a:4.4,b:1.3,h:.9},humpH=s=>s<=-HUMP.a||s>=HUMP.b?0:HUMP.h*(s<0?1+s/HUMP.a:1-s/HUMP.b);
 function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.012+TR.ph)*Math.cos(z*.01)+.5*Math.sin((X-z)*.019));
  if(TR.el){const i=idxAt(x,z),s=SM[i],u=(x-s.x)*s.tx+(z-s.z)*s.tz,j=(u<0?i+N-1:i+1)%N,f=Math.min(1,Math.abs(u)/TR.sp),k=(x-s.x)*s.nx+(z-s.z)*s.nz>0?1:0,o=Math.max(0,d-RW-1.5);
   h=h*Math.min(1,.3+o*.05)+lerp(TR.el[i],TR.el[j],f)+o*lerp(TR.ls[i*2+k],TR.ls[j*2+k],f);
@@ -1024,9 +1036,11 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
  if(TR.creek!=null&&(vis||d>RW+1.5)){const s=SM[TR.creek],a=Math.abs((x-s.x)*s.tx+(z-s.z)*s.tz);if(a<CRK.w&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<CRK.l)h-=CRK.dp*(.5+.5*Math.cos(Math.PI*a/CRK.w))}
  // rooftop leap: the ground drops away around the deck (clear of the road) so it stands as a roof; the deck itself is physics-only
  if(TR.dk){const q=deckAt(x,z,10);if(q){const e=Math.abs(q.l)-q.hw;if(q.s<TR.dk.L-12)h-=4*clamp((10-e)/4,0,1)*clamp((d-RW-TR.guard-1)/4,0,1);if(!vis&&e<=0)h=Math.max(h,q.y)}}
- if(!vis){let rh=0;for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,ls=dx*r.dz-dz*r.dx,l=Math.abs(ls);if(l<(r.hw??RW+1)&&s>-10&&s<0)rh=Math.max(rh,(s+10)*.24+(r.rl?r.rl*(r.rs*ls+r.hw):0))}h+=rh}
+ if(!vis){let rh=0;for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,ls=dx*r.dz-dz*r.dx,l=Math.abs(ls);if(TR.hump){if(l<RW+1.3)rh=Math.max(rh,humpH(s))}else if(l<(r.hw??RW+1)&&s>-10&&s<0)rh=Math.max(rh,(s+10)*.24+(r.rl?r.rl*(r.rs*ls+r.hw):0))}h+=rh}
  return h}
 const pf=(p,a)=>1+p.sh.reduce((v,[k,A,ph])=>v+A*Math.sin(k*a+ph),0);
+// oil behind a ramp: metres from the lip to its centre, mean radius
+const SPILL={d:5.6,r:5.8};
 // is (x, z) inside patch p (grown by m metres)? burnt-out oil no longer counts
 function inPatch(p,x,z,m=0){if(p.t=='burnt')return 0;const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz,R=(p.sh?p.r*1.5:p.r)+m;if(d2>R*R)return 0;return!p.sh||Math.sqrt(d2)<p.r*pf(p,Math.atan2(dz,dx))+m}
 function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
@@ -1523,7 +1537,7 @@ function roadShrine(at){const [i,sd]=TR.shrine,s=SM[i],p=at(i,sd*(RW+(TR.guard||
  EX.push({x:p.x,z:p.z,r:4.5});solids.push({x:p.x,z:p.z,r:2.6})}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1543,19 +1557,23 @@ function buildWorld(ti,mir){const rnd=srn;
  prepTrack(at);
  for(const i of TR.ramps){const s=SM[i];TR.rp.push({x:s.x,z:s.z,dx:s.tx,dz:s.tz,i})}
  for(const [i,o,r,t] of TR.patch)TR.pt.push({...at(i,o),r,t,sh:[[2,.16],[3,.12],[4,.08],[5,.06],[7,.04]].map(([k,A])=>[k,A*rnd(.5,1),rnd(0,TAU)])});
+ // oil spill across the full road right behind a ramp (TR.spill = [ramp samples]); at speed a tank flies over it.
+ // Harmonics 2 and 4, turned to the road's heading, stretch the blob sideways and square it off to reach both kerbs
+ for(const i of TR.spill||[]){const s=SM[i],a=Math.atan2(s.nz,s.nx);TR.pt.push({x:s.x+s.tx*SPILL.d,z:s.z+s.tz*SPILL.d,r:SPILL.r,t:'oil',sh:[[2,.36,Math.PI/2-2*a],[4,.04,-Math.PI/2-4*a],[5,.03,1],[7,.02,4]]})}
  if(TR.bridge!=null)for(let o=-54;o<=54;o+=10)TR.pt.push({...at(TR.bridge,o),r:8,t:'water'});
  TR.scS=TR.sc?[at(TR.sc[0]),at(TR.sc[1])]:null;
+ if(TR.coal)sootSpots();
  // ground
  const g=new THREE.PlaneGeometry(660,660,165,165).rotateX(-Math.PI/2),pa=g.attributes.position,cols=new Float32Array(pa.count*3),gc=new THREE.Color(TR.gc);
- for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);cols.set([tc.r,tc.g,tc.b],i*3)}
+ for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();
  const gt=groundTex(TR.id);gt.repeat.set(60,60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
  if(TR.sea!=null)buildSea();
  // road ribbon (+start line stripes)
- {const rm=t=>mL(0xffffff,{map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'?.75:.95}),
+ {const rm=t=>mL(0xffffff,{map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'&&!TR.pave?.75:.95}),
    bz=TR.badge!=null?i=>{const c=Math.abs(i-TR.badge);return Math.min(c,N-c)*TR.sp<BDG.r+8}:null;
-  ribbon(-RW,RW,.12,rm(roadTex(TR.road)),20,bz&&(i=>!bz(i)));if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge(bz)}}
- if(TR.road=='asphalt'){const km=mL(0xffffff,{map:kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
+  ribbon(-RW,RW,.12,rm(roadTex(TR.pave||TR.road)),20,bz&&(i=>!bz(i)));if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge(bz)}}
+ if(TR.road=='asphalt'){const km=mL(0xffffff,{map:TR.pave=='slab'?hazKerbTex():kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
  {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const g=new THREE.PlaneGeometry(RW*2,2.6,14,2).rotateX(-Math.PI/2).rotateY(s.a),pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.16);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
  // shortcut strip: a narrow dirt cut lined with rocks (concrete blocks on city tracks), hazard posts at the mouth,
@@ -1580,7 +1598,7 @@ function buildWorld(ti,mir){const rnd=srn;
  for(const p of TR.pt)mkPatch(p);
  // ramps
  {const rm=mL(0xbbbbbb,{map:metalTex(),metalness:.5,roughness:.45,side:THREE.DoubleSide}),hm=mL(0xffffff,{map:hazTex()});
-  for(const r of TR.rp){world.add(rampWedge(r,rm));const p=rampPt(r,-.35,0),st=new THREE.Mesh(box(RW*2+2.4,.12,.6),hm);st.position.set(p.x,p.y+.06,p.z);st.rotation.y=SM[r.i].a;st.rotateX(-Math.atan(.24));world.add(st)}}
+  if(TR.hump)for(const r of TR.rp)roadHump(r);else for(const r of TR.rp){world.add(rampWedge(r,rm));const p=rampPt(r,-.35,0),st=new THREE.Mesh(box(RW*2+2.4,.12,.6),hm);st.position.set(p.x,p.y+.06,p.z);st.rotation.y=SM[r.i].a;st.rotateX(-Math.atan(.24));world.add(st)}}
  // start gantry
  // each post stands on the ground under it (sunk 0.6 m, with a footing) and reaches the beam, which sits 8 m above the higher post
  {const s=SM[0],gm2=mL(0x333333),P=[-RW-1,RW+1].map(o=>{const x=s.x+s.nx*o,z=s.z+s.nz*o;return{x,z,y:H(x,z)}}),top=Math.max(...P.map(q=>q.y))+8;
@@ -1591,6 +1609,7 @@ function buildWorld(ti,mir){const rnd=srn;
  for(let k=0;k<14;k++){const i=(k*29+11)%N,o=(k%2?1:-1)*rnd(4,RW+2),p=at(i,o);addOb('crate',p.x,p.z,rnd(0,3))}
  if(TR.barrels)for(let k=0;k<14;k++){const p=at((k*27+5)%N,(k%2?1:-1)*rnd(3,RW));addOb('barrel',p.x,p.z,0)}
  if(TR.rail)railWorks(at);
+ if(TR.coal)coalWorks(at);
  if(TR.hb)harborWorks(at);
  if(TR.leap)leapDeck();   // before the scenery so nothing is placed on the deck
  if(TR.shrine)roadShrine(at);
@@ -1656,6 +1675,14 @@ function buildSea(){const n=128,dd=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for
    'vec3 c=mix(sh,dp,smoothstep(0.,.8,D));c+=vec3(.05)*sin(vW.x*.9+tm*2.)*sin(vW.y*.7-tm*1.6);float fo=smoothstep(.1,0.,D)*(.65+.35*sin(D*70.+tm*3.));'+
    'float wv=smoothstep(.8,1.,sin(D*22.+tm*1.6))*smoothstep(.5,.06,D)*.75;c=mix(c,vec3(.96,.97,1.),clamp(fo+wv,0.,1.));c+=sk*.22*(vH*5.+.35);gl_FragColor=vec4(c,max(mix(.5,.93,smoothstep(0.,.35,D)),fo));\n#include <fog_fragment>\n}'});
  SEA=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600,[30,60,90][S.q],[30,60,90][S.q]).rotateX(-Math.PI/2),m);SEA.position.y=TR.sea;SEA.renderOrder=1;world.add(SEA)}
+// road hump: a worn tarmac hump over the full road and kerbs, with a hazard band painted along the crest
+function roadHump(r){const W=RW+1.4,C=12,{a,b}=HUMP,grid=(L,lift,mat)=>{const v=[],uv=[],ix=[];
+  L.forEach((s,j)=>{for(let k=0;k<=C;k++){const o=-W+2*W*k/C,c=clamp(o,-RW-1.2,RW+1.2),e=k==0||k==C?-.25-humpH(s):0,x=r.x+r.dx*s,z=r.z+r.dz*s;v.push(x+r.dz*o,H(x+r.dz*c,z-r.dx*c)+lift+e,z-r.dx*o);uv.push(o*.6,(s+a)*.5)}
+   if(j)for(let k=0;k<C;k++){const p=(j-1)*(C+1)+k,q=p+C+1;ix.push(p,q,p+1,p+1,q,q+1)}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=S.q>0;world.add(m)};
+ grid([-a-.3,-a,-3,-2,-1,-.3,0,.3,.8,b,b+.3],.17,mL(0x55524e,{side:THREE.DoubleSide,flatShading:false,roughness:.95}));
+ grid([-1.5,-1,-.3,0,.3],.19,mL(0xffffff,{map:hazTex(),side:THREE.DoubleSide,flatShading:false,polygonOffset:true,polygonOffsetFactor:-2}))}
 function addOb(t,x,z,r){const y=H(x,z);let m;
  if(t=='crate')m=new THREE.Mesh(box(2,2,2),mL(0xffffff,{map:woodTex()}));else if(t=='barrel')m=new THREE.Mesh(merge([part(C7(.8,.8,1.8,14),0xb8322a),part(C7(.83,.83,.1,14),0x2a2a2a,0,.5),part(C7(.83,.83,.1,14),0x2a2a2a,0,-.5),part(C7(.82,.82,.34,14),0xf2b31b),part(C7(.6,.6,.04,12),0x3a1a14,0,.91),part(C7(.1,.1,.12,8),0xd8d8d8,.4,.95)]),mL(0xffffff,{vertexColors:true,metalness:.4,roughness:.5}));else if(t=='rubble')m=new THREE.Mesh(merge([part(DO(1.1),0x8a8680,0,-.2),part(DO(.7),0x6e6a64,.9,-.4,.5),part(box(1.6,.3,.3),0x7a4a3a,-.5,.3,-.6,.5),part(DO(.5),0x9a948a,-.8,-.5,.6)]),mL(0xffffff,{vertexColors:true,roughness:1}));
  else if(t=='log')m=new THREE.Mesh(merge([part(C7(.55,.6,2.3,9).rotateZ(Math.PI/2),0x5a4330),part(C7(.5,.5,.05,9).rotateZ(Math.PI/2),0xc8a070,1.16),part(C7(.5,.5,.05,9).rotateZ(Math.PI/2),0xc8a070,-1.16)]),mL(0xffffff,{vertexColors:true,roughness:.95}));
@@ -2135,7 +2162,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  const cpn=Math.floor(bi/50);if(cpn==(t.cp+1)%8){t.cp=cpn;if(cpn==0)lapDone(t);else if(CPI.includes(cpn))cpHit(t,cpn)}
  t.score=t.lap*N+bi+(t.cp==7&&bi<50?N:0)-(t.cp==0&&bi>350?N:0);
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
-const dustC=s=>({asphalt:0x999999,snow:0xffffff,ice:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,wetsand:0xa89070,wood:0x9b7a52})[s];
+const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,wetsand:0xa89070,wood:0x9b7a52})[s];
 function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.lap==2&&!G.ev)evStart(t);if(t.lap==2&&!G.bty&&btyOn(G.cfg))G.bty={t:null,v:0,held:0,wait:0,hide:0,m:null};if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
   if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.key];if(!b||lt<b.t){S.best[TR.key]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
@@ -2262,7 +2289,7 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
- ambStep(dt);aniStep(dt);if(TRAIN)trainStep(dt);if(HARB)harborStep(dt);
+ ambStep(dt);aniStep(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(HARB)harborStep(dt);
  stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);stepBolts(dt);cpStep(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
@@ -2276,16 +2303,113 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
 /* fallen trees (TR.falls = [[index, side, length]]): a trunk lies from outside one road edge inward, slanted a little along
    the track, always leaving a lane on the other side. Solid to tanks (hard stop, small damage at speed) and to shells.
    TR.blk keeps each blocked lateral range [a,b] and the open-lane centre o for the AI. */
+/* ---------- coal works (TRACKS[].coal) ----------
+   heaps: [x, z, spread, count] coal dumps; belts: [x, z] a tipple beside the road, its conveyor crossing overhead to a stockpile
+   on the other side; pit: [x, z, rotation, scale] the headframe and winding house. Everything stains the ground around it with soot. */
+const COALC=[0x0e0e10,0x151518,0x1d1d22],BELT={h:9.5,rise:6,v:5,n:46,off:21};
+let COAL=null;
+// how sooty the ground is at (x, z), 0..1
+function sootAt(x,z){let s=0;for(const [a,b,r] of TR.soot)s=Math.max(s,1-Math.hypot(x-a,z-b)/r);return clamp(s*1.6,0,1)}
+function sootSpots(){const C=TR.coal;TR.soot=[...C.heaps.map(h=>[h[0],h[1],h[2]+26]),...C.belts.map(b=>[b[0],b[1],55]),[C.pit[0],C.pit[1],60]]}
+// square beam between two points [x,y,z]
+function beam(a,b,w,c){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),g=box(w,w,d.length()+w*.5).toNonIndexed();
+ g.applyMatrix4(new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize()),new THREE.Vector3(1,1,1)));return part(g,c)}
+// facet-shaded lump mound, unit radius and height, k = variant
+function heapGeo(k){const R=5,A=14,P=(r,a)=>{a%=A;if(!r)return[0,1,0];const f=r/R,n=th(r,a,k)-.5,q=f*(1+.16*n),t=a/A*TAU;return[Math.cos(t)*q,r==R?-.12:Math.max(0,1-f*1.02+.09*n),Math.sin(t)*q]},v=[],cl=[];
+ const tri=(a,b,c,s)=>{v.push(...a,...b,...c);tc.set(COALC[Math.floor(s*3)]);for(let i=0;i<3;i++)cl.push(tc.r,tc.g,tc.b)};
+ for(let r=0;r<R;r++)for(let a=0;a<A;a++){tri(P(r,a),P(r+1,a+1),P(r+1,a),th(a,r,k+9));if(r)tri(P(r,a),P(r,a+1),P(r+1,a+1),th(a,r,k+19))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();return g}
+// load of coal for a hopper car: a bumpy strip, w wide and l long
+function coalLoad(w,l){const g=new THREE.PlaneGeometry(w,l,4,10).rotateX(-Math.PI/2),p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const e=Math.min(1-Math.abs(p.getX(i))/(w/2),(1-Math.abs(p.getZ(i))/(l/2))*3);p.setY(i,clamp(e,0,1)*.75+.3*th(i,3,5)*(e>.01))}
+ const n=g.toNonIndexed();n.computeVertexNormals();return n}
+const coalMat=()=>mL(0xffffff,{vertexColors:true,roughness:1,metalness:0});
+function headframeGeo(){const c=0x8a3f2c,c2=0x6e3022,g=[],T=26,L=(y,s)=>s*lerp(5,2.4,y/T);
+ for(const sx of[-1,1])for(const sz of[-1,1])g.push(beam([L(0,sx),0,L(0,sz)],[L(T,sx),T,L(T,sz)],.6,c));
+ for(let k=0;k<5;k++){const y0=1+k*5,y1=y0+5;for(const s of[-1,1]){
+  g.push(beam([L(y1,-1),y1,L(y1,s)],[L(y1,1),y1,L(y1,s)],.32,c2),beam([L(y1,s),y1,L(y1,-1)],[L(y1,s),y1,L(y1,1)],.32,c2));
+  g.push(beam([L(y0,-1),y0,L(y0,s)],[L(y1,1),y1,L(y1,s)],.24,c2),beam([L(y0,1),y0,L(y0,s)],[L(y1,-1),y1,L(y1,s)],.24,c2),beam([L(y0,s),y0,L(y0,-1)],[L(y1,s),y1,L(y1,1)],.24,c2))}}
+ for(const s of[-1,1])g.push(beam([s*2.2,T,2.4],[s*4.4,0,19],.7,c),beam([s*1.6,T,-2.6],[s*1.6,T+3.4,0],.35,c),beam([s*1.6,T,2.6],[s*1.6,T+3.4,0],.35,c));
+ for(const y of[7,14,20]){const f=1-y/T,z=lerp(2.4,19,f),x=lerp(2.2,4.4,f);g.push(beam([-x,y,z],[x,y,z],.35,c2))}
+ g.push(part(box(7,.4,7),0x3c3a3a,0,T),part(box(7.2,.12,.12),0xd8a030,0,T+1.2,3.5),part(box(7.2,.12,.12),0xd8a030,0,T+1.2,-3.5));
+ // shaft house, winding house and the hoist cables between
+ g.push(part(box(9.5,6.5,9.5),0x6a5a50,0,3.2),part(box(10.2,.5,10.2),0x4a3228,0,6.6),part(box(4,4.4,.3),0x1c1a1a,0,2.2,-4.8));
+ g.push(part(box(12,8,9),0x7d4a38,0,4,29),part(box(12.8,.5,10),0x3a3434,0,8.2,29),part(box(5,1.2,10),0x3a3434,0,8.9,29));
+ for(const x of[-3.8,0,3.8])for(const s of[-1,1])g.push(part(box(1.8,3,.2),s<0?0x241f1c:0xd8b070,x,4.6,29+s*4.55));
+ for(const x of[-1,1])g.push(beam([x,T+6,.6],[x,6.6,25],.12,0x1a1a1a),beam([x,T+3,-2.9],[x,6,-2.9],.1,0x1a1a1a));
+ return merge(g)}
+function wheelGeo(r){const g=[part(new THREE.TorusGeometry(r,.2,5,28),0x2a2624),part(C7(.4,.4,.9,8).rotateX(Math.PI/2),0x2a2624)];
+ for(let k=0;k<8;k++){const a=k/8*TAU;g.push(beam([0,0,0],[Math.cos(a)*r,Math.sin(a)*r,0],.14,0xb8902c))}return merge(g.map(q=>q.rotateY(Math.PI/2)))}
+// conveyor in its own frame: z runs across the road from the tipple (-D) to the discharge end (+D)
+function beltGeo(D){const g=[],st=0x5c6670,dk1=0x3a4046,y=z=>BELT.h+BELT.rise*(z+D)/(2*D),n=Math.round(D/2)*2,W=1.7;
+ const P=(k,x,h)=>{const z=-D+2*D*k/n;return[x,y(z)+h,z]};
+ for(const x of[-W,W]){g.push(beam(P(0,x,0),P(n,x,0),.3,st),beam(P(0,x,2.6),P(n,x,2.6),.26,st));
+  for(let k=0;k<n;k++){g.push(beam(P(k,x,0),P(k,x,2.6),.18,st),k%2?beam(P(k,x,0),P(k+1,x,2.6),.14,dk1):beam(P(k,x,2.6),P(k+1,x,0),.14,dk1))}}
+ const slab=(w,h,t,c)=>{const a=P(0,0,h),b=P(n,0,h),q=box(w,t,Math.hypot(b[1]-a[1],2*D)).rotateX(-Math.atan2(b[1]-a[1],2*D));return part(q,c,0,(a[1]+b[1])/2,0)};
+ g.push(slab(3.2,-.1,.14,0x2c2f33),slab(1.7,.5,.12,0x141416),slab(4,2.8,.12,0x8a4a34));
+ // trestles clear of the road, and the drop chute
+ for(const z of[-RW-4,RW+4,D-3]){const h=y(z);for(const x of[-1,1])g.push(beam([x*3,-1,z],[x*W,h,z],.42,st));for(const f of[.3,.65])g.push(beam([-lerp(3,W,f),h*f,z],[lerp(3,W,f),h*f,z],.24,dk1));
+  g.push(beam([-lerp(3,W,.3),h*.3,z],[lerp(3,W,.65),h*.65,z],.18,dk1),beam([lerp(3,W,.3),h*.3,z],[-lerp(3,W,.65),h*.65,z],.18,dk1),part(box(1.1,.8,1.1),0x7a7872,-3,.2,z),part(box(1.1,.8,1.1),0x7a7872,3,.2,z))}
+ g.push(part(box(2.6,1.6,1.4),dk1,0,y(D)+.3,D+.3));
+ // tipple: hopper building on legs
+ const z=-D-4.5;for(const sx of[-4,4])for(const sz of[-4,4])g.push(part(box(.8,6,.8),dk1,sx,2.6,z+sz));
+ g.push(part(box(10,9,10),0x77503f,0,10,z),part(box(10.8,.5,10.8),0x3a3434,0,14.7,z),part(box(5,3,6),0x6a4636,0,16.2,z),part(box(5.6,.4,6.6),0x3a3434,0,17.8,z),part(C7(2.6,.9,3.4,4).rotateY(Math.PI/4),dk1,0,4,z));
+ for(let k=0;k<6;k++)for(const s of[-1,1])g.push(part(box(.14,9,.14),0x5c3c30,-4.5+k*1.8,10,z+s*5.05),part(box(.14,9,.14),0x5c3c30,s*5.05,10,z-4.5+k*1.8));
+ for(const x of[-2.7,2.7])for(const s of[-1,1])g.push(part(box(.2,1.3,1.3),0xe0b468,s*5.1,12,z+x));
+ return merge(g)}
+function coalWorks(at){const C=TR.coal,vm=mL(0xffffff,{vertexColors:true}),cm=coalMat(),L=[[],[],[]],free=(x,z,r)=>distAt(x,z)>RW+4+r&&!(TR.scS&&segD(x,z,...TR.scS)<r+9)&&!(TR.rl&&railD(x,z)<r+5)&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+r*.8)**2);
+ const heap=(x,z,r,h,k)=>{L[k%3].push({x,y:H(x,z)-.2,z,sx:r,sy:h,sz:r,r:k});solids.push({x,z,r:r*.86})};
+ COAL={wheels:[],belts:[],t:0};
+ // headframe
+ {const [x,z,r,s]=C.pit,g=new THREE.Group(),m=new THREE.Mesh(headframeGeo(),vm),c=Math.cos(r),q=Math.sin(r);m.castShadow=S.q>0;g.add(m);
+  for(const e of[-1,1]){const w=new THREE.Mesh(wheelGeo(3),vm);w.position.set(e,29.5,0);w.castShadow=S.q>0;g.add(w);COAL.wheels.push(w)}
+  g.position.set(x,H(x,z)-.3,z);g.rotation.y=r;g.scale.setScalar(s);world.add(g);
+  for(const [lz,rr] of[[0,6.5],[19,4.5],[29,7.5]]){const p={x:x+q*lz*s,z:z+c*lz*s,r:rr*s};solids.push(p);EX.push({...p,r:p.r+4})}}
+ // conveyors
+ for(const [bx,bz] of C.belts){const i=idxAt(bx,bz),s=SM[i],sd=(bx-s.x)*s.nx+(bz-s.z)*s.nz>0?1:-1,D=BELT.off,g=new THREE.Group(),m=new THREE.Mesh(beltGeo(D),vm);
+  const dx=-sd*s.nx,dz=-sd*s.nz,P=u=>({x:s.x+dx*u,z:s.z+dz*u});m.castShadow=m.receiveShadow=S.q>0;g.add(m);
+  const lm=new THREE.InstancedMesh(DO(.42),mL(0x1c1c20,{roughness:.5}),BELT.n);g.add(lm);g.position.set(s.x,H(s.x,s.z),s.z);g.rotation.y=Math.atan2(dx,dz);world.add(g);
+  const e=P(D+3.4),tp=P(-D-4.5);COAL.belts.push({lm,D,x:e.x,z:e.z,top:H(e.x,e.z)-g.position.y+8.2});
+  heap(e.x,e.z,11,8.6,i);EX.push({...e,r:12});solids.push({...tp,r:6});EX.push({...tp,r:10});
+  for(const u of[-RW-4,RW+4])for(const o of[-3,3]){const p=P(u);solids.push({x:p.x+s.tx*o,z:p.z+s.tz*o,r:.8})}
+  for(const u of[-RW-4,RW+4])EX.push({...P(u),r:5});
+  // clearance board on both faces
+  const bg=box(.12,.7,RW*2+2),bu=bg.attributes.uv;for(let k=0;k<bu.count;k++)bu.setX(k,bu.getX(k)*16);const bd=new THREE.Mesh(bg,mL(0xffffff,{map:hazTex()}));for(const o of[-1.95,1.95]){const q=bd.clone();q.position.set(o,BELT.h+BELT.rise/2-.35,0);q.rotation.x=-Math.atan2(BELT.rise,2*D);g.add(q)}}
+ // coal dumps
+ C.heaps.forEach(([hx,hz,sp,n],j)=>{const put=[];for(let k=0,t=0;k<n&&t<n*12;t++){const a=th(t,j,31)*TAU,d=Math.sqrt(th(t,j,32))*sp,x=hx+Math.cos(a)*d*(TR.mir?-1:1),z=hz+Math.sin(a)*d,r=4+6*th(t,j,33);
+  if(!free(x,z,r)||put.some(o=>Math.hypot(o.x-x,o.z-z)<(o.r+r)*.62))continue;put.push({x,z,r});heap(x,z,r,r*(.55+.2*th(t,j,34)),t+j);k++}
+  for(const p of put)EX.push(p)});
+ L.forEach((l,k)=>{if(l.length){const m=inst(heapGeo(k),cm,l);m.receiveShadow=S.q>0;world.add(m)}})}
+function coalStep(dt){COAL.t+=dt;COAL.wheels.forEach((w,k)=>w.rotation.x+=dt*(k?1.6:-1.6));
+ for(const b of COAL.belts){const run=2*b.D/BELT.v,fall=1.1,T=run+fall;
+  for(let k=0;k<BELT.n;k++){const t=(COAL.t+k/BELT.n*T)%T,f=t-run,z=f<0?-b.D+t*BELT.v:b.D+f*3,y=f<0?BELT.h+BELT.rise*t/run+.85:Math.max(b.top,BELT.h+BELT.rise+.85-14*f*f),s=.7+.6*th(k,1,4);
+   Q.setFromAxisAngle(UP,k*2.4);b.lm.setMatrixAt(k,M4.compose(V.set((th(k,2,4)-.5)*1.1,y,z),Q,SC.set(s,s,s)))}
+  b.lm.instanceMatrix.needsUpdate=true;
+  if(Math.random()<dt*5)emit(b.x,H(b.x,b.z)+8.5,b.z,1,{c:0x2a2a2c,v:1.2,up:.8,l:2.2,s:3,gr:1.8,a:.35})}}
+// rails sunk flush into the road along path P
+function sunkRails(P){const strip=(c,hw,lift,mat)=>{const v=[],ix=[];P.forEach((p,k)=>{const n=P[Math.min(k+1,P.length-1)],q=P[Math.max(k-1,0)],dx=n.x-q.x,dz=n.z-q.z,l=Math.hypot(dx,dz);
+   for(const e of[c-hw,c+hw]){const x=p.x+dz/l*e,z=p.z-dx/l*e;v.push(x,H(x,z)+lift,z)}if(k)ix.push(k*2-2,k*2-1,k*2,k*2-1,k*2+1,k*2)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;world.add(m)};
+ const mt=(c,f,x)=>mL(c,{side:THREE.DoubleSide,flatShading:false,polygonOffset:true,polygonOffsetFactor:f,...x});
+ strip(0,1.25,.17,mt(0x3b3936,-3));for(const e of[-.75,.75]){strip(e,.17,.185,mt(0x141312,-4));strip(e,.08,.2,mt(0xb4b8bc,-5,{metalness:.7,roughness:.3}))}}
+// rails sunk flush into the road from sample i0 to i1, o metres off centre, veering out to a buffer stop beyond each end
+function streetRails(at,i0,i1,o){const E=9,end=Math.sign(o)*(RW+5),P=[];
+ for(let i=i0*2;i<=i1*2;i++){const k=i/2,u=clamp(1-Math.min(k-i0,i1-k)/E,0,1),w=lerp(o,end,u*u*(3-2*u)),a=at(Math.floor(k),w),b=at(Math.ceil(k),w);P.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2});if(Math.abs(w)>RW)EX.push({x:a.x,z:a.z,r:1.6})}
+ sunkRails(P);
+ for(const [p,q] of[[P[0],P[1]],[P[P.length-1],P[P.length-2]]]){const m=new THREE.Mesh(merge([part(box(2.6,.7,.4),0xc83a2a,0,1.2),part(box(.35,1.6,.5),0x3a3a3c,-.8,.7),part(box(.35,1.6,.5),0x3a3a3c,.8,.7)]),mL(0xffffff,{vertexColors:true}));
+  m.position.set(p.x,H(p.x,p.z),p.z);m.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);m.castShadow=S.q>0;world.add(m);solids.push({x:p.x,z:p.z,r:1.2});EX.push({x:p.x,z:p.z,r:3})}}
+
 /* ---------- rail yard (TRACKS[].rail / .yard) ----------
    A straight main line crosses the circuit; TR.xing holds each crossing (track index i, position u along the line).
    Every RAIL.gap seconds a train runs the full line, alternating direction. Gates drop and bells ring while it is within
    RAIL.lead seconds of a crossing or on it; the AI waits at a lowered gate. The train shoves tanks clear and damages them. */
-const RAIL={v:30,lead:4,gap:[9,15],first:14,hw:1.6,cars:['loco','box','tank','box','flat','box','tank']};
+const RAIL={v:30,lead:4,gap:[9,15],first:14,hw:1.6,cars:['loco','hopper','hopper','hopper','box','hopper','tank']};
 const railD=(x,z)=>segD(x,z,TR.rl.a,TR.rl.b);
 function carGeo(k,c,L=14){const g=[part(box(2.4,.5,L-1),0x2a2a2c,0,1),...[-1,1].flatMap(e=>[part(box(2.2,.8,2.6),0x1e1e20,0,.5,e*(L/2-2.6))])];
  if(k=='loco')g.push(part(box(2.9,2.6,L-5),0x2f4a3a,0,2.6,-2),part(box(3,3.4,4),0x2f4a3a,0,3,L/2-2.6),part(box(3.02,.35,L-.6),0xd8a030,0,1.6,0),part(box(.6,.4,.2),0xfff2c0,0,4.2,L/2-.5),part(C7(.25,.25,1,6),0x222222,0,4.3,-2));
  else if(k=='tank')g.push(part(C7(1.4,1.4,L-1.5,10).rotateX(Math.PI/2),c,0,2.7,0),part(C7(.5,.5,.4,8),0x3a3a3a,0,4.2,0));
  else if(k=='flat')g.push(part(box(2.9,.3,L-.6),0x6a5236,0,1.4,0),part(box(2.4,1.6,3.2),0x9a7a50,0,2.4,-3),part(box(2.4,1.2,2.6),0x8a6a44,0,2.2,2.4));
+ else if(k=='hopper'){g.push(part(box(2.9,2.1,L-.6),0x4a4440,0,2.5,0),part(box(3.06,.22,L-.4),0x6e4a38,0,3.6,0),part(coalLoad(2.7,L-.9),0x1c1c20,0,3.62,0));for(let z=-L/2+1.2;z<L/2-.6;z+=1.9)g.push(part(box(3.08,2.1,.16),0x6e4a38,0,2.5,z))}
  else g.push(part(box(2.9,3.2,L-.6),c,0,3,0),part(box(3,.2,L-.4),0x5a5e62,0,4.7,0),part(box(3.02,2.4,2.6),0x3a3c40,0,2.8,0));
  return merge(g)}
 function railWorks(at){const [[ax,az],[bx,bz]]=TR.rail,Lr=Math.hypot(bx-ax,bz-az),D={x:(bx-ax)/Lr,z:(bz-az)/Lr},Nr={x:D.z,z:-D.x},vm=mL(0xffffff,{vertexColors:true}),ties=[],rails=[];
@@ -2307,13 +2431,20 @@ function railWorks(at){const [[ax,az],[bx,bz]]=TR.rail,Lr=Math.hypot(bx-ax,bz-az
  const yi=TR.yard.map(([x,z,sg,len])=>{let b=0,bd=1e12;SM.forEach((s,i)=>{const d=(s.x-x)**2+(s.z-z)**2;if(d<bd){bd=d;b=i}});return[b,sg,len]}),cols=[0x8a3a2a,0x5a5f66,0x3a5a7a,0x7a6a3a];
  const i0=Math.min(...yi.map(y=>y[0]))-14,i1=Math.max(...yi.map(y=>y[0]))+14;
  for(const sg of[-1,1])for(const o of[RW+12,RW+17]){const P=[];for(let i=i0;i<=i1;i++)P.push(at(i,sg*o));track(P);
-  for(let i=i0+2;i<i1-3;i+=4){if(sr()<.3)continue;const a=at(i,sg*o),b=at(i+3,sg*o),dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz),k=['box','tank','flat'][Math.floor(sr()*3)],m=new THREE.Mesh(carGeo(k,cols[Math.floor(sr()*4)],Math.min(14,l-1)),vm);
+  for(let i=i0+2;i<i1-3;i+=4){if(sr()<.3)continue;const a=at(i,sg*o),b=at(i+3,sg*o),dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz),k=['box','tank','flat','hopper','hopper','hopper'][Math.floor(sr()*6)],m=new THREE.Mesh(carGeo(k,cols[Math.floor(sr()*4)],Math.min(14,l-1)),vm);
    m.position.set((a.x+b.x)/2,H((a.x+b.x)/2,(a.z+b.z)/2),(a.z+b.z)/2);m.rotation.y=Math.atan2(dx,dz);m.castShadow=S.q>0;world.add(m);for(let d=-l/2+1;d<=l/2-1;d+=1.6)solids.push({x:m.position.x+dx/l*d,z:m.position.z+dz/l*d,r:1.6});EX.push({x:m.position.x,z:m.position.z,r:9})}}
+ // spur under a parked car: leaves the near siding, runs beneath the car (m metres sideways per sample), crosses the road and joins the far siding.
+ // Ballasted outside the kerbs, sunk flush between them
+ const spur=(i,sg,m)=>{const E=5,W=RW+12,F=W-E,k0=i-(F-RW-4)/m,k1=k0+2*F/m,e=2*E/m,P=[],ease=u=>F+E*u*(2-u);
+  for(let k=k0-e;k<=k1+e+.01;k+=.25){const w=sg*(k<k0?ease((k0-k)/e):k>k1?-ease((k-k1)/e):F-(k-k0)*m),f=Math.floor(k),a=at(f,w),b=at(f+1,w);P.push({x:lerp(a.x,b.x,k-f),z:lerp(a.z,b.z,k-f),w})}
+  const on=P.map(p=>Math.abs(p.w)<RW+1.6),a=on.indexOf(true),b=on.lastIndexOf(true);track(P.slice(0,a+1));sunkRails(P.slice(a,b+1));track(P.slice(b));
+  for(const p of P)if(Math.abs(p.w)>RW)EX.push({x:p.x,z:p.z,r:2.4})};
  for(const [i,sg,len] of yi){const R=at(i,sg*(RW+4)),T=at(i+3,sg*(RW+3-len)),dx=T.x-R.x,dz=T.z-R.z,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;
-  track(line(R.x-ux*14,R.z-uz*14,T.x+ux*3,T.z+uz*3,3));
+  spur(i,sg,(len+1)/3);
   const m=new THREE.Mesh(carGeo('box',cols[i%4],L),vm);m.position.set((R.x+T.x)/2,H((R.x+T.x)/2,(R.z+T.z)/2)+.05,(R.z+T.z)/2);m.rotation.y=Math.atan2(ux,uz);m.castShadow=S.q>0;world.add(m);
   for(let d=0;d<=L;d+=1.2)solids.push({x:R.x+ux*d,z:R.z+uz*d,r:1.7});
   const lo=RW+3-len-1.8,a=sg>0?lo:-(RW+3),b=sg>0?RW+3:-lo;TR.yb.push({i,a,b,o:sg>0?(-RW+1.5+a-2.5)/2:(b+2.5+RW-1.5)/2})}
+ if(TR.coal)for(const o of[-3.4,3.4])streetRails(at,i0,i1,o);
  for(let k=0;k<Lr;k+=8)EX.push({x:ax+D.x*k,z:az+D.z*k,r:6});
  world.add(inst(box(2.6,.16,.34),mL(0x4a3a2c),ties),inst(box(.14,.2,1),mL(0x8a8e94,{metalness:.6,roughness:.4}),rails));
  // the train: cars spaced along the line, front first
