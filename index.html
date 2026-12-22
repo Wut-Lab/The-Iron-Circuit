@@ -487,7 +487,7 @@ const TRACKS=[
 // yard = parked cars angled across the road [x, z, side, metres blocked from the edge]
 {id:'yard',name:'Coalgate Junction',sc:[208,243],mine:1,road:'asphalt',pave:'slab',off:'dirt',sky:0xa8aeb4,gc:0x54504a,amp:1.5,can:0,deco:'bldg',rail:[[-330,40],[330,40]],yard:[[20,218,1,9],[-50,218,-1,9],[-120,212,1,9]],
  depot:[0,-14,112,52],
- coal:{pit:[-236,212,.5,1.25],belts:[[92,190],[-125,-225]],heaps:[[-40,170,34,7],[-20,256,60,8],[-262,60,26,5],[-170,10,26,5],[-262,-110,24,5],[90,-150,30,6],[255,-60,26,5],[165,130,28,5]]},
+ coal:{tips:[[-108,106,60,43,46,.25,1],[126,-92,36,27,21,-.4],[-126,-92,24,19,12.5,.6]],pit:[-236,212,.5,1.25],belts:[[92,190],[-125,-225]],heaps:[[-40,170,34,7],[-20,256,60,8],[-262,60,26,5],[-170,10,26,5],[-262,-110,24,5],[90,-150,30,6],[255,-60,26,5],[165,130,28,5]]},
  env:{horizon:{type:'skyline',c:0x4a4e58,h:60},scatter:[{k:'warehouse',n:14,min:24,max:30,cl:0,t:[0xb8a890,0x9aa4ac,0xa86a50,0xc8c0a8]},{k:'cratepile',n:50,min:10,max:120,cl:10,t:[0xffffff,0xc8c0b0]},
   {k:'wreck',n:24,min:10,max:120,cl:6,t:[0xffffff,0x9aa0a8,0xc89070]},{k:'lamp',n:40,min:9,max:10.5,cl:0,t:[0xffffff]},{k:'rubble',n:70,min:10,max:160,cl:10,t:[0xffffff,0xd0c8c0]},
   {k:'tuft',n:160,min:9,max:200,cl:18,sp:12,t:[0xa0a070,0xb8b088]},{k:'bldg',n:40,min:60,max:300,cl:6,t:[0xffffff,0xd8c8b8,0xb8c0c8]},{k:'pallet',n:40,min:10,max:120,cl:10,t:[0xffffff]},{k:'barrels',n:40,min:10,max:140,cl:10,t:[0xffffff,0xc8c0b0]},{k:'cone',n:30,min:9.5,max:12,cl:0,t:[0xffffff]}],
@@ -543,7 +543,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps])q[0]=-q[0];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -2311,12 +2311,12 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
    TR.blk keeps each blocked lateral range [a,b] and the open-lane centre o for the AI. */
 /* ---------- coal works (TRACKS[].coal) ----------
    heaps: [x, z, spread, count] coal dumps; belts: [x, z] a tipple beside the road, its conveyor crossing overhead to a stockpile
-   on the other side; pit: [x, z, rotation, scale] the headframe and winding house. Everything stains the ground around it with soot. */
+   on the other side; tips: [x, z, half-length, half-width, height, rotation, hoist] slag hills; pit: [x, z, rotation, scale] the headframe and winding house. Everything stains the ground around it with soot. */
 const COALC=[0x0e0e10,0x151518,0x1d1d22],BELT={h:9.5,rise:6,v:5,n:46,off:21};
 let COAL=null;
 // how sooty the ground is at (x, z), 0..1
 function sootAt(x,z){let s=0;for(const [a,b,r] of TR.soot)s=Math.max(s,1-Math.hypot(x-a,z-b)/r);return clamp(s*1.6,0,1)}
-function sootSpots(){const C=TR.coal;TR.soot=[...C.heaps.map(h=>[h[0],h[1],h[2]+26]),...C.belts.map(b=>[b[0],b[1],55]),[C.pit[0],C.pit[1],60]]}
+function sootSpots(){const C=TR.coal;TR.soot=[...C.heaps.map(h=>[h[0],h[1],h[2]+26]),...C.belts.map(b=>[b[0],b[1],55]),[C.pit[0],C.pit[1],60],...C.tips.map(t=>[t[0],t[1],t[2]+30])]}
 // square beam between two points [x,y,z]
 function beam(a,b,w,c){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),g=box(w,w,d.length()+w*.5).toNonIndexed();
  g.applyMatrix4(new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize()),new THREE.Vector3(1,1,1)));return part(g,c)}
@@ -2363,7 +2363,30 @@ function beltGeo(D){const g=[],st=0x5c6670,dk1=0x3a4046,y=z=>BELT.h+BELT.rise*(z
  for(let k=0;k<6;k++)for(const s of[-1,1])g.push(part(box(.14,9,.14),0x5c3c30,-4.5+k*1.8,10,z+s*5.05),part(box(.14,9,.14),0x5c3c30,s*5.05,10,z-4.5+k*1.8));
  for(const x of[-2.7,2.7])for(const s of[-1,1])g.push(part(box(.2,1.3,1.3),0xe0b468,s*5.1,12,z+x));
  return merge(g)}
-function coalWorks(at){const C=TR.coal,vm=mL(0xffffff,{vertexColors:true}),cm=coalMat(),L=[[],[],[]],free=(x,z,r)=>distAt(x,z)>RW+4+r&&!(TR.scS&&segD(x,z,...TR.scS)<r+9)&&!(TR.rl&&railD(x,z)<r+5)&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+r*.8)**2);
+// slag hill: a faceted ridge with gullies down its flanks, the same slag as the mine tunnel's heap. With a hoist, an inclined
+// tramway climbs to a tipping frame on the summit
+function slagHill([x,z,rx,rz,h,rot,hoist]){const R=Math.round(7+h/6),A=Math.round(30+h*.6),c=Math.cos(rot),q=Math.sin(rot),W=(u,v)=>({x:x+u*c+v*q,z:z-u*q+v*c}),sd=Math.round(h*3),g=new THREE.Group(),v=[],cl=[],
+  P=(i,j)=>{j%=A;const a=j/A*TAU,f=i/R,gl=fbm(j/A,.5,9,1,sd,3)-.5,n=i&&i<R?th(i,j,sd)-.5:0,k=f*(1+gl*.45*f)*(1+.05*n),u=Math.cos(a)*rx*k,w=Math.sin(a)*rz*k,p=W(u,w),ridge=1-.16*(.5+.5*Math.cos(u/rx*5+sd))*(1-f);
+   return[u,H(p.x,p.z)+(i==R?-.6:h*(1-f**1.3)**1.05*ridge*(1+.12*n+gl*.35*f)),w]},
+  tri=(a,b,d,s)=>{v.push(...a,...b,...d);tc.set(SL[Math.floor(s*3)]);for(let i=0;i<3;i++)cl.push(tc.r,tc.g,tc.b)};
+ for(let i=0;i<R;i++)for(let j=0;j<A;j++){tri(P(i,j),P(i+1,j+1),P(i+1,j),th(i,j,sd+1));if(i)tri(P(i,j),P(i,j+1),P(i+1,j+1),th(i,j,sd+2))}
+ const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(v,3));G2.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));G2.computeVertexNormals();
+ const m=new THREE.Mesh(G2,mL(0xffffff,{vertexColors:true,roughness:1,metalness:0}));m.castShadow=m.receiveShadow=S.q>0;g.add(m);g.position.set(x,0,z);g.rotation.y=rot;world.add(g);
+ if(hoist){const st=0x6e4a38,y0=H(x,z),top=P(0,0)[1]+3.5,b=[],E=rx+7,
+   // surface height along the climb, eased over neighbouring rings so the tramway rides just above the slope
+   F=u=>{let y=0;for(const d of[-.12,-.06,0,.06,.12]){const k=clamp((Math.max(u,0)/rx+d)*R,0,R),i=Math.min(R-1,Math.floor(k));y+=lerp(P(i,0)[1],P(i+1,0)[1],k-i)/5}return Math.max(y,y0-.4)},
+   Q=(t,o=0,e=0)=>{const u=lerp(E,-2,t);return[u,F(u)+1.4+2.1*Math.min(1,t*5)+e,o]},NS=26;
+  for(const o of[-1.1,1.1]){for(let k=0;k<NS;k++)b.push(beam(Q(k/NS,o),Q((k+1)/NS,o),.45,st),beam(Q(k/NS,o*.7,.45),Q((k+1)/NS,o*.7,.45),.14,0x9a9ea2));
+   for(let t=.06;t<1;t+=.105){const p=Q(t,o);b.push(beam([p[0],p[1]-5.5,o*1.5],p,.34,st))}}
+  for(let t=0;t<=1;t+=.035)b.push(beam(Q(t,-1.3,.2),Q(t,1.3,.2),.2,0x5a4028));
+  for(const o of[-1.6,1.6])b.push(beam([-2,top-5,o],[-2,top+4.5,o],.4,st),beam([-6,top-6,o],[-2,top+4,o],.3,st));b.push(beam([-2,top+4.3,-1.8],[-2,top+4.3,1.8],.4,st));
+  for(const t of[.3,.72]){const p=Q(t,0,1.5),n=Q(t+.03),l=Q(t-.03),a=Math.atan2(n[1]-l[1],l[0]-n[0]);b.push(part(box(3,1.5,1.8).rotateZ(-a),0x4a4e52,...p),part(DO(.95),0x1c1c20,p[0],p[1]+.75,0))}
+  b.push(part(box(6,4,5),0x7d4a38,E+3,y0+1.8,0),part(box(6.8,.4,5.8),0x3a3434,E+3,y0+4,0));const k=new THREE.Mesh(merge(b),mL(0xffffff,{vertexColors:true}));k.castShadow=S.q>0;g.add(k);const p=W(E+3,0);solids.push({...p,r:3.4});EX.push({...p,r:7})}
+ // solid round the foot; scenery keeps off the whole hill
+ const sr2=rz*.22;for(let j=0,n=Math.ceil(TAU*rx*.78/(sr2*1.3));j<n;j++){const a=j/n*TAU;solids.push({...W(Math.cos(a)*rx*.74,Math.sin(a)*rz*.74),r:sr2})}
+ for(const f of[0,.45,.85])for(let j=0;j<(f?12:1);j++){const a=j/12*TAU;EX.push({...W(Math.cos(a)*rx*f,Math.sin(a)*rz*f),r:rz*.4})}}
+function coalWorks(at){for(const t of TR.coal.tips)slagHill(t);
+ const C=TR.coal,vm=mL(0xffffff,{vertexColors:true}),cm=coalMat(),L=[[],[],[]],free=(x,z,r)=>distAt(x,z)>RW+4+r&&!(TR.scS&&segD(x,z,...TR.scS)<r+9)&&!(TR.rl&&railD(x,z)<r+5)&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+r*.8)**2);
  const heap=(x,z,r,h,k)=>{L[k%3].push({x,y:H(x,z)-.2,z,sx:r,sy:h,sz:r,r:k});solids.push({x,z,r:r*.86})};
  COAL={wheels:[],belts:[],t:0};
  // headframe
@@ -2409,7 +2432,7 @@ function streetRails(at,i0,i1,o){const E=9,end=Math.sign(o)*(RW+5),P=[];
    The shortcut runs through a slag heap in a timber-framed tunnel. MINE: half-width and height of the bore, portal spacing from the
    road, and the heap's size at the portals and in the middle. BORE holds the built tunnel for the camera (null = none). */
 const MINE={hw:5,h:7.2,clear:RW+6.5,w0:8.5,w1:25,h0:14,h1:19,step:3};
-let BORE=null;
+let BORE=null;const SL=[0x1c1b1c,0x262324,0x342e2b];   // slag shades, shared with the slag hills
 // ceiling height above (x, z), or Infinity in the open
 function roofAt(x,z,m=0){if(!BORE)return Infinity;const X=x-BORE.a.x,Z=z-BORE.a.z,s=X*BORE.dx+Z*BORE.dz,o=X*BORE.dz-Z*BORE.dx;return s>BORE.s0-m&&s<BORE.s1+m&&Math.abs(o)<MINE.hw+1?H(x,z)+MINE.h:Infinity}
 function mineTunnel(){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),dx=(b.x-a.x)/L,dz=(b.z-a.z)/L,P=(s,o)=>({x:a.x+dx*s+dz*o,z:a.z+dz*s-dx*o}),
@@ -2422,7 +2445,6 @@ function mineTunnel(){const [a,b]=TR.scS,L=Math.hypot(b.x-a.x,b.z-a.z),dx=(b.x-a
   // outer skin: a rough half-dome of slag, plain at the portals so their faces fit
   skin=(k,j)=>{const s=St[k],u=k/M,e=Math.sin(u*Math.PI)**.7,c=Math.cos(j/A*Math.PI),sg=c<0?-1:1,w=Math.min(room(s,sg),lerp(MINE.w0+2.5,MINE.w1,e)),n=k&&k<M&&j&&j<A?1+.16*(th(k,j,71)-.5):1,o=c*w*n;
    return[o,j==0||j==A?gy(s,o)-.5:gy(s,0)+lerp(MINE.h0,MINE.h1,e*(.75+.25*Math.sin(u*7+1)))*(1-Math.abs(c)**1.35)**.92*n,s]};
- const SL=[0x1c1b1c,0x262324,0x342e2b];
  for(let k=0;k<M;k++)for(let j=0;j<A;j++)quad(skin(k,j),skin(k,j+1),skin(k+1,j+1),skin(k+1,j),SL[Math.floor(th(k,j,72)*3)]);
  // portal faces: slag between the skin and the square bore
  const bore=(s,j)=>{const t=j/A*Math.PI,c=Math.cos(t),q=Math.sin(t),f=Math.min(MINE.hw/Math.max(Math.abs(c),1e-6),MINE.h/Math.max(q,1e-6));return[c*f,gy(s,0)+(j%A?q*f:-.5),s]};
