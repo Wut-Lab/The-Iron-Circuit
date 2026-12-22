@@ -526,7 +526,7 @@ const TRACKS=[
 // back down the interleaved arm (the point mirror of the climb) and a hairpin onto the start; 3rd pt value = elevation.
 // cyber = neon city build (cyberCity); gates = single torii over the road, senbon = a row of torii, alley = facades walled in close,
 // hang = [pt, side] billboards hung over the road from a tower
-{id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13.2,wide:[12,14,1.5],badge:12.6,
+{id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13.2,wide:[12,14,1.5],badge:12.6,shrine:[12.6,1],
  leap:{p:[[17.8,13,47.9,5],[23,21,47.6,7],[30,30,47.3,7],[40,26,45.8,6],[52,12,43.6,5.5],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[13.1,13.75,1],[17.8,18.8,1]]},
  gates:[2.5,6,9.6,19.5,24.4,28.6],senbon:[[15.5,17.6]],hang:[[3.2,1],[8,-1],[11,1],[18.7,-1],[26,1],[29.4,-1]],alley:[[1.3,2.2],[20.5,22.4],[27.2,28.2]],
  env:{horizon:{type:'skyline',c:0x1c0c34,h:130},scatter:[{k:'sakura',n:120,min:11,max:70,cl:16,sp:12,t:[0xffffff,0xfff0f4]},{k:'lamp',n:46,min:10.4,max:11.2,cl:0,t:[0xffffff]},
@@ -541,7 +541,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -1485,19 +1485,16 @@ function mkPatch(p){const g=patchGeo(p),wet=p.t=='water'||p.t=='puddle',m=new TH
 // road badge (TR.badge): the track's emblem painted across the centre line, which breaks around it
 const BDG={r:6.5};
 function badgeTex(id){return cvTex('bdg'+id,512,512,(c,S)=>{c.save();c.translate(S/2,S/2);const R=S*.42;
- // sakura stencil: five notched petals, pale at the heart fading to pink, a dark centre with stamens; overspray halo from a soft shadow
+ // sakura stencil in road-marking paint: five notched petals, the centre and stamens left as bare road
  const pet=new Path2D();pet.moveTo(0,-R*.12);pet.bezierCurveTo(R*.42,-R*.3,R*.5,-R*.78,R*.17,-R*.98);pet.lineTo(0,-R*.84);pet.lineTo(-R*.17,-R*.98);pet.bezierCurveTo(-R*.5,-R*.78,-R*.42,-R*.3,0,-R*.12);
- const gr=c.createRadialGradient(0,0,R*.08,0,0,R);gr.addColorStop(0,'#fbe8f0');gr.addColorStop(.5,'#f4a6c8');gr.addColorStop(1,'#e2559c');
- c.shadowColor='rgba(226,85,156,.8)';c.shadowBlur=S*.025;c.fillStyle=gr;for(let k=0;k<5;k++){c.save();c.rotate(k*TAU/5);c.fill(pet);c.restore()}
- c.shadowBlur=S*.012;c.shadowColor='rgba(90,16,56,.8)';c.fillStyle='#5a1038';c.beginPath();c.arc(0,0,R*.15,0,TAU);c.fill();c.shadowBlur=0;c.strokeStyle='#f6d070';c.lineWidth=S*.007;
- for(let k=0;k<10;k++){const a=k*TAU/10+.3,x=Math.cos(a),y=Math.sin(a);c.beginPath();c.moveTo(x*R*.1,y*R*.1);c.lineTo(x*R*.28,y*R*.28);c.stroke();c.fillStyle='#f6d070';c.beginPath();c.arc(x*R*.28,y*R*.28,S*.008,0,TAU);c.fill()}
+ c.fillStyle='#d7d7df';for(let k=0;k<5;k++){c.save();c.rotate(k*TAU/5);c.fill(pet);c.restore()}
+ c.globalCompositeOperation='destination-out';c.beginPath();c.arc(0,0,R*.16,0,TAU);c.fill();c.lineWidth=S*.012;
+ for(let k=0;k<5;k++){const a=k*TAU/5-Math.PI/2,x=Math.cos(a),y=Math.sin(a);c.beginPath();c.moveTo(x*R*.16,y*R*.16);c.lineTo(x*R*.4,y*R*.4);c.stroke();c.beginPath();c.arc(x*R*.43,y*R*.43,S*.016,0,TAU);c.fill()}
  c.restore();
- // spray finish: patchy coverage, grain, speckled overspray at thin edges, a scatter of loose droplets, tyre-worn streaks
+ // faded: paint worn thin and patchy, with fine grain where the road shows through
  const im=c.getImageData(0,0,S,S),d=im.data;
- for(let j=0;j<S;j++)for(let i=0;i<S;i++){const q=(j*S+i)*4,a=d[q+3];if(!a)continue;const u=i/S,v=j/S,bl=fbm(u,v,6,6,41,3),g=th(i,j,7),wr=fbm(u,v,2,24,53,2);
-  let k=(.6+.5*bl)*(.82+.18*g)*(wr>.62?.55:1);if(a<235)k*=g<a/255?1.1:.15;d[q+3]=clamp(a*k,0,235)}
- for(let n=0;n<1400;n++){const a=th(n,1,9)*TAU,r=S*(.08+.4*Math.sqrt(th(n,2,9))),x=S/2+Math.cos(a)*r|0,y=S/2+Math.sin(a)*r|0,q=(y*S+x)*4;if(d[q+3]>40||x<1||y<1||x>S-2||y>S-2)continue;
-  for(const o of[0,4,S*4])if(d[q+o+3]<60){d[q+o]=226;d[q+o+1]=110;d[q+o+2]=170;d[q+o+3]=150}}
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const q=(j*S+i)*4,a=d[q+3];if(!a)continue;const u=i/S,v=j/S,f=fbm(u,v,5,5,41,3),g=th(i,j,7);
+  d[q+3]=a*clamp(.42+.5*f,.2,.8)*(g<.12?.35:1)}
  c.putImageData(im,0,0)})}
 // road badge: centred on a gap in the centre dash pattern (5 m period) so the dashes stop and resume evenly; the dashes inside the
 // dash-free stretch are drawn as quads (clipped to it, matching the road texture) except those within reach of the badge
@@ -1511,8 +1508,19 @@ function roadBadge(bz){const L=[0];for(let i=1;i<=N;i++)L.push(L[i-1]+Math.hypot
   const m=new THREE.Mesh(g,mL(0xd7d7df,{side:THREE.DoubleSide,roughness:.75,polygonOffset:true,polygonOffsetFactor:-3}));m.receiveShadow=true;world.add(m)}
  const s=pt(c),D=BDG.r*2,g=new THREE.PlaneGeometry(D,D,12,12).rotateX(-Math.PI/2).rotateY(s.a+Math.PI),pa=g.attributes.position;
  for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.17);g.computeVertexNormals();
- const t=badgeTex(TR.id),m=new THREE.Mesh(g,mL(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.12,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));
+ const t=badgeTex(TR.id),m=new THREE.Mesh(g,mL(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.08,roughness:.8,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));
  m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
+// roadside shrine (TR.shrine = [sample, side]): a small hokora on a stone plinth behind a red torii, flanked by stone lanterns,
+// standing just outside the guard wall and facing the road
+function roadShrine(at){const [i,sd]=TR.shrine,s=SM[i],p=at(i,sd*(RW+(TR.guard||2)+3.2)),y=H(p.x,p.z),g=new THREE.Group(),st=0x8a8680,red=0xc8342a,ink=0x24222c;
+ const geo=[part(box(4.6,.5,3),st,0,.25,0),part(box(3.4,.3,2.2),0x9a968e,0,.65,-.2),part(box(1.4,1.1,1.1),0x6a3a22,0,1.35,-.4),part(box(1.5,.12,1.2),0x4a2818,0,.86,-.4),
+   part(CO(1.25,.7,4).rotateY(Math.PI/4),ink,0,2.25,-.4),part(box(.12,.5,.12),0xd8b040,0,2.7,-.4),part(box(.9,.7,.06),0x3a2014,0,1.3,.18),
+   part(box(.18,2.1,.18),red,-.8,1.55,1.1),part(box(.18,2.1,.18),red,.8,1.55,1.1),part(box(2.3,.16,.26),ink,0,2.66,1.1),part(box(2,.14,.2),red,0,2.5,1.1),part(box(1.8,.12,.12),red,0,2.2,1.1)];
+ for(const x of[-1.85,1.85])geo.push(part(box(.6,.25,.6),st,x,.62,.6),part(C7(.13,.16,.8,6),st,x,1.15,.6),part(box(.56,.1,.56),st,x,1.6,.6),part(CO(.46,.34,4).rotateY(Math.PI/4),st,x,2.02,.6),part(box(.12,.14,.12),st,x,2.24,.6));
+ g.add(new THREE.Mesh(merge(geo),mL(0xffffff,{vertexColors:true,roughness:.9})));
+ const lm=new THREE.MeshBasicMaterial({color:0xffc070});for(const x of[-1.85,1.85]){const l=new THREE.Mesh(box(.4,.32,.4),lm);l.position.set(x,1.81,.6);g.add(l)}
+ g.traverse(o=>{o.castShadow=o.receiveShadow=S.q>0});g.position.set(p.x,y-.05,p.z);g.rotation.y=Math.atan2(-sd*s.nx,-sd*s.nz);world.add(g);
+ EX.push({x:p.x,z:p.z,r:4.5});solids.push({x:p.x,z:p.z,r:2.6})}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
  world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
@@ -1585,6 +1593,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.rail)railWorks(at);
  if(TR.hb)harborWorks(at);
  if(TR.leap)leapDeck();   // before the scenery so nothing is placed on the deck
+ if(TR.shrine)roadShrine(at);
  buildEnv(at);
  const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
  for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});const sx=rnd(.5,1.4),sz=rnd(.5,1.4);rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx,sy:rnd(.4,1),sz,r:rnd(0,3)});solids.push({x:p.x,z:p.z,r:Math.max(sx,sz)*.85})}
@@ -1618,7 +1627,7 @@ function ptF(){const L=TR.pts.length,pi=TR.pts.map(p=>{let b=0,bd=1e12;SM.forEac
  return v=>{const k=Math.floor(v),a=pi[k%L],b=pi[(k+1)%L];return Math.round(a+((b-a+N)%N)*(v-k))%N}}
 // pu:1 tracks give feature positions in control-point units (3.5 = halfway from pt 3 to pt 4); 3rd pt value = elevation
 function prepTrack(at){const rng=(a,b,f)=>{for(let i=a;;i=(i+1)%N){f(i);if(i==b)break}};
- if(TR.pu&&!TR.cv){const f=ptF();if(TR.badge!=null)TR.badge=f(TR.badge);
+ if(TR.pu&&!TR.cv){const f=ptF();if(TR.badge!=null)TR.badge=f(TR.badge);if(TR.shrine)TR.shrine[0]=f(TR.shrine[0]);
   TR.ramps=TR.ramps.map(f);TR.rocks=TR.rocks.map(f);if(TR.gates)TR.gates=TR.gates.map(f);if(TR.hang)TR.hang=TR.hang.map(h=>[f(h[0]),h[1]]);if(TR.fold!=null)TR.fold=f(TR.fold);if(TR.leap)TR.leap.g=TR.leap.g.map(g=>[f(g[0]),f(g[1]),g[2]]);TR.patch=TR.patch.map(p=>[f(p[0]),...p.slice(1)]);for(const k of['span','cover','cl','senbon','alley'])if(TR[k])TR[k]=TR[k].map(r=>[f(r[0]),f(r[1]),...r.slice(2)]);
   if(TR.sc)TR.sc=TR.sc.map(f);for(const l of TR.env.landmarks)l.i=f(l.i);TR.cv=1}
  TR.el=TR.gz=null;CV=null;SEA=null;FLG=null;CLD=[];TR.seaL=TR.sea;WND.f=WND.t=WND.a=0;if(TR.pts[0].length<3)return;
