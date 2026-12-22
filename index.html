@@ -527,9 +527,12 @@ const TRACKS=[
 // double spiral: a flat outer half-turn (start/finish), a climb of one and a half turns anticlockwise to an S-bend summit, then
 // back down the interleaved arm (the point mirror of the climb) and a hairpin onto the start; 3rd pt value = elevation.
 // cyber = neon city build (cyberCity); gates = single torii over the road, senbon = a row of torii, alley = facades walled in close,
-// hang = [pt, side] billboards hung over the road from a tower
+// hang = [pt, side] billboards hung over the road from a tower; sq = [kind, pt, offset] speed / slow squares on the road,
+// leap.sq = [kind, metres along the roof, offset] squares on the rooftop
 {id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13,wide:[12,14,1.5],badge:12.6,shrine:[12.6,1],
- leap:{p:[[19.6,-5,46.8,5],[20.4,13,46.8,5.8],[22.6,28,46.8,7.8],[30,36,46.6,8],[42,30.5,45.5,6.8],[52,13,43.6,5.8],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[12.9,13.75,1],[17.8,18.8,1]]},
+ leap:{p:[[19.6,-5,46.8,5],[20.4,13,46.8,5.8],[22.6,28,46.8,7.8],[30,36,46.6,8],[42,30.5,45.5,6.8],[52,13,43.6,5.8],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[12.9,13.75,1],[17.8,18.8,1]],
+  sq:[['slow',27,-2.9],['slow',27,2.9],['slow',35,-3],['slow',35,3],['slow',43,-3],['slow',43,3],['fast',62,-2.8],['fast',62,2.8]]},
+ sq:[13.35,13.55,13.75].flatMap(p=>[-5.4,0,5.4].map(o=>['slow',p,o])),
  gates:[2.5,6,9.6,19.5,24.4,28.6],senbon:[[15.5,17.6]],hang:[[3.2,1],[8,-1],[11,1],[18.7,-1],[26,1],[29.4,-1]],alley:[[1.3,2.2],[20.5,22.4],[27.2,28.2]],
  env:{horizon:{type:'skyline',c:0x1c0c34,h:130},scatter:[{k:'sakura',n:120,min:11,max:70,cl:16,sp:12,t:[0xffffff,0xfff0f4]},{k:'lamp',n:46,min:10.4,max:11.2,cl:0,t:[0xffffff]},
   {k:'cratepile',n:24,min:10,max:60,cl:6,t:[0xffffff,0xb8a8d0]},{k:'barrels',n:20,min:10,max:60,cl:6,t:[0xffffff,0xc0b0e0]}],
@@ -543,7 +546,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2]);m.leap.sq?.forEach(q=>q[2]=-q[2])}m.sq?.forEach(q=>q[2]=-q[2]);if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -877,6 +880,8 @@ const SFX={
  hiss:{l:[['n',1.3,5200,'highpass',.3,2800]]},
  pick:{l:[['t',600,1300,.12,.22,'square'],['t',900,1800,.12,.14,'square',.08]]},
  nitro:{l:[['n',.8,700,'bandpass',.45,4200,1.2],['t',200,620,.6,.15,'sawtooth']]},
+ sqFast:{l:[['t',420,1250,.28,.13,'sawtooth'],['n',.3,900,'bandpass',.22,3600,1.2]]},
+ sqSlow:{l:[['t',420,110,.4,.15,'sawtooth'],['n',.25,900,'lowpass',.15,250,1]]},
  nitroEnd:{l:[['n',.5,3000,'bandpass',.25,450,1.2]]},
  emp:{l:[['t',1200,80,.6,.25,'sawtooth'],['t',60,1400,.5,.1,'square',.05]],rv:.4},
  gear:{l:[['t',95,55,.12,.38,'square'],['n',.08,520,'lowpass',.35]],ui:1},
@@ -1367,6 +1372,28 @@ const inGap=(i,sd)=>TR.leap.g.some(([a,b,sg])=>(i-a+N)%N<=(b-a+N)%N&&sd*sg>0),ga
 // wall point: o metres across sample i, y metres above the road surface at the wall's centre line
 function gwPt(i,o,y){const s=SM[i],k=wk(i),c=Math.sign(o)*(RW+TR.guard)*k;o*=k;return[s.x+s.nx*o,H(s.x+s.nx*c,s.z+s.nz*c)+y,s.z+s.nz*o]}
 
+// speed and slow squares: glowing road panels that give a tank driving over them a short boost or a short drag. t = seconds the effect
+// lasts after leaving the square, v / a = top speed and acceleration factors meanwhile. The latest square wins.
+const SQR={size:4.8,lift:.2,fast:{t:1.1,v:1.35,a:2.4},slow:{t:.8,v:.55,a:.7}};
+let SQS=null; // {l: [{k, x, z, c, s}], m: {kind: material}} for the current track
+const squareTex=k=>cvTex('sq'+k,256,256,(c,S)=>{const fast=k=='fast',m=30,w=S-2*m,g=c.createLinearGradient(0,S-m,0,m),[a,b,e]=fast?['#0018c8','#0040ff','#ffc400']:['#5a10c8','#8a1cff','#ff2840'];
+ g.addColorStop(0,a);g.addColorStop(1,b);c.shadowColor=e;c.shadowBlur=28;c.fillStyle=e;c.fillRect(m,m,w,w);c.fillRect(m,m,w,w);c.shadowBlur=0;c.fillStyle=g;c.fillRect(m+15,m+15,w-30,w-30);
+ if(fast){c.lineWidth=17;c.lineJoin='miter';c.strokeStyle='#ffffff';for(const y of[78,122,166]){c.beginPath();c.moveTo(76,y+32);c.lineTo(S/2,y-8);c.lineTo(S-76,y+32);c.stroke()}}
+ else{c.fillStyle=e;for(const y of[68,103,138,173])c.fillRect(m+28,y,w-56,15)}});
+function roadSquares(at){const L=[...(TR.sq||[]).map(([k,i,o])=>({k,...at(i,o),h:SM[i].a})),...(TR.leap?.sq||[]).map(([k,m,o])=>{const p=dkPt(m,o),q=dkPt(m+1,o);return{k,x:p.x,z:p.z,h:Math.atan2(q.x-p.x,q.z-p.z)}})];
+ SQS=null;if(!L.length)return;SQS={l:L.map(q=>({...q,c:Math.cos(q.h),s:Math.sin(q.h)})),m:{}};
+ for(const k of['fast','slow']){const v=[],uv=[],ix=[],n=6,D=SQR.size*256/196;   // the texture has a margin for the glow around the panel
+  for(const q of SQS.l){if(q.k!=k)continue;const b=v.length/3;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const a=(i/n-.5)*D,f=(j/n-.5)*D,x=q.x-q.c*a+q.s*f,z=q.z+q.s*a+q.c*f;v.push(x,H(x,z)+SQR.lift,z);uv.push(i/n,j/n);
+   if(i<n&&j<n){const p=b+j*(n+1)+i;ix.push(p,p+n+1,p+1,p+1,p+n+1,p+n+2)}}}
+  if(!v.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
+  world.add(new THREE.Mesh(g,SQS.m[k]=new THREE.MeshBasicMaterial({map:squareTex(k),transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6})))}}
+// gentle pulse; the speed squares beat faster
+function squareGlow(){for(const k in SQS.m)SQS.m[k].color.setScalar(.86+.14*Math.sin(AT*(k=='fast'?9:4)))}
+// a tank on the ground over a square takes its effect; t.sq = the active effect, t.sqt = seconds left
+function squareHit(t,dt){if(t.sqt>0)t.sqt-=dt;if(t.air||t.dead>0)return;const r=SQR.size/2+.3;let on=null;
+ for(const q of SQS.l){const dx=t.x-q.x,dz=t.z-q.z;if(Math.abs(dx*q.c-dz*q.s)<r&&Math.abs(dx*q.s+dz*q.c)<r){on=q;break}}
+ if(on){if(t.sqOn!=on&&t.pi>=0)sfx(on.k=='fast'?'sqFast':'sqSlow',t.x,t.z);t.sq=SQR[on.k];t.sqt=t.sq.t}t.sqOn=on}
+
 // rooftop leap (TR.leap): a raised deck beside the summit, reached by jumping the fold ramp at an angle through the breach
 // once the guard wall is down. p = [x, z, deck height, half-width] control points; the deck is a smooth strip sampled every ~1.5 m.
 // Its end gets a kicker (a second fallen board) that throws tanks back over the second breach onto the descent.
@@ -1392,7 +1419,7 @@ function leapDeck(){const L=TR.leap,n=L.p.length,cv=new THREE.CatmullRomCurve3(L
   band(Q.map(p=>E(p,o(p),.55)),Q.map(p=>E(p,o(p)+sg*.3,.55)),sk,0);band(Q.map(p=>E(p,o(p),.55)),Q.map(p=>E(p,o(p))),sk,0);
   band(Q.map(p=>E(p,o(p),.57)),Q.map(p=>E(p,o(p)+sg*.3,.57)),ne[0],0);band(P.map(p=>E(p,o(p)+sg*.32,.1)),P.map(p=>E(p,o(p)+sg*.32,.4)),ne[1],0);band(P.map(p=>E(p,o(p)-sg*.7,.03)),P.map(p=>E(p,o(p)-sg*1,.03)),ne[1],0)}
  const bk=(p,d)=>({...p,x:p.x-p.tx*d,z:p.z-p.tz*d});   // chevrons down the roof pointing the way
- for(let k=4;k<K-8;k+=5){const p=P[k],w=p.hw*.5;for(const sg of[-1,1])band([E(p,0,.03),E(bk(p,2.2),sg*w,.03)],[E(bk(p,.9),0,.03),E(bk(p,3.1),sg*w,.03)],ne[0],0)}
+ for(let k=4;k<K-8;k+=5){const p=P[k],w=p.hw*.5;if(L.sq?.some(q=>Math.abs(q[1]-p.s)<SQR.size))continue;for(const sg of[-1,1])band([E(p,0,.03),E(bk(p,2.2),sg*w,.03)],[E(bk(p,.9),0,.03),E(bk(p,3.1),sg*w,.03)],ne[0],0)}
  for(const p of[P[0],P[K]])band([E(p,-p.hw),E(p,p.hw)],[gnd(E(p,-p.hw)),gnd(E(p,p.hw))],sk)}
 // deck point s metres along the strip, o metres across (+ = right of travel)
 function dkPt(s,o=0){const D=TR.dk,k=clamp(Math.floor(s/D.ds),0,D.P.length-2),a=D.P[k],b=D.P[k+1],f=(s-a.s)/D.ds,x=lerp(a.x,b.x,f),z=lerp(a.z,b.z,f);return{x:x+a.tz*o,z:z-a.tx*o,y:lerp(a.y,b.y,f)}}
@@ -1636,6 +1663,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.wall)speedwayWalls(at);
  if(TR.guard)guardWalls();
  if(TR.fold!=null)foldBoards();
+ roadSquares(at);
  fallenTrees(at);
  if(TR.bridge!=null){const s=SM[TR.bridge],m=new THREE.Mesh(box(RW*2+1,.6,14),mL(0xffffff,{map:woodTex()}));m.position.set(s.x,H(s.x,s.z)+.35,s.z);m.rotation.y=s.a;world.add(m);bridge={m,down:false,y:m.position.y}}
  // last pass: crates and pickup boxes placed early never sit inside a wall or a solid placed after them (rails, parked cars, props)
@@ -1654,7 +1682,7 @@ function ptF(){const L=TR.pts.length,pi=TR.pts.map(p=>{let b=0,bd=1e12;SM.forEac
 // pu:1 tracks give feature positions in control-point units (3.5 = halfway from pt 3 to pt 4); 3rd pt value = elevation
 function prepTrack(at){const rng=(a,b,f)=>{for(let i=a;;i=(i+1)%N){f(i);if(i==b)break}};
  if(TR.pu&&!TR.cv){const f=ptF();if(TR.badge!=null)TR.badge=f(TR.badge);if(TR.shrine)TR.shrine[0]=f(TR.shrine[0]);
-  TR.ramps=TR.ramps.map(f);TR.rocks=TR.rocks.map(f);if(TR.gates)TR.gates=TR.gates.map(f);if(TR.hang)TR.hang=TR.hang.map(h=>[f(h[0]),h[1]]);if(TR.fold!=null)TR.fold=f(TR.fold);if(TR.leap)TR.leap.g=TR.leap.g.map(g=>[f(g[0]),f(g[1]),g[2]]);TR.patch=TR.patch.map(p=>[f(p[0]),...p.slice(1)]);for(const k of['span','cover','cl','senbon','alley'])if(TR[k])TR[k]=TR[k].map(r=>[f(r[0]),f(r[1]),...r.slice(2)]);
+  TR.ramps=TR.ramps.map(f);TR.rocks=TR.rocks.map(f);if(TR.gates)TR.gates=TR.gates.map(f);if(TR.hang)TR.hang=TR.hang.map(h=>[f(h[0]),h[1]]);if(TR.fold!=null)TR.fold=f(TR.fold);if(TR.leap)TR.leap.g=TR.leap.g.map(g=>[f(g[0]),f(g[1]),g[2]]);TR.patch=TR.patch.map(p=>[f(p[0]),...p.slice(1)]);if(TR.sq)TR.sq=TR.sq.map(q=>[q[0],f(q[1]),q[2]]);for(const k of['span','cover','cl','senbon','alley'])if(TR[k])TR[k]=TR[k].map(r=>[f(r[0]),f(r[1]),...r.slice(2)]);
   if(TR.sc)TR.sc=TR.sc.map(f);for(const l of TR.env.landmarks)l.i=f(l.i);TR.cv=1}
  TR.el=TR.gz=null;CV=null;SEA=null;FLG=null;CLD=[];TR.seaL=TR.sea;WND.f=WND.t=WND.a=0;if(TR.pts[0].length<3)return;
  // lateral slopes per side: meet the neighbouring leg (switchbacks) or use outward/inward defaults and cliff ranges
@@ -1973,7 +2001,7 @@ function muzzleRing(x,y,z,dx,dz){for(let i=0;i<10;i++){const a=i/10*TAU;emit(x,y
 function newTank(ci,o){const st={...TANKS[ci]},v=makeTank(ci,o.col,o.decal,o.lo?mkOpt(o.lo):o.u?{pt:ptOf(o.u)}:{});
  if(o.up)applyUp(st,upOf(o.lo||LO(TANKS[ci].id)));else if(o.u)applyUp(st,o.u);
  const t={ci,st,...v,name:o.name,ai:o.ai||null,pi:o.pi??-1,x:0,z:0,y:0,vy:0,h:0,vx:0,vz:0,tw:0,pitch:0,roll:0,hp:st.arm,hitT:-99,draft:0,zn:{trk:1,eng:1,tur:1},heat:0,over:0,rel:0,item:null,
-  nitro:0,shield:0,emp:0,dead:0,lap:0,cp:7,idx:0,score:0,fin:0,ft:0,lapS:0,best:Infinity,shots:0,hits:0,kills:0,last:null,inp:{th:0,st:0,aim:null,ar:0,fire:0,item:0},ww:0,air:0,md:0,surf:'asphalt',pts:0};
+  nitro:0,shield:0,emp:0,dead:0,lap:0,cp:7,idx:0,score:0,fin:0,ft:0,lapS:0,best:Infinity,sq:null,sqt:0,sqOn:null,shots:0,hits:0,kills:0,last:null,inp:{th:0,st:0,aim:null,ar:0,fire:0,item:0},ww:0,air:0,md:0,surf:'asphalt',pts:0};
  scene.add(t.g);return t}
 
 /* ---------- race ---------- */
@@ -2141,11 +2169,11 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  const rb=G.cfg.rb&&t.ai&&t.pi<0&&G.hum.length?(()=>{const p=clamp((Math.max(...G.hum.map(h=>h.score))-t.score)/RBD.span,-1,1);return 1+p*(p>0?RBD.up:RBD.dn)})():1;
  if(st.rgn&&t.hp<st.arm&&G.t-t.hitT>4)t.hp=Math.min(st.arm,t.hp+st.arm*st.rgn*dt);
  const sb=st.slp?st.slp*draft(t,dt):0;
- const vmax=st.spd*(1+sb)*S0.s*(.55+.45*t.zn.eng)*(t.over>0?.6:1)*(t.nitro>0?1.45:1)*(t.ai&&t.pi<0?t.ai.d.sm:1)*rb;
+ const vmax=st.spd*(1+sb)*S0.s*(.55+.45*t.zn.eng)*(t.over>0?.6:1)*(t.nitro>0?1.45:1)*(t.sqt>0?t.sq.v:1)*(t.ai&&t.pi<0?t.ai.d.sm:1)*rb;
  const fx=Math.sin(t.h),fz=Math.cos(t.h);let sF=t.vx*fx+t.vz*fz;
  if(!t.air){
   const tr=st.turn*(1-.42*Math.min(1,Math.abs(sF)/st.spd))*(.5+.5*t.zn.trk)*(t.pi>=0?S.sens:1);t.h+=I.st*tr*dt*(sF<-1?-1:1);
-  const acc=st.acc*(1+sb)*(t.nitro>0?1.8:1)*(t.tug?HK.drag:1)*(.6+.4*t.zn.eng)*S0.s;
+  const acc=st.acc*(1+sb)*(t.nitro>0?1.8:1)*(t.sqt>0?t.sq.a:1)*(t.tug?HK.drag:1)*(.6+.4*t.zn.eng)*S0.s;
   if(I.th>0)sF+=I.th*acc*dt*(sF<0?2:1);else if(I.th<0)sF+=I.th*acc*dt*(sF>0?2.2:.6);else sF-=Math.sign(sF)*Math.min(Math.abs(sF),6*dt);
   if(sF>vmax)sF=lerp(sF,vmax,2.5*dt);if(sF<-vmax*.45)sF=-vmax*.45;
   const nfx=Math.sin(t.h),nfz=Math.cos(t.h),lx=t.vx-fx*(t.vx*fx+t.vz*fz),lz=t.vz-fz*(t.vx*fx+t.vz*fz),gk=Math.min(1,S0.g*(st.grip||1)*(st.hg||1)*(TR.bk?1+3*Math.abs(TR.bk[t.idx]):1)*9*dt);
@@ -2154,6 +2182,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  const ox=t.x,oz=t.z;t.x+=t.vx*dt;t.z+=t.vz*dt;t.x=clamp(t.x,-300,300);t.z=clamp(t.z,-300,300);
  if(TR.wall||TR.guard)wallHit(t);
  if(TR.dk)deckHit(t);
+ if(SQS)squareHit(t,dt);
  if(TR.hb)quayHit(t);
  let gh=H(t.x,t.z);if(TR.el&&gh-t.y>2.2&&distAt(t.x,t.z)>RW+1){t.x=ox;t.z=oz;t.vx*=-.25;t.vz*=-.25;gh=H(t.x,t.z)}
  if(t.y>gh+.08+(TR.el&&!t.air?Math.max(0,-t.vy)*dt*1.5:0)){t.vy-=28*dt;t.y+=t.vy*dt;t.air=1;if(t.y<=gh){if(t.vy<-12){G.shake(t,.5);sfx('land',t.x,t.z);emit(t.x,gh+.5,t.z,10,{c:dustC(sf),v:5,l:.8,s:2})}t.y=gh;t.vy=0;t.air=0}}
@@ -2179,6 +2208,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  // marks & dust
  const sp=Math.hypot(t.vx,t.vz);t.md+=sp*dt;if(!st.hov&&!t.air&&sp>3&&t.md>1.2){t.md=0;const rx=Math.cos(t.h),rz=-Math.sin(t.h),o=st.sz[0]/2+.2;mark(t.x+rx*o,gh,t.z+rz*o,t.h);mark(t.x-rx*o,gh,t.z-rz*o,t.h)}
  if(!st.hov&&!t.air&&sp>8&&Math.random()<.5)emit(t.x-fx*st.sz[2]/2,gh+.6,t.z-fz*st.sz[2]/2,1,{c:dustC(sf),v:1.5,up:1.5,l:1.2,s:1.6,gr:2,a:.5});
+ if(t.sqt>0)emit(t.x-fx*st.sz[2]/2,t.y+.6,t.z-fz*st.sz[2]/2,1,{c:t.sq==SQR.fast?0xffd21c:0xa030ff,v:1,l:.4,s:.7});
  if(t.nitro>0)emit(t.x-fx*st.sz[2]/2,t.y+1.2,t.z-fz*st.sz[2]/2,2,{c:0x66ccff,v:1,l:.4,s:.8});
  if(t.zn.eng<.5&&Math.random()<.2)emit(t.x,t.y+1.6,t.z,1,{c:0x333333,v:.5,up:3,l:1.5,s:1.4,gr:3,a:.5});
  // progress
@@ -2215,7 +2245,7 @@ function wallHit(t){const ii=idxAt(t.x,t.z),s=SM[ii],sd=(t.x-s.x)*s.nx+(t.z-s.z)
  const g=Math.sign(sd),vn=(t.vx*s.nx+t.vz*s.nz)*g;t.x-=s.nx*g*(Math.abs(sd)-lim);t.z-=s.nz*g*(Math.abs(sd)-lim);
  if(vn>0){t.vx-=s.nx*g*vn*1.3;t.vz-=s.nz*g*vn*1.3;t.vx*=.97;t.vz*=.97;if(vn>4)sfx('scrape',t.x,t.z);if(vn>9&&G.t>1){damage(t,vn*.6,null,-s.nx*g,-s.nz*g);sfx('crash',t.x,t.z)}
   if(Math.random()<.5)emit(t.x+s.nx*g*1.5,t.y+.8,t.z+s.nz*g*1.5,2,{c:0xffcc66,v:3,l:.25,s:.5})}}
-function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.wo=0;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;if(t.ai)t.ai.inLp=t.ai.lpS=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
+function respawn(t){const i=t.cp*50,s=SM[i];t.idx=i;t.wo=0;t.x=s.x+rnd(-2,2)*s.nx;t.z=s.z+rnd(-2,2)*s.nz;t.y=H(t.x,t.z);t.h=s.a;t.tw=s.a;t.vx=t.vz=t.vy=0;t.hp=t.st.arm;t.zn={trk:1,eng:1,tur:1};t.shield=2;t.heat=0;t.over=0;t.chg=0;t.dead=0;t.sqt=0;if(t.ai)t.ai.inLp=t.ai.lpS=0;t.g.visible=true;t.mat.color.set(t.mat.userData.c)}
 function fire(t,home){const st=t.st,s=shells.find(s=>!s.on);if(!s)return;s.fb=0;const dx=Math.sin(t.tw),dz=Math.cos(t.tw),o=st.bl+st.sz[2]*.15;
  Object.assign(s,{on:1,x:t.x+dx*o,z:t.z+dz*o,vx:dx*st.sp,vz:dz*st.sp,o:t,life:st.rng/st.sp,dmg:st.dmg,trav:0,home,close:st.close,rail:!!st.chg});const my=t.y+st.sz[1]+1+(st.hov||0);s.m.visible=true;t.shots++;
  emit(s.x,my,s.z,6,{c:st.chg?0x9ff0ff:0xffc060,v:3,l:.25,s:1.2});emit(s.x,my,s.z,4,{c:0x777777,v:1.5,l:1,s:1.5,gr:2,a:.5});t.V.rc=1;if(st.fix!=1)muzzleRing(s.x,my,s.z,dx,dz);sfx(st.chg?'rail':'f_'+st.id,t.x,t.z);G.shake(t,st.fix==1?.05:SHK.fire)}
@@ -2314,7 +2344,7 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
- ambStep(dt);aniStep(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(RUNA)runStep(dt);if(HARB)harborStep(dt);
+ ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(RUNA)runStep(dt);if(HARB)harborStep(dt);
  stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);stepBolts(dt);cpStep(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
