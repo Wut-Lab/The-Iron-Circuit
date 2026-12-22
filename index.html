@@ -2069,6 +2069,17 @@ function aiLeap(t,a,dt){const D=TR.dk,F=TR.fold,s=SM[F],sg=TR.leap.g[0][2],m=(F-
  // on the road: hold the far side, then turn hard across the flared board straight at the deck
  const x=(t.x-s.x)*s.tx+(t.z-s.z)*s.tz;if(x<-LPX){const j=(t.idx+Math.round(16/TR.sp))%N,r=SM[j],o=-sg*5*wk(F);a.lp={x:r.x+r.nx*o,z:r.z+r.nz*o};return 1}
  const e=dkPt(8);a.lp={x:e.x,z:e.z};return 1}
+// AI recovery: seconds at a standstill before backing off, reversing time, time spent finding a way round afterwards, and seconds
+// without headway before the tank is set back on the road
+const UNSTK={wait:1.2,rev:.9,det:1.5,reset:7},PROBE={len:14,ang:[0,.3,.6,.9,1.2,1.6,2.1]};
+// off the road or stuck: the turn (radians from the hull) closest to want that has open ground ahead, so the tank follows a
+// barrier to its end instead of driving at the road through it (not used between continuous walls, which have no way round)
+function aiProbe(t,want){const near=[],hw=t.st.sz[2]*.4+.2,a=t.ai;for(const L of[solids,obst])for(const o of L){const dx=o.x-t.x,dz=o.z-t.z,m=PROBE.len+o.r;if(Math.abs(dx)<m&&Math.abs(dz)<m)near.push([dx,dz,o.r+hw])}
+ let best=want,bs=-1e9;for(const o of PROBE.ang)for(const sg of o?[-1,1]:[1]){const h=t.h+want+o*sg,s=Math.sin(h),c=Math.cos(h);let L=PROBE.len;
+  for(const [dx,dz,rr] of near){const f=dx*s+dz*c,l=Math.abs(dx*c-dz*s);if(f>0&&l<rr)L=Math.min(L,Math.max(0,f-Math.sqrt(rr*rr-l*l)))}
+  const w=L-o*3.5-(o&&a.side&&sg!=a.side?2.5:0);if(w>bs){bs=w;best=wrapA(want+o*sg);t.ai.pick=o?sg:0}}
+ a.side=a.pick;return best}
+function aiReset(t){const s=SM[t.idx];Object.assign(t,{x:s.x,z:s.z,y:H(s.x,s.z),h:s.a,tw:s.a,vx:0,vz:0,vy:0,wo:0});Object.assign(t.ai,{at:null,idle:0,stuck:0,rev:0,det:0,side:0,inSc:0,inLp:0,lpS:0})}
 function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(t.fin){a.useSc=0}
  let look=TR.el?Math.max(3,Math.round((12+Math.abs(sF)*.8)/TR.sp)):Math.floor(7+Math.abs(sF)*.35);if(TR.el){const ok=l=>{const q=SM[(t.idx+l)%N];return distAt((t.x+q.x)/2,(t.z+q.z)/2)<RW+3};while(look>4&&!ok(look))look-=2;if(distAt(t.x,t.z)>RW+3.5&&!(TR.scS&&segD(t.x,t.z,...TR.scS)<6)&&!a.inLp){a.off=(a.off||0)+dt;if(a.off>3){a.off=0;respawn(t);return}}else a.off=0}
@@ -2080,13 +2091,18 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
   if(k<L){tx=A.x+ux*k+uz*lo;tz=A.z+uz*k-ux*lo}else{tx=e.x+SM[sb].tx*(k-L+4);tz=e.z+SM[sb].tz*(k-L+4)}if(d<6||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
  if(TR.dk&&TR.fb?.done&&a.useSc&&!t.fin&&aiLeap(t,a,dt))({x:tx,z:tz}=a.lp);
  if(a.pers=='opportunist'&&!t.item&&!a.inSc&&!a.inLp){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
- const diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h),I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc&&!a.inLp?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
+ let diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h);if(!TR.wall&&!TR.guard&&!a.inSc&&!a.inLp&&(distAt(t.x,t.z)>RW+1||a.stuck>.3||a.det>0))diff=aiProbe(t,diff);else a.side=0;
+ const I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc&&!a.inLp?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
  const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*(1-clamp(c*a.d.bk,0,.55))*(t.fin?.6:1);
  I.th=sF<vt?1:sF>vt+4?-.6:.2;if(Math.abs(diff)>1.3)I.th=.35;if(a.inLp)I.th=a.lpS||t.air||sF<34?1:-.5;
  a.wait=0;for(const c of TR.stops){const g=(c.i-t.idx+N)%N;if(c.warn&&g>1&&g<c.r){a.wait=1;I.th=sF>.5?-1:0}}
  // stuck
- if(Math.abs(sF)<2&&G.t>1&&!a.wait){a.stuck+=dt;if(a.stuck>1.8){a.rev=1.1;a.stuck=0}}else a.stuck=0;
- if(a.rev>0){a.rev-=dt;I.th=-1;I.st=-I.st}
+ if(Math.abs(sF)<2&&G.t>1&&!a.wait){a.stuck+=dt;if(a.stuck>UNSTK.wait){a.rev=UNSTK.rev;a.stuck=0;a.det=UNSTK.rev+UNSTK.det}}else a.stuck=0;
+ if(a.rev>0){a.rev-=dt;I.th=-1;if(sF<-1)I.st=-I.st}
+ if(a.det>0)a.det-=dt;
+ // no headway along the track for a while: put it back on the road where it is (a jump back means a respawn, so the clock restarts)
+ {const g=(t.idx-(a.at??t.idx)+N)%N;if(a.at==null||a.wait||t.fin||G.t<1||g>=3&&g<N-10){a.at=t.idx;a.idle=0}
+  else if((a.idle+=dt)>UNSTK.reset){aiReset(t);return}}
  // combat (reaction-limited)
  a.tm-=dt;if(a.tm<=0){a.tm=a.d.re;a.tgt=null;if(t.fin||G.t<4)return;let best=1e9;
   const leader=[...G.tanks].sort((p,q)=>q.score-p.score)[0];
