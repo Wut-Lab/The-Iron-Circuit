@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>The Iron Circuit</title>
-<meta name="claude:search" content="The Iron Circuit is a 3D tank racing game played in the browser. Race one of seven tanks (tracked, hover or the turretless Jack Rabbit) around speedway, desert, snow, city, jungle, mountain, coast, forest, rail yard, night harbor, volcano and street hairpin circuits, shoot rivals, grab pickups and upgrade your tank in the garage. Modes include quick race, a rivals campaign, four themed championship cups, time trial with a ghost, combat race and two-player split screen, like a kart racer with tanks.">
+<meta name="claude:search" content="The Iron Circuit is a 3D tank racing game played in the browser. Race one of seven tanks (tracked, hover or the turretless Jack Rabbit) around speedway, desert, snow, city, jungle, mountain, coast, forest, rail yard, night harbor, volcano, street hairpin and neon sakura city circuits, shoot rivals, grab pickups and upgrade your tank in the garage. Modes include quick race, a rivals campaign, five themed championship cups, time trial with a ghost, combat race and two-player split screen, like a kart racer with tanks.">
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#15171a;--pn:#1e2124;--rs:#2a2e31;--ln:#3c4246;--ink:#e6e2d6;--mut:#a3a69a;--y:#f2b31b;--t:#8fae5a;--red:#e7766a;--od:#4b5320;--rv:#5b6266;--d:'Black Ops One','Impact',system-ui,sans-serif;--b:'Oswald','Arial Narrow',system-ui,sans-serif;--m:'Oswald','Arial Narrow',ui-monospace,monospace;--hz:repeating-linear-gradient(-45deg,var(--y) 0 10px,#15171a 10px 20px)}
@@ -376,7 +376,7 @@ const TANKS=[
 // per-tank loadout defaults; dm = decal mask (0 native, 1 hull, 2 turret, 3 both); dc/p2 null = native colors
 const PAINTS=['#c9a227','#5b6b3a','#8c2f1f','#2f4f6f','#d8d4c8','#222222','#d2691e','#6b3fa0'],TRIMS=['#e9e6dc','#222222','#c9a227','#8c2f1f','#3f8fd2','#5b6b3a','#7fe8ff'],
 FIN=[{n:'Standard',r:.78,m:.18},{n:'Matte',r:.95,m:.04},{n:'Gloss',r:.3,m:.12},{n:'Metallic',r:.38,m:.72}],
-DECALS={none:'None',stripe:'Stripe',band:'Band',star:'Emblem',chev:'Chevrons',check:'Checker',tiger:'Tiger stripes',laurel:'Laurel',peak:'Summit peaks',pine:'Pine crest',cog:'Iron cog'},DNAT={stripe:1,chev:1,band:2,star:2,check:2,tiger:1,laurel:2,peak:2,pine:2,cog:2},
+DECALS={none:'None',stripe:'Stripe',band:'Band',star:'Emblem',chev:'Chevrons',check:'Checker',tiger:'Tiger stripes',laurel:'Laurel',peak:'Summit peaks',pine:'Pine crest',cog:'Iron cog',sakura:'Sakura blossom'},DNAT={stripe:1,chev:1,band:2,star:2,check:2,tiger:1,laurel:2,peak:2,pine:2,cog:2,sakura:1},
 // shop cosmetics: k own-key, t loadout field, v value, $ price
 COS=[{k:'p:#4a4f55',n:'Gunmetal paint',t:'p',v:'#4a4f55',$:300},{k:'p:#1f6b5e',n:'Deep teal paint',t:'p',v:'#1f6b5e',$:300},{k:'p:#b0263a',n:'Crimson paint',t:'p',v:'#b0263a',$:350},{k:'p:#f0f0ec',n:'Arctic white paint',t:'p',v:'#f0f0ec',$:350},
  {k:'f:2',n:'Gloss finish',t:'fin',v:2,$:400},{k:'f:3',n:'Metallic finish',t:'fin',v:3,$:800},{k:'p:#ff5fb0',n:'Polka Party paint',d:'Fun paint job: bubblegum pink with big white polka dots',t:'p',v:'#ff5fb0',$:1200},{k:'p:#5a3cd8',n:'Rainbow Rally paint',d:'Fun paint job: bold diagonal rainbow stripes',t:'p',v:'#5a3cd8',$:1500},
@@ -569,7 +569,7 @@ RANKS=[['Recruit',0],['Private',500],['Corporal',1200],['Sergeant',2200],['Lieut
 rankBonus=i=>125+i*125,
 MEDAL=['','Bronze','Silver','Gold','Platinum'],MCOL=['','#c07a3e','#c9ccd0','#f2b31b','#9fe3ff'],MMODES={quick:'Quick race',combat:'Combat race',champ:'Championship',trial:'Time trial'},
 // time trial: platinum = about the best hard-AI lap; other tiers are this multiple of it
-TPAR={oval:53,desert:71,snow:95,city:71,jungle:77,gale:101,coast:57,forest:77,yard:78,harbor:84,grid:54,caldera:67,spire:100},TTIER=[0,1.45,1.25,1.1,1],
+TPAR={oval:53,desert:71,snow:95,city:71,jungle:77,gale:101,coast:57,forest:77,yard:78,harbor:84,grid:54,caldera:67,spire:88},TTIER=[0,1.45,1.25,1.1,1],
 // championship cups: 3 races each on fixed layouts r = [[track id, mirrored?]]; trophies per cup and difficulty;
 // $ / u = one-time first-win bonus and exclusive cosmetics (every cup awards its own paint and decal)
 // ico = emblem glyph (see cupIco); d = briefing shown on the cup picker
@@ -580,14 +580,17 @@ CUPS=[{id:'sun',n:'Sunscorch Cup',ico:'sun',col:'#f0923a',$:1500,u:['p:#b5562a',
  {id:'wild',n:'Wildwood Cup',ico:'pine',col:'#5cb85c',$:4000,u:['p:#c8ccd0','d:pine'],r:[['jungle'],['forest'],['jungle',1]],
   d:'A war of attrition under the canopy, where mud, rain and fallen timber choke the racing line. Expect wildlife on the road and rivals lurking in the trees. Only veteran crews come out the other side.'},
  {id:'ind',n:'Industry Cup',ico:'gear',col:'#e0b83a',$:5500,u:['p:#3d4248','d:cog'],r:[['yard'],['city',1],['harbor']],
-  d:'A grinding campaign through rail lines, factory streets and floodlit docks. Heavy machinery keeps its own schedule, so timing counts as much as speed. The final leg is fought after dark.'}],
+  d:'A grinding campaign through rail lines, factory streets and floodlit docks. Heavy machinery keeps its own schedule, so timing counts as much as speed. The final leg is fought after dark.'},
+ {id:'neon',n:'Neon Cup',ico:'bloom',col:'#ff5fb8',$:7000,u:['p:#d8409a','d:sakura'],r:[['grid'],['spire'],['spire',1]],
+  d:'A night campaign under the city lights. Crews tear through the Gridline hairpins, then climb the Sakura Spire twice, once each way round. On the second lap the summit billboards come down, and the boldest crews leap for the rooftops.'}],
 // reward-only cosmetics (never sold): w = how it is earned; r = rank index; m(c) = medal milestone test
 UNL=[{k:'p:#b89b6a',n:'Desert tan paint',t:'p',v:'#b89b6a',r:1},{k:'d:tiger',n:'Tiger stripe decal',t:'d',v:'tiger',r:2},{k:'p:#2b2f3a',n:'Night ops paint',t:'p',v:'#2b2f3a',r:3},
  {k:'p:#4b5320',n:'Olive drab paint',t:'p',v:'#4b5320',r:4},{k:'p:#e8720c',n:'Hazard orange paint',t:'p',v:'#e8720c',r:5},{k:'p:#1d2c4a',n:'Navy paint',t:'p',v:'#1d2c4a',r:6},
  {k:'p:#b08d57',n:'Brass paint',t:'p',v:'#b08d57',r:7},{k:'p:#7a0f12',n:'Command crimson paint',t:'p',v:'#7a0f12',r:8},
  {k:'p:#8c5a2b',n:'Bronze paint',t:'p',v:'#8c5a2b',w:'Earn 5 medals',m:c=>c.n>=5},{k:'p:#d4af37',n:'Gold leaf paint',t:'p',v:'#d4af37',w:'Earn 3 gold medals',m:c=>c.g>=3},
  {k:'p:#a9d6e5',n:'Ice platinum paint',t:'p',v:'#a9d6e5',w:'Earn a platinum medal',m:c=>c.p>=1},
- {k:'p:#b5562a',n:'Sunscorch copper paint',t:'p',v:'#b5562a',w:'Win the Sunscorch Cup'},{k:'d:laurel',n:'Laurel decal',t:'d',v:'laurel',w:'Win the Sunscorch Cup'},{k:'p:#1f7a3a',n:'Victory green paint',t:'p',v:'#1f7a3a',w:'Win the Summit Cup'},{k:'d:peak',n:'Summit peaks decal',t:'d',v:'peak',w:'Win the Summit Cup'},{k:'p:#c8ccd0',n:'Champion chrome paint',t:'p',v:'#c8ccd0',w:'Win the Wildwood Cup'},{k:'d:pine',n:'Pine crest decal',t:'d',v:'pine',w:'Win the Wildwood Cup'},{k:'p:#3d4248',n:'Gunmetal paint',t:'p',v:'#3d4248',w:'Win the Industry Cup'},{k:'d:cog',n:'Iron cog decal',t:'d',v:'cog',w:'Win the Industry Cup'}];
+ {k:'p:#b5562a',n:'Sunscorch copper paint',t:'p',v:'#b5562a',w:'Win the Sunscorch Cup'},{k:'d:laurel',n:'Laurel decal',t:'d',v:'laurel',w:'Win the Sunscorch Cup'},{k:'p:#1f7a3a',n:'Victory green paint',t:'p',v:'#1f7a3a',w:'Win the Summit Cup'},{k:'d:peak',n:'Summit peaks decal',t:'d',v:'peak',w:'Win the Summit Cup'},{k:'p:#c8ccd0',n:'Champion chrome paint',t:'p',v:'#c8ccd0',w:'Win the Wildwood Cup'},{k:'d:pine',n:'Pine crest decal',t:'d',v:'pine',w:'Win the Wildwood Cup'},{k:'p:#3d4248',n:'Gunmetal paint',t:'p',v:'#3d4248',w:'Win the Industry Cup'},{k:'d:cog',n:'Iron cog decal',t:'d',v:'cog',w:'Win the Industry Cup'},
+ {k:'p:#d8409a',n:'Neon sakura paint',t:'p',v:'#d8409a',w:'Win the Neon Cup'},{k:'d:sakura',n:'Sakura blossom decal',t:'d',v:'sakura',w:'Win the Neon Cup'}];
 for(const u of UNL)if(u.r)u.w='Reach the rank of '+RANKS[u.r][0];
 /* ---------- rivals: a ladder of named drivers, each met in a grudge race on their home circuit ----------
    tk = tank id, p / d = their paint and decal (the paint is the prize), home = track id, di = difficulty, b = boost (extra
@@ -624,7 +627,8 @@ for(const c of CUPS)if(S.cupPaid.includes(c.id))for(const k of c.u)S.own.include
 const CICO={sun:'<circle r="7.5"/><path d="M-1.6-17h3.2v6h-3.2zM-1.6 11h3.2v6h-3.2zM-17-1.6h6v3.2h-6zM11-1.6h6v3.2h-6z"/>'+[45,135,225,315].map(a=>`<path d="M-1.6-17h3.2v6h-3.2z" transform="rotate(${a})"/>`).join(''),
  peak:'<path d="M-19 13L-6-12 1 1 6-6 19 13Z"/><path d="M-6-12l4.2 8.4-2.6-1.6-1.6 2.4-1.8-2.6-2.4 1.6Z" fill="#e8ecef"/>',
  pine:'<path d="M0-19L9-7H4l8 9H5l9 10H-14l9-10h-7l8-9h-5Z"/><path d="M-2.2 12h4.4v6h-4.4z"/>',
- gear:'<path fill-rule="evenodd" d="M-12 0a12 12 0 1 0 24 0a12 12 0 1 0-24 0ZM-4.8 0a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0-9.6 0Z"/>'+[0,45,90,135,180,225,270,315].map(a=>`<path d="M-3.2-18h6.4v7h-6.4z" transform="rotate(${a})"/>`).join('')};
+ gear:'<path fill-rule="evenodd" d="M-12 0a12 12 0 1 0 24 0a12 12 0 1 0-24 0ZM-4.8 0a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0-9.6 0Z"/>'+[0,45,90,135,180,225,270,315].map(a=>`<path d="M-3.2-18h6.4v7h-6.4z" transform="rotate(${a})"/>`).join(''),
+ bloom:[0,72,144,216,288].map(a=>`<ellipse cy="-9.5" rx="6.2" ry="8.5" transform="rotate(${a})"/>`).join('')+'<circle r="4" fill="#1c201c"/><circle r="1.8"/>'};
 const RIV=[[0,-26],[22.5,-13],[22.5,13],[0,26],[-22.5,13],[-22.5,-13]].map(([x,y])=>`<circle cx=${x} cy=${y} r=1.6 fill="#7b8286"/>`).join('');
 const cupIco=(c,sz)=>`<svg class=emb-svg width=${sz} height=${sz} viewBox="-32 -32 64 64" aria-hidden=true><path d="M0-30L26-15V15L0 30-26 15V-15Z" fill="#2c312c" stroke="${c.col}" stroke-width="3"/><path d="M0-24L21-12V12L0 24-21 12V-12Z" fill="#1c201c" stroke="#5b6266" stroke-width="1" stroke-dasharray="3 2"/>${RIV}<g fill="${c.col}">${CICO[c.ico]}</g><path d="M-22-4.5H22M-22 6H22" stroke="#1c201c" stroke-width="1.6"/></svg>`;
 const cupOf=id=>CUPS.find(c=>c.id==id),cupTrack=R=>TRACKS.findIndex(t=>t.id==R[0]),cupName=R=>TRACKS[cupTrack(R)].name+(R[1]?' (Mirror)':'');
@@ -1688,12 +1692,14 @@ function tkBelt(cir,w){const pts=[];for(const c of cir)for(let i=0;i<20;i++){con
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
  return G}
 // laurel wreath: two open arcs and a center bar, flat on a deck at height y
-// cup decals, flat on a deck like the laurel and pointing forward: twin peaks, a stacked pine, a toothed cog
+// cup decals, flat on a deck like the laurel and pointing forward: twin peaks, a stacked pine, a toothed cog, a five-petal blossom
 const tri=r=>new THREE.CircleGeometry(r,3).rotateZ(-Math.PI/2),
  peakD=(B,c,y,z,k)=>{B.a(tri(.21*k),'w',c,-.06*k,y,z,-Math.PI/2);B.a(tri(.14*k),'w',c,.15*k,y,z-.035*k,-Math.PI/2)},
  pineD=(B,c,y,z,k)=>{for(const [r,dz] of[[.24,-.12],[.19,.04],[.14,.18]])B.a(tri(r*k),'w',c,0,y,z+dz*k,-Math.PI/2);B.a(box(.06*k,.02,.12*k),'w',c,0,y,z-.3*k)},
  cogD=(B,c,y,z,k)=>{B.a(new THREE.RingGeometry(.1*k,.2*k,14),'w',c,0,y,z,-Math.PI/2);for(let i=0;i<8;i++){const a=i/8*TAU;B.a(box(.08*k,.02,.09*k),'w',c,Math.sin(a)*.23*k,y,z+Math.cos(a)*.23*k,0,a,0)}},
- CUPD={peak:peakD,pine:pineD,cog:cogD};
+ // blossom: on the hull (k = 1) it sits on the front deck beside the gun; on a turret (k < 1) it sits beside the hatch
+ sakD=(B,c,y,z,k)=>{for(let i=0;i<5;i++){const a=i/5*TAU;B.a(new THREE.CircleGeometry(.14*k,12),'w',c,(Math.sin(a)*.19+(k<1?-.44:.62))*k,y,z+(Math.cos(a)*.19+(k<1?-.12:.95))*k,-Math.PI/2)}},
+ CUPD={peak:peakD,pine:pineD,cog:cogD,sakura:sakD};
 const laurel=(B,c,y,z,k)=>{for(const a of[.6,-.4])B.a(new THREE.RingGeometry(.2*k,.27*k,10,1,a*Math.PI,.8*Math.PI),'w',c,0,y,z,-Math.PI/2);B.a(box(.05*k,.02,.2*k),'w',c,0,y,z)};
 function tkGeo(ci,decal,tc,num,o={}){const k=[ci,decal,tc,num,S.q,o.p2,o.dm,o.dc,o.pt].join();if(TKC[k])return TKC[k];
  const st=TANKS[ci],LK=TKLOOK[st.id],HV=LK.hov,[w,h,l]=st.sz,fw=LK.bike?.5:.72,by=HV?.08:.55,q=S.q,sg=[6,8,12][q],xs=w/2+.2,top=by+h*1.03,C=(a,b,hh,n=sg)=>new THREE.CylinderGeometry(a,b,hh,n),D=q>0,B=tkPL(),T=tkPL(),BR=tkPL(),dk=0x3a3b36,W=0xe9e6dc,tcol=o.p2?new THREE.Color(o.p2):new THREE.Color(tc).offsetHSL(0,.1,.18),dm=o.dm??(DNAT[decal]||0),dH=dm&1,dT=dm&2,DC=o.dc?new THREE.Color(o.dc).getHex():0;
