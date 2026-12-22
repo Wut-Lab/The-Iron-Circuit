@@ -132,6 +132,11 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 .tip b{display:block;margin-bottom:4px;font:400 12px var(--d);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
 .emb.on+.tip,.emb:focus-visible+.tip{opacity:1;visibility:visible;transform:none}@media(hover:hover){.emb:hover+.tip{opacity:1;visibility:visible;transform:none}}
 @media(max-width:480px){.tip{right:8px;top:auto;bottom:calc(100% - 8px);width:calc(100% - 16px)}}
+.tclsR{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}.tclsR>span{font:600 12px var(--b);text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}.tclsR small{color:var(--mut);font-size:13px}
+.tclsR em{font-style:normal;font-size:18px}.tclsR em.up{color:#7fd49a}.tclsR em.dn{color:var(--red)}
+.tcls{display:inline-flex;align-items:stretch;border:2px solid var(--tc);border-radius:2px;background:rgba(0,0,0,.35);line-height:1;vertical-align:middle}
+.tcls b{display:grid;place-items:center;min-width:34px;padding:4px 7px;background:var(--tc);color:#15130a;font:400 22px var(--d)}.tcls i{display:grid;place-items:center;padding:0 9px;font:500 17px var(--b);font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+#stTag .tcls{margin-top:8px}
 .cup small{display:block;color:var(--mut)}.cup h3 .aiT{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font:700 11px/1.6 var(--d);color:var(--bg,#111);background:var(--c)}.cup .tros{margin:6px 0;font-size:12px}.cup .row{margin-top:4px}.cupT{display:block;font:700 11px/1.6 var(--d);letter-spacing:.05em}.sw:disabled{opacity:.35;cursor:not-allowed;outline:1px dashed var(--mut);outline-offset:2px}
 #pause [hidden]{display:none}
 #settings.ig .ng,#settings:not(.ig) .og{display:none}
@@ -255,7 +260,7 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 <header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2 id="stTitle">Quick race</h2></header>
 <div class="bd">
 <div id="stInfo"></div>
-<div id="stTrack"><label>Track</label><div class="tcards" id="trk"></div></div>
+<div id="stCls"></div><div id="stTrack"><label>Track</label><div class="tcards" id="trk"></div></div>
 <label>Tank (player 1)</label><div class="row" id="tk1"></div>
 <div id="p2w"><label>Tank (player 2)</label><div class="row" id="tk2"></div></div>
 <div id="tkStats"></div>
@@ -433,7 +438,12 @@ function aiBuild(n,target,ci=null,used={}){const keys=UPG.map(x=>x.k),err=(c,u)=
  C.sort((a,b)=>a.e-b.e);const b=C[Math.floor(Math.random()*Math.min(AIB.pick,C.length))];
  for(let go=1;go;){go=0;for(const k in b.u)for(const dl of[-1,1]){const lv=b.u[k]+dl;if(lv<1||lv>5)continue;const u={...b.u,[k]:lv},r=err(b.ci,u);if(r.e<b.e){Object.assign(b,{u},r);go=1}}}
  used[b.ci]=(used[b.ci]||0)+1;return b}
-const trHTML=(ci,u,g)=>{const a=tankTR(ci,u),b=g?tankTR(ci,g):a;return`<p class=fit>Tech class: <b>${clsName(a)}</b>${b!=a?` → <b style="color:${b>a?'#7fd49a':'var(--red)'}">${clsName(b)}</b>`:''}</p>`};
+// tech-class badge: class letter on its colour plus the TR; trHTML = labelled badge (and upgrade preview) for stat panels,
+// myClsHTML = the player's current tank and class, shown above track picking and the rivals ladder
+const TCOL={C:'#8a9097',B:'#6fbf5a',A:'#4f9bdc',S:'#f2b31b','S+':'#e7466a'},
+ clsBadge=(tr,k=TCLS[clsOf(tr)].k)=>`<span class=tcls style="--tc:${TCOL[k]}"><b>${k}</b><i>${tr}</i></span>`,
+ trHTML=(ci,u,g)=>{const a=tankTR(ci,u),b=g?tankTR(ci,g):a;return`<div class=tclsR><span>Tech class</span>${clsBadge(a)}${b!=a?`<em class=${b>a?'up':'dn'}>→</em>${clsBadge(b)}`:''}</div>`},
+ myClsHTML=(ci,note='')=>`<div class=tclsR><span>Your tech class</span>${clsBadge(tankTR(ci,upOf(LO(TANKS[ci].id))))}<small>${TANKS[ci].name}${note}</small></div>`;
 let MT=0;function mToast(m){const e=$('#mt');e.textContent=m;e.classList.add('on');clearTimeout(MT);MT=setTimeout(()=>e.classList.remove('on'),2200)}
 const SK=[['Speed',s=>s.spd],['Accel',s=>s.acc],['Armor',s=>s.arm/(1-(s.dr||0))],['Handling',s=>s.turn*(s.grip||1)],['Firepower',s=>s.dmg/s.rel]];let SMX=null;
 function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(applyUp({...t},Object.fromEntries(UPG.map(x=>[x.k,5])))))));const a=applyUp({...TANKS[ci]},u),b=g&&applyUp({...TANKS[ci]},g);
@@ -3266,7 +3276,7 @@ $('#cupList').addEventListener('click',e=>{const m=e.target.closest('.emb');if(m
  if(a=='resume')launch(S.cupRun[id]);else if(a=='abandon'){delete S.cupRun[id];save();cupsRender();mToast(`${cupOf(id).n} abandoned`)}else{selCup=id;mode='champ';selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')}});
 // rivals ladder: beaten rivals show a rematch, the next one a challenge, the rest stay hidden
 function rvCfg(i){const v=RIVALS[i];return{mode:'rival',rv:i,track:TRACKS.findIndex(t=>t.id==v.home),mir:0,p:[tkIdx(S.lastTank)],laps:3,diff:v.di,ai:5,rb:true,seed:Math.floor(Math.random()*10)}}
-function rvRender(){$('#rvList').innerHTML=RIVALS.map((v,i)=>{const beat=i<S.rv,open=i==S.rv,tk=TANKS[tkIdx(v.tk)].name,tr=TRACKS.find(t=>t.id==v.home).name;
+function rvRender(){$('#rvList').innerHTML=myClsHTML(tkIdx(S.lastTank),' · rivals race one class above you')+RIVALS.map((v,i)=>{const beat=i<S.rv,open=i==S.rv,tk=TANKS[tkIdx(v.tk)].name,tr=TRACKS.find(t=>t.id==v.home).name;
  if(!beat&&!open)return`<div class="cup rv lk" style="--c:#555"><div class=ci><h3>${ico('lock')} Rival ${i+1}${i==RIVALS.length-1?' · Final boss':''}</h3><small>Beat ${RIVALS[i-1].n} to reveal</small></div></div>`;
  return`<div class="cup rv" style="--c:${v.p}"><span class=rvB style="background:${v.p}">${v.n[0]}</span><div class=ci><h3>${v.n} <small>“${v.t}”</small></h3><small>${tk} · ${tr} · ${DIFF[v.di].n}${v.b?' +'.repeat(v.b):''}${i==RIVALS.length-1?' · Final boss':''}</small>
   <p>${v.bio}</p><div class=row>${beat?`<span class=rvOk>✓ Defeated</span><button data-rv=${i}>Rematch</button>`:`<button class=pri data-rv=${i}>Challenge · ${cash(v.$)} + ${v.pn} paint</button>`}</div></div></div>`}).join('')+
@@ -3284,7 +3294,7 @@ function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race
  trkCards(tl,tk,m);
  opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
- $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}${trHTML(selTank[0],upOf(LO(t.id)))}`;
+ $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;$('#stCls').innerHTML=myClsHTML(selTank[0]);
  opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i);$('#btyW').style.display=m=='quick'?'':'none';opts('#bty',['Off','On'],S.bty?1:0,i=>{S.bty=i;save()});
  $('#stSum').textContent=setupSum(m)}
 // one-line recap of the current choices, shown beside the Start button
@@ -3387,7 +3397,7 @@ function stTank(dl,abs){if(abs!=null)ST.ci=abs;else{let c=ST.ci;do c=(c+dl+TANKS
 function stOpen(id){ST.menu=id;ST.ci=tkIdx(S.lastTank);ST.try=null;ST.sel=-1;ST.gh=null;ST.idle=9;ST.zoom=1;stRender();show2(id)}
 function stRender(){const ci=ST.ci,id=TANKS[ci].id,lk=!S.tanks.includes(id);stBuild();
  $('#stNames').innerHTML=TANKS.map((t,i)=>!stVis(t)?'':`<button class="opt ${i==ci?'sel':''}" data-ti=${i}>${S.tanks.includes(t.id)?'':t.$?'🛒 ':'🔒 '}${t.name}</button>`).join('');$('#stNames .sel')?.scrollIntoView?.({block:'nearest',inline:'center'});
- $('#stTag').innerHTML=`<b>${TANKS[ci].name}</b> <span>${TANKS[ci].d}</span>${lk?`<em>${TANKS[ci].$?'🛒':'🔒'} ${lockTxt(TANKS[ci])}</em>`:''}${id==S.lastTank?'<em class=ok>In use</em>':''}`;
+ $('#stTag').innerHTML=`<b>${TANKS[ci].name}</b> <span>${TANKS[ci].d}</span><br>${clsBadge(tankTR(ci,upOf(LO(id))))}${lk?`<em>${TANKS[ci].$?'🛒':'🔒'} ${lockTxt(TANKS[ci])}</em>`:''}${id==S.lastTank?'<em class=ok>In use</em>':''}`;
  const bank=`Bank: ${cash(S.money)}`;$('#gMoney').textContent=bank;$('#sMoney').textContent=bank;(ST.menu=='shop'?shopRender:garRender)()}
 function tabs(el,L,cur){$(el).innerHTML=L.map((n,i)=>`<button class="opt ${i==cur?'sel':''}" data-tab=${i}>${n}</button>`).join('')}
 const sw=(c,on,a,lab)=>`<button class="sw ${on?'sel':''}" style="--c:${c||'repeating-linear-gradient(45deg,#555 0 6px,#333 6px 12px)'}" ${a} aria-label="${lab}"></button>`;
