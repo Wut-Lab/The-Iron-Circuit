@@ -1388,9 +1388,9 @@ function deckHit(t){const q=deckAt(t.x,t.z,3);if(!q||t.y<q.y-.6||Math.abs(q.l)>q
 // collapsing billboards (lap-2 event 'fold'): a big board on each side of TR.fold that topples onto the road as a ramp ending at TR.fold.
 // Each fallen board is its own ramp (F.rs); on a leap track the board on the gap side lies yawed FLR out toward the gap, pivoting on its tail.
 const FLR=.28;
-function foldBoards(){const i=TR.fold,s=SM[i],up=new THREE.Vector3(0,1,0),fm=mL(0x3a3a44,{metalness:.5,roughness:.5}),r={x:s.x,z:s.z,dx:s.tx,dz:s.tz,i},B=[],rs=[],k=wk(i),bw=11+(k-1)*2,bh=7.8+(k-1)*6,C=7+bh/2,co=3.8+(k-1)*3.2;TR.fb={r,B,rs};   // boards grow with a widened road
- for(const sg of[-1,1]){const a=TR.leap&&sg==TR.leap.g[0][2]?sg*FLR:0,dx=s.tx*Math.cos(a)+s.nx*Math.sin(a),dz=s.tz*Math.cos(a)+s.nz*Math.sin(a),
-   tx=s.x-s.tx*10+s.nx*sg*co,tz=s.z-s.tz*10+s.nz*sg*co,br={x:tx+dx*10,z:tz+dz*10,dx,dz,i,hw:4.1+(k-1)*2.2};rs.push(br);
+function foldBoards(){const i=TR.fold,s=SM[i],up=new THREE.Vector3(0,1,0),fm=mL(0x3a3a44,{metalness:.5,roughness:.5}),r={x:s.x,z:s.z,dx:s.tx,dz:s.tz,i},B=[],rs=[],k=wk(i),bw0=11+(k-1)*2,bh0=7.8+(k-1)*6,co0=3.8+(k-1)*3.2;TR.fb={r,B,rs};   // boards grow with a widened road
+ for(const sg of[-1,1]){const fl=TR.leap&&sg==TR.leap.g[0][2],a=fl?sg*FLR:0,ex=fl?3.4:0,bw=bw0+(fl?1:0),bh=bh0+ex,C=7+bh/2,co=co0-ex/2,dx=s.tx*Math.cos(a)+s.nx*Math.sin(a),dz=s.tz*Math.cos(a)+s.nz*Math.sin(a),
+   tx=s.x-s.tx*10+s.nx*sg*co,tz=s.z-s.tz*10+s.nz*sg*co,br={x:tx+dx*10,z:tz+dz*10,dx,dz,i,hw:4.1+(k-1)*2.2+ex/2};rs.push(br);
    const tg=new THREE.Vector3(dx,0,dz),xr=tg.clone().addScaledVector(up,.24).normalize();const g=new THREE.Group(),inw=new THREE.Vector3(-sg*s.nx,0,-sg*s.nz),o=sg*((RW+TR.guard)*k+1.4);
   for(const x of[-bw/2+1.9,bw/2-1.9]){const p=new THREE.Mesh(box(.5,7.4,.5),fm);p.position.set(x,3.5,0);g.add(p)}
   const f=new THREE.Mesh(box(bw,bh,.4),fm);f.position.set(0,C,-.1);g.add(f);
@@ -1398,7 +1398,7 @@ function foldBoards(){const i=TR.fold,s=SM[i],up=new THREE.Vector3(0,1,0),fm=mL(
   const bk=ad.clone();bk.position.z=-.34;bk.rotation.y=Math.PI;g.add(bk);
   const hx=s.x+s.nx*o-s.tx*5,hz=s.z+s.nz*o-s.tz*5,p0=new THREE.Vector3(hx,H(hx,hz)-.2,hz),q0=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up,inw),up,inw));
   // fallen: board length rises along the road like a ramp, its top edge points across the road and its centre lies over that half of the deck
-  const fi=new THREE.Vector3(-sg*dz,0,sg*dx),q1=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xr,fi,new THREE.Vector3().crossVectors(xr,fi))),cp=rampPt(br,-5,0),p1=new THREE.Vector3(cp.x,cp.y+1.4,cp.z).addScaledVector(fi,-C);
+  const fi=new THREE.Vector3(-sg*dz,0,sg*dx),q1=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xr,fi,new THREE.Vector3().crossVectors(xr,fi))),cp=rampPt(br,-5,0),p1=new THREE.Vector3(cp.x,cp.y+1.4+(fl?.06:0),cp.z).addScaledVector(fi,-C);
   g.position.copy(p0);g.quaternion.copy(q0);world.add(g);B.push({g,p0,q0,p1,q1});EX.push({x:hx,z:hz,r:7})}
  if(TR.dk)leapBoard(fm)}
 // rooftop sign at the deck's far end: stands facing the deck, then falls back onto it face down as the kicker (wedge revealed on landing)
@@ -1483,16 +1483,34 @@ function mkPatch(p){const g=patchGeo(p),wet=p.t=='water'||p.t=='puddle',m=new TH
   p.m=new THREE.Mesh(g,m);world.add(p.m);if(p.t=='oil'){p.gl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5}));p.gl.position.y=.06;p.gl.visible=false;world.add(p.gl)}}
 // road badge (TR.badge): the track's emblem painted across the centre line, which breaks around it
 const BDG={r:6.5};
-function badgeTex(id){return cvTex('bdg'+id,512,512,(c,S)=>{c.translate(S/2,S/2);const R=S*.44;
- // sakura: five notched petals, white at the heart blending to pink, a neon rim and a dark centre with stamens
+function badgeTex(id){return cvTex('bdg'+id,512,512,(c,S)=>{c.save();c.translate(S/2,S/2);const R=S*.42;
+ // sakura stencil: five notched petals, pale at the heart fading to pink, a dark centre with stamens; overspray halo from a soft shadow
  const pet=new Path2D();pet.moveTo(0,-R*.12);pet.bezierCurveTo(R*.42,-R*.3,R*.5,-R*.78,R*.17,-R*.98);pet.lineTo(0,-R*.84);pet.lineTo(-R*.17,-R*.98);pet.bezierCurveTo(-R*.5,-R*.78,-R*.42,-R*.3,0,-R*.12);
- const gr=c.createRadialGradient(0,0,R*.08,0,0,R);gr.addColorStop(0,'#fff4f8');gr.addColorStop(.45,'#ffc2dc');gr.addColorStop(1,'#ff5fb8');
- for(let k=0;k<5;k++){c.save();c.rotate(k*TAU/5);c.shadowColor='#ff3fa8';c.shadowBlur=S*.03;c.fillStyle=gr;c.fill(pet);c.shadowBlur=0;c.lineWidth=S*.012;c.strokeStyle='#d8409a';c.stroke(pet);c.restore()}
- c.fillStyle='#5a1038';c.beginPath();c.arc(0,0,R*.16,0,TAU);c.fill();c.strokeStyle='#ffe08a';c.lineWidth=S*.008;
- for(let k=0;k<10;k++){const a=k*TAU/10+.3;c.beginPath();c.moveTo(Math.cos(a)*R*.1,Math.sin(a)*R*.1);c.lineTo(Math.cos(a)*R*.3,Math.sin(a)*R*.3);c.stroke();c.fillStyle='#ffe08a';c.beginPath();c.arc(Math.cos(a)*R*.3,Math.sin(a)*R*.3,S*.009,0,TAU);c.fill()}})}
-function roadBadge(){const s=SM[TR.badge],D=BDG.r*2,g=new THREE.PlaneGeometry(D,D,12,12).rotateX(-Math.PI/2).rotateY(s.a+Math.PI),pa=g.attributes.position;
+ const gr=c.createRadialGradient(0,0,R*.08,0,0,R);gr.addColorStop(0,'#fbe8f0');gr.addColorStop(.5,'#f4a6c8');gr.addColorStop(1,'#e2559c');
+ c.shadowColor='rgba(226,85,156,.8)';c.shadowBlur=S*.025;c.fillStyle=gr;for(let k=0;k<5;k++){c.save();c.rotate(k*TAU/5);c.fill(pet);c.restore()}
+ c.shadowBlur=S*.012;c.shadowColor='rgba(90,16,56,.8)';c.fillStyle='#5a1038';c.beginPath();c.arc(0,0,R*.15,0,TAU);c.fill();c.shadowBlur=0;c.strokeStyle='#f6d070';c.lineWidth=S*.007;
+ for(let k=0;k<10;k++){const a=k*TAU/10+.3,x=Math.cos(a),y=Math.sin(a);c.beginPath();c.moveTo(x*R*.1,y*R*.1);c.lineTo(x*R*.28,y*R*.28);c.stroke();c.fillStyle='#f6d070';c.beginPath();c.arc(x*R*.28,y*R*.28,S*.008,0,TAU);c.fill()}
+ c.restore();
+ // spray finish: patchy coverage, grain, speckled overspray at thin edges, a scatter of loose droplets, tyre-worn streaks
+ const im=c.getImageData(0,0,S,S),d=im.data;
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const q=(j*S+i)*4,a=d[q+3];if(!a)continue;const u=i/S,v=j/S,bl=fbm(u,v,6,6,41,3),g=th(i,j,7),wr=fbm(u,v,2,24,53,2);
+  let k=(.6+.5*bl)*(.82+.18*g)*(wr>.62?.55:1);if(a<235)k*=g<a/255?1.1:.15;d[q+3]=clamp(a*k,0,235)}
+ for(let n=0;n<1400;n++){const a=th(n,1,9)*TAU,r=S*(.08+.4*Math.sqrt(th(n,2,9))),x=S/2+Math.cos(a)*r|0,y=S/2+Math.sin(a)*r|0,q=(y*S+x)*4;if(d[q+3]>40||x<1||y<1||x>S-2||y>S-2)continue;
+  for(const o of[0,4,S*4])if(d[q+o+3]<60){d[q+o]=226;d[q+o+1]=110;d[q+o+2]=170;d[q+o+3]=150}}
+ c.putImageData(im,0,0)})}
+// road badge: centred on a gap in the centre dash pattern (5 m period) so the dashes stop and resume evenly; the dashes inside the
+// dash-free stretch are drawn as quads (clipped to it, matching the road texture) except those within reach of the badge
+function roadBadge(bz){const L=[0];for(let i=1;i<=N;i++)L.push(L[i-1]+Math.hypot(SM[i%N].x-SM[i-1].x,SM[i%N].z-SM[i-1].z));
+ const pt=d=>{let i=0;while(i<N-1&&L[i+1]<d)i++;const a=SM[i],b=SM[(i+1)%N],f=(d-L[i])/(L[i+1]-L[i]),w=lerp(wk(i),wk(i+1),f);return{x:lerp(a.x,b.x,f),z:lerp(a.z,b.z,f),nx:a.nx,nz:a.nz,a:a.a,w}};
+ let i0=TR.badge,i1=TR.badge;while(bz(i0-1))i0--;while(bz(i1+1))i1++;const z0=L[i0],z1=L[i1+1],   // badge stretch never wraps the start line
+  c=5*Math.round((L[TR.badge]-3.75)/5)+3.75,v=[];
+ for(let a=5*Math.floor(z0/5);a<z1;a+=5){const d0=Math.max(a,z0),d1=Math.min(a+2.5,z1);if(d1<=d0||Math.min(Math.abs(a-c),Math.abs(a+2.5-c))<BDG.r+1.2)continue;
+  const [p,q]=[d0,d1].map(pt),hw=.011*2*RW,C=[[p,-1],[p,1],[q,1],[q,-1]].map(([r,s])=>{const x=r.x+r.nx*s*hw*r.w,z=r.z+r.nz*s*hw*r.w;return[x,H(x,z)+.13,z]});v.push(...C[0],...C[1],...C[2],...C[0],...C[2],...C[3])}
+ if(v.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mL(0xd7d7df,{side:THREE.DoubleSide,roughness:.75,polygonOffset:true,polygonOffsetFactor:-3}));m.receiveShadow=true;world.add(m)}
+ const s=pt(c),D=BDG.r*2,g=new THREE.PlaneGeometry(D,D,12,12).rotateX(-Math.PI/2).rotateY(s.a+Math.PI),pa=g.attributes.position;
  for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.17);g.computeVertexNormals();
- const t=badgeTex(TR.id),m=new THREE.Mesh(g,mL(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));
+ const t=badgeTex(TR.id),m=new THREE.Mesh(g,mL(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.12,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));
  m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
@@ -1526,8 +1544,8 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.sea!=null)buildSea();
  // road ribbon (+start line stripes)
  {const rm=t=>mL(0xffffff,{map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'?.75:.95}),
-   bz=TR.badge!=null?i=>{const c=Math.abs(i-TR.badge);return Math.min(c,N-c)*TR.sp<BDG.r+2.5}:null;
-  ribbon(-RW,RW,.12,rm(roadTex(TR.road)),20,bz&&(i=>!bz(i)));if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge()}}
+   bz=TR.badge!=null?i=>{const c=Math.abs(i-TR.badge);return Math.min(c,N-c)*TR.sp<BDG.r+8}:null;
+  ribbon(-RW,RW,.12,rm(roadTex(TR.road)),20,bz&&(i=>!bz(i)));if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge(bz)}}
  if(TR.road=='asphalt'){const km=mL(0xffffff,{map:kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
  {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const g=new THREE.PlaneGeometry(RW*2,2.6,14,2).rotateX(-Math.PI/2).rotateY(s.a),pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.16);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
