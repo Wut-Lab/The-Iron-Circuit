@@ -1047,8 +1047,17 @@ const PK={
  pallet:()=>({g:merge([part(box(1.4,.18,1.2),0x9a7a52,0,.09),part(box(1.2,1,1),0xb89a6a,0,.68),part(box(1.4,.18,1.2),0x9a7a52,1.6,.09,.2),part(box(1.2,1.6,1),0x8aa0b8,1.6,.98,.2),part(box(1.4,.18,1.2),0x9a7a52,.7,.09,1.4)]),s:us(.9,1.2),sol:1.3}),
  crystal:()=>{const a=[];for(let k=0;k<5;k++){const h=srn(1.2,3);a.push(part(CO(.35,h,5).translate(0,h/2,0).rotateZ(srn(-.45,.45)).rotateX(srn(-.4,.4)),k%2?0x2a1e2a:0x3a2a36,srn(-.6,.6),0,srn(-.6,.6)))}a.push(part(DO(.7).scale(1.3,.4,1.3),0xff6a20,0,.1));return{g:merge(a),s:us(.7,1.5),sol:1}},
  ring:()=>({g:merge([part(new THREE.TorusGeometry(3,.22,6,28),0x40f0ff,0,7),part(new THREE.TorusGeometry(2.2,.1,4,24),0xff7ad8,0,7),part(box(.5,3.6,.5),0x16324a,0,1.8)]),m:NEON(),s:us(.8,1.3),sol:.6}),
- sakura:()=>({g:merge([part(C7(.28,.42,3.2,6),0x3a2428,0,1.6),part(C7(.12,.2,2.2,5),0x3a2428,.8,3.2,0,-.7),part(C7(.1,.18,2,5),0x3a2428,-.7,3,0,.8),part(IC(2),0xf6a8cc,0,4.6),
-  part(IC(1.6),0xffc4de,1.6,4,.5),part(IC(1.5),0xe890bc,-1.5,4.1,-.4),part(IC(1.2),0xffd6ea,.2,5.6,-.6)]),m:mL(0xffffff,{vertexColors:true,emissive:0x3a1428}),s:us(.8,1.4),sol:.8}),
+ // sakura: a short leaning trunk with a burl that splits into low, twisting limbs; flattened blossom clouds at the limb ends
+ // and a ring of fallen petals on the ground
+ sakura:()=>{const B=0x3a2428,a=[],seg=(p,q,r0,r1)=>{const d=new THREE.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]),l=d.length(),g=C7(r1,r0,l+r1,6);
+   g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,d.normalize())));g.translate((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2);a.push(part(g,B))},
+   P=[0xf6a8cc,0xffc4de,0xe890bc,0xffd6ea],bloom=(x,y,z,r,k)=>a.push(part(IC(r).scale(1.35,.7,1.35),P[k%4],x,y,z)),t=[[0,0,0],[.35,1.1,.1],[-.1,1.9,.35],[.25,2.5,.1]];
+  for(let k=0;k<3;k++)seg(t[k],t[k+1],.5-k*.1,.42-k*.1);a.push(part(DO(.42).scale(1,.8,1),B,.3,1.05,.15),part(DO(.32),B,-.15,1.8,.25));
+  [[.3,1.7,.9],[2.1,1.5,-.5],[3.7,1.9,.6],[5.2,1.6,-.7]].forEach(([an,len,tw],k)=>{const c=Math.cos(an),s=Math.sin(an),b1=[t[3][0]+c*len*.6,t[3][1]+.5+k%2*.3,t[3][2]+s*len*.6],
+    c2=Math.cos(an+tw),s2=Math.sin(an+tw),b2=[b1[0]+c2*len*.7,b1[1]+.45,b1[2]+s2*len*.7],b3=[b2[0]+c*len*.55,b2[1]-.15,b2[2]+s*len*.55],tp=[b1[0]-s*.9,b1[1]+1,b1[2]+c*.9];
+   seg(t[3],b1,.24,.18);seg(b1,b2,.17,.11);seg(b2,b3,.1,.05);seg(b1,tp,.09,.05);bloom(...b3,1.25,k);bloom(...b2,1,k+1);bloom(...tp,.85,k+2);bloom(b1[0],b1[1]+.6,b1[2],.9,k+3)});
+  bloom(.2,3.6,.1,1.15,0);a.push(part(new THREE.CircleGeometry(3.4,12).rotateX(-Math.PI/2),0xe8a6c6,0,.06,0));
+  return{g:merge(a),m:mL(0xffffff,{vertexColors:true,emissive:0x3a1428}),s:us(.8,1.3),sol:.6}},
  ruin:()=>({g:merge([part(C7(1,1.1,6,8),0x9a9a84,0,3),part(box(2.6,.8,2.6),0x8a8a72,0,.4),part(IC(1).scale(1.1,.4,1.1),0x4f7a3a,0,6.1)]),s:us(.8,1.4),sol:1.2})};
 // footprint radius per prop kind at scale 1 (overlap test); grasses and ferns have none and may sit anywhere
 const FP={sakura:2,billboard:.6,tirestack:.9,cone:.4,barrels:1.4,flowers:1,mushroom:.6,cairn:.9,parasol:1.7,pallet:1.6,crystal:1.1,ring:3.2,pine:1.8,tree:1.8,oak:2,bentpine:1.7,palm:1.4,birch:1.1,cactus:1.1,deadtree:1,spire:3.6,boulder:2.1,wreck:2.6,lamp:.6,hut:2.4,tiderock:2,rockpile:1.4,stump:.8,mossrock:2,cratepile:1.8,datacube:1.8,prism:2.2,pylon:.8,ruin:1.4,cstack:3.3,log:3.1,drift:3.5,bldg:.72,warehouse:13.5,shrub:1,bush:1.2,rubble:1.6,dwood:2,buoy:.8};
@@ -1185,9 +1194,15 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
 const CYP=[0xb040ff,0xb040ff,0x8a5cff,0xff3ab8,0x30e0ff],CYH=[22,55,120],CYB=3.2,CYF=4,CYT=[8,16];// CYB/CYF = window bay / floor in m, CYT = bays x floors per texture tile
 // facade cell = one bay of one floor: slab band, mullion frame, glass; lights go on mostly by whole floors, as offices and flats do
 const cyCell=(u,v)=>{const c=Math.floor(u*CYT[0]),f=Math.floor(v*CYT[1]),x=fr(u*CYT[0]),y=fr(v*CYT[1]);return{c,f,x,y,glass:x>.12&&x<.88&&y>.22&&y<.86,slab:y<.1}};
-const cyFacade=()=>tex('cyF',128,256,(u,v)=>{const q=cyCell(u,v),g=40+10*fbm(u,v,4,4,5,3);return q.slab?[g*.55,g*.5,g*.62]:q.glass?[14,16,26]:[g*.82,g*.8,g]});
+// depth: the glass sits back in a reveal, so its top and left edges fall into shadow; a normal map bevels the frame and slab
+const cyRev=q=>Math.min(1,(q.y-.22)/.12,(q.x-.12)/.1);
+const cyFacade=()=>tex('cyF',128,256,(u,v)=>{const q=cyCell(u,v),g=40+10*fbm(u,v,4,4,5,3);if(q.slab)return[g*.55,g*.5,g*.62];if(!q.glass)return[g*.82,g*.8,g];
+ const r=cyRev(q);return r<1?[8,8,14]:[16+8*(q.y-.3),18+8*(q.y-.3),28+10*(q.y-.3)]});
 const cyGlow=()=>tex('cyE',128,256,(u,v)=>{const q=cyCell(u,v);if(!q.glass)return[0,0,0];const fl=th(0,q.f,19),b=th(q.c,q.f,23),on=fl>.45?b>.2:b>.88;if(!on)return[0,0,0];
- const k=th(q.f,7,29),c=k<.55?[255,214,160]:k<.8?[200,220,255]:k<.92?[180,110,255]:[90,220,255],s=(.55+.35*b)*(q.y>.8?.6:1);return c.map(x=>x*s)});
+ const k=th(q.f,7,29),c=k<.55?[255,214,160]:k<.8?[200,220,255]:k<.92?[180,110,255]:[90,220,255],bl=th(q.c,q.f,31)>.7&&q.y<.22+.64*th(q.c,q.f,37)?.35:1,// some blinds half drawn
+  s=(.45+.4*b)*Math.max(.15,cyRev(q))**1.5*bl*(.8+.3*(q.y-.22));return c.map(x=>x*s)});
+const cyHt=(u,v)=>{const q=cyCell(u,v);return q.slab?1.3:q.glass?0:Math.min(1,Math.min(Math.abs(q.x-.12),Math.abs(q.x-.88),Math.abs(q.y-.22),Math.abs(q.y-.86))/.05)};
+const cyNorm=()=>tex('cyN',128,256,(u,v)=>{const e=1/128,dx=(cyHt(u+e,v)-cyHt(u-e,v))*2,dy=(cyHt(u,v+e/2)-cyHt(u,v-e/2))*2,l=Math.hypot(dx,dy,1);return[128-127*dx/l,128+127*dy/l,255/l]});
 // vertical sign: stacked pseudo-glyphs in a frame (white, tinted per instance)
 const cySign=()=>tex('cyS',32,128,(u,v)=>{const g=Math.floor(v*6),y=fr(v*6),on=y>.14&&y<.86&&u>.18&&u<.82&&(th(Math.floor(u*4),Math.floor(y*5)+g*7,41)>.55||Math.abs(y-.5)<.05||Math.abs(u-.5)<.05),e=u<.07||u>.93||v<.012||v>.988;return on||e?[255,255,255]:[14,8,22]});
 // billboard face: a row of glyphs over two bars, in a frame
@@ -1203,7 +1218,7 @@ function cyBodies(L){const P=[],U=[],C=[],c=new THREE.Color();
    quad([cn(-1,0),cn(1,0),cn(1,b.h),cn(-1,b.h)],[[u0/CYT[0],v0/CYT[1]],[(u0+bays)/CYT[0],v0/CYT[1]],[(u0+bays)/CYT[0],v1/CYT[1]],[u0/CYT[0],v1/CYT[1]]])}
   const t=.01/CYT[0];quad([wp(-b.w/2,b.h,b.d/2),wp(b.w/2,b.h,b.d/2),wp(b.w/2,b.h,-b.d/2),wp(-b.w/2,b.h,-b.d/2)],[[t,t],[t,t],[t,t],[t,t]])}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:cyFacade(),emissiveMap:cyGlow(),emissive:0xffffff,vertexColors:true,roughness:.5,metalness:.4}));m.castShadow=m.receiveShadow=S.q>0;return m}
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:cyFacade(),emissiveMap:cyGlow(),normalMap:cyNorm(),normalScale:new THREE.Vector2(1.2,1.2),emissive:0xffffff,vertexColors:true,roughness:.5,metalness:.4}));m.castShadow=m.receiveShadow=S.q>0;return m}
 // torii: lit body (stone bases, pillars with top collars, tie beam with wedges, curved lintel, plaque, straw rope with paper streamers)
 // and an unlit part (purple neon tubes, paper lanterns); x runs across the road
 function cyTorii(tw){const V=0xc8302a,K=0x1a1418,a=[],n=[],W=tw*2;
