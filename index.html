@@ -572,9 +572,9 @@ const PERS=['aggressive','defensive','opportunist','clean'];
 const CUPSK=.05,SHARP=.65;
 // skill -> re reaction s, sp aim error, er lane wobble m, bk corner braking, lk hazard look-ahead, wa / lt item waste / hesitation
 function aiSkill(d,sk){sk=clamp(sk,0,1);return{...d,sk,re:.75-.75*sk,sp:.16-.16*sk,er:6.3-6.3*sk,bk:1-.5*sk,lk:.6+.8*sk,wa:Math.max(0,.35-sk)*.8,lt:Math.min(1,.4+1.2*sk)}}
-const DIFF=[{n:'Easy',sk:.2,sm:.88,sc:0,up:[0,1]},{n:'Normal',sk:.5,sm:.96,sc:.3,up:[1,2]},{n:'Hard',sk:.8,sm:1.02,sc:.6,up:[2,3]}].map(d=>aiSkill(d,d.sk));
-// rubber-banding: AI pace eases from x(1-dn) when RBD.span track steps ahead of the leading human to x(1+up) that far behind
-const RBD={up:.12,dn:.09,span:100};
+const DIFF=[{n:'Easy',sk:.2,sm:.88,rb:.12,sc:0,up:[0,1]},{n:'Normal',sk:.5,sm:1,rb:.2,sc:.3,up:[1,2]},{n:'Hard',sk:.8,sm:1.06,rb:.25,sc:.6,up:[2,3]}].map(d=>aiSkill(d,d.sk));
+// rubber-banding: AI pace eases from x(1-dn) when RBD.span track steps ahead of the leading human to x(1+rb) that far behind (rb per difficulty)
+const RBD={dn:.09,span:60};
 // rivals race one tech class above the player (target TR: player + up, held inside that class); above S they are S+:
 // player + sp. A rival tank that cannot reach its target on upgrades makes up the gap in top speed (1 TR = 1/32 m/s, capped).
 const RVC={up:150,sp:90,edge:20,cap:.18};
@@ -2187,7 +2187,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  if(G.t<0){I.th=0;I.fire=0;I.item=0}
  if(t.fin&&t.pi>=0){t.ai||(t.ai={pers:'clean',d:DIFF[1],tm:0,lane:0,wf:.3,ph:0,useSc:0,stuck:0,rev:0,er:0})}
  const d=distAt(t.x,t.z),sf=surfAt(t.x,t.z,d),S1=st.hov?HSURF(sf):SURF[sf],S0=offRoad(t.x,t.z,d,sf)?{g:S1.g,s:Math.min(S1.s,(st.hov?HSURF(TR.road):SURF[TR.road]).s*OFFK)}:S1;if(sf=='water'&&t.surf!='water'&&Math.hypot(t.vx,t.vz)>6)sfx('splash',t.x,t.z);t.surf=sf;
- const rb=G.cfg.rb&&t.ai&&t.pi<0&&G.hum.length?(()=>{const p=clamp((Math.max(...G.hum.map(h=>h.score))-t.score)/RBD.span,-1,1);return 1+p*(p>0?RBD.up:RBD.dn)})():1;
+ const rb=G.cfg.rb&&t.ai&&t.pi<0&&G.hum.length?(()=>{const p=clamp((Math.max(...G.hum.map(h=>h.score))-t.score)/RBD.span,-1,1);return 1+p*(p>0?t.ai.d.rb:RBD.dn)})():1;
  if(st.rgn&&t.hp<st.arm&&G.t-t.hitT>4)t.hp=Math.min(st.arm,t.hp+st.arm*st.rgn*dt);
  const sb=st.slp?st.slp*draft(t,dt):0;
  const vmax=st.spd*(1+sb)*S0.s*(.55+.45*t.zn.eng)*(t.over>0?.6:1)*(t.nitro>0?1.45:1)*(t.sqt>0?t.sq.v:1)*(t.ai&&t.pi<0?t.ai.d.sm:1)*rb;
