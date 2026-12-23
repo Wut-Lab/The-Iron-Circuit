@@ -531,12 +531,13 @@ const TRACKS=[
 // ram = [sample, side] pair of giant memory sticks beside the road, slots = the same for a pair of empty slots,
 // cpu = [x, z, sample its face is turned to], gpu = [x, z] graphics card facing -z, ssd = [x, z], caps = [[sample, side]] capacitor groups
 // cut = shortcut lined with dim neon rails: hw = half-width, bow = metres it arcs out to the left at its middle, road = surface, dim = rail brightness against the walls, sq = [share of its length, offset, side] slow square, sink = 1 for heatsinks along both sides
+// pcb = 1 for a motherboard floor: board texture, glowing buses (BUS), printed labels (SILK), no rocks
 // ease = [a, b, k]: banking between samples a and b is cut to k and all of it is blended over a longer distance (the esses)
-{id:'grid',name:'Gridline Hairpin',sc:[318,362],cut:{hw:2.8,bow:8,road:'asphalt',dim:.42,sq:[.5,-1.45,2.6],sink:1},road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
- env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
-  {k:'pylon',n:40,min:14,max:15,cl:0,t:[0xffffff]},{k:'pylon',n:40,min:30,max:240,cl:8,t:[0xffffff,0xff8ae0]},{k:'ring',n:16,min:22,max:220,cl:6,t:[0xffffff]}],
+{id:'grid',name:'Gridline Hairpin',sc:[318,362],cut:{hw:2.8,bow:8,road:'asphalt',dim:.42,sq:[.5,-1.45,2.6],sink:1},road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,pcb:1,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
+ env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'ic',n:46,min:20,max:260,cl:14,sp:24,t:[0xffffff]},{k:'choke',n:34,min:19,max:220,cl:9,sp:13,t:[0xffffff]},
+  {k:'smd',n:120,min:15,max:240,cl:22,sp:12,t:[0xffffff,0xd8c8b0]},{k:'led',n:44,min:14,max:15.5,cl:0,t:[0xffffff]}],
   trackside:{bar:'jersey',stands:0x1a6a8a,signs:0},decals:[],
-  landmarks:[{k:'zig',i:130,s:1,d:60,c:0x1a5a7a},{k:'dome',i:40,s:-1,d:45,c:0x30a0c0},{k:'mast',i:330,s:1,d:40,c:0x40c0e0}],
+  landmarks:[{k:'chipset',i:126,s:1,d:52},{k:'battery',i:34,s:-1,d:52},{k:'atx',i:335,s:1,d:34}],
   ambient:[{fx:'dust',r:2,c:0x60e0ff}],weather:null,sound:{type:'hum',vol:.03},rut:[0,.06]},
  pts:[[-180,-62],[-120,-60],[-60,-58],[0,-55],[60,-53],[120,-51],[180,-49],[239,-42],[263,0],[239,42],[170,60],[125,84],[80,66],[35,38],[-10,49],[-55,80],[-100,76],[-145,44],[-188,50],[-232,36],[-258,-6],[-240,-46],[-205,-62]],
  // off the line, three staggered down the long straight, then a drag on the inside line of the hairpin
@@ -1157,6 +1158,11 @@ const PK={
  mossrock:()=>({g:merge([part(DO(1.8).scale(1.2,.75,1),0x7a7c74,0,.9),part(DO(1.3).scale(1.1,.4,1),0x4f7a34,0,1.9),part(DO(.8),0x6e706a,1.6,.4,.6)]),s:us(.7,1.5),sol:1.6}),
  tuft:()=>{const a=[];for(let k=0;k<7;k++)a.push(part(CO(.15,srn(.8,1.5),3).rotateZ(srn(-.4,.4)),k%2?0x5a8a3a:0x6f9a42,srn(-.6,.6),.5,srn(-.6,.6)));return{g:merge(a),s:us(.7,1.4)}},
  cratepile:()=>({g:merge([part(box(1.6,1.6,1.6),0x8a6a42,0,.8),part(box(1.4,1.4,1.4),0x7a5c38,1.7,.7,.3),part(box(1.3,1.3,1.3),0x947248,.6,2.25,.1,.2),part(C7(.6,.6,1.6,10),0x3a5a7a,-1.6,.8,.5)]),s:us(.8,1.2),sol:1.6}),
+ // board parts: chip with legs, row of resistors, power choke, status light
+ ic:()=>{const a=[part(box(4.4,1.1,6),0x14171b,0,.85,0),part(box(3,.06,.35),0x6a7078,0,1.42,-.8),part(box(2.2,.06,.35),0x6a7078,0,1.42,.1),part(C7(.35,.35,.08,8),0xb8bec4,-1.6,1.42,-2.3)];for(let k=0;k<8;k++)for(const e of[-1,1])a.push(part(box(.9,.16,.34),0xc4cad0,e*2.55,.3,-2.5+k*.71));return{g:merge(a),m:pcMat(),s:us(.9,2.3),sol:1}},
+ smd:()=>{const a=[];for(let k=0;k<4;k++)a.push(part(box(1.5,.62,1),k==2?0xa88860:0x1a1c20,0,.35,-2.1+k*1.4),part(box(.42,.66,1.04),0xc8ccd0,-.85,.35,-2.1+k*1.4),part(box(.42,.66,1.04),0xc8ccd0,.85,.35,-2.1+k*1.4));return{g:merge(a),m:pcMat(),s:us(.8,1.5)}},
+ choke:()=>({g:merge([part(box(4.4,3,4.4),0x32363c,0,1.75,0),part(box(3.7,.2,3.7),0x43484f,0,3.3,0),part(box(5,.4,1.2),0xc87038,0,.25,0),part(box(1.9,.08,.4),0xd8dce0,0,3.44,0)]),m:pcMat(),s:us(.8,1.3),sol:1}),
+ led:()=>({g:merge([part(box(1.5,.7,1.1),0xe8ecee,0,.35,0),part(box(.3,.72,1.12),0xc8a040,-.75,.35,0),part(box(.3,.72,1.12),0xc8a040,.75,.35,0),part(box(.85,.35,.75),0x40f0ff,0,.85,0)]),m:NEON(),s:us(1.1,1.7)}),
  datacube:()=>({g:merge([part(box(2,2,2),0x2ad4ff,0,1),part(box(1.2,1.2,1.2),0x8a5cff,1.5,.6,.8),part(box(.8,.8,.8),0x2ad4ff,-.4,2.4,.2)]),m:NEON(),s:us(.8,2.2),sol:1.4}),
  prism:()=>({g:part(CO(2.2,5,4),0x24e0c8,0,2.5),m:NEON(),s:us(.7,1.8),sol:1.2}),
  pylon:()=>({g:merge([part(box(.6,12,.6),0x16324a,0,6),part(box(1.4,.5,1.4),0x40f0ff,0,12.2),part(box(1.1,.25,1.1),0x40f0ff,0,4)]),m:NEON(),s:us(.8,1.3),sol:.6}),
@@ -1194,7 +1200,7 @@ const PK={
   return{g:merge(a),m:selfLit(mL(0xffffff,{vertexColors:true,flatShading:false}),.32),s:us(.75,1.2),sol:.7}},
  ruin:()=>({g:merge([part(C7(1,1.1,6,8),0x9a9a84,0,3),part(box(2.6,.8,2.6),0x8a8a72,0,.4),part(IC(1).scale(1.1,.4,1.1),0x4f7a3a,0,6.1)]),s:us(.8,1.4),sol:1.2})};
 // footprint radius per prop kind at scale 1 (overlap test); grasses and ferns have none and may sit anywhere
-const FP={sakura:4,billboard:.6,tirestack:.9,cone:.4,barrels:1.4,flowers:1,mushroom:.6,cairn:.9,parasol:1.7,pallet:1.6,crystal:1.1,ring:3.2,pine:1.8,tree:1.8,oak:2,bentpine:1.7,palm:1.4,birch:1.1,cactus:1.1,deadtree:1,spire:3.6,boulder:2.1,wreck:2.6,lamp:.6,hut:2.4,tiderock:2,rockpile:1.4,stump:.8,mossrock:2,cratepile:1.8,datacube:1.8,prism:2.2,pylon:.8,ruin:1.4,cstack:3.3,log:3.1,drift:3.5,bldg:.72,warehouse:13.5,shrub:1,bush:1.2,rubble:1.6,dwood:2,buoy:.8};
+const FP={ic:3.6,choke:3.2,smd:2.6,led:1,sakura:4,billboard:.6,tirestack:.9,cone:.4,barrels:1.4,flowers:1,mushroom:.6,cairn:.9,parasol:1.7,pallet:1.6,crystal:1.1,ring:3.2,pine:1.8,tree:1.8,oak:2,bentpine:1.7,palm:1.4,birch:1.1,cactus:1.1,deadtree:1,spire:3.6,boulder:2.1,wreck:2.6,lamp:.6,hut:2.4,tiderock:2,rockpile:1.4,stump:.8,mossrock:2,cratepile:1.8,datacube:1.8,prism:2.2,pylon:.8,ruin:1.4,cstack:3.3,log:3.1,drift:3.5,bldg:.72,warehouse:13.5,shrub:1,bush:1.2,rubble:1.6,dwood:2,buoy:.8};
 // barrier kinds (one segment ≈3.8m along local x)
 const BAR={rail:()=>merge([part(box(3.8,.32,.1),0xc0c4c8,0,.72),part(box(3.8,.06,.12),0x8a8e92,0,.58),part(box(.14,.85,.14),0x5a5e62,-1.4,.42),part(box(.14,.85,.14),0x5a5e62,1.4,.42)]),
  tires:()=>{const a=[];for(const j of[-1.2,0,1.2])for(let k=0;k<3;k++)a.push(part(new THREE.TorusGeometry(.5,.22,4,7).rotateX(Math.PI/2),k==1?0xd8d8d8:0x222222,j,.22+k*.42));return merge(a)},
@@ -1202,6 +1208,12 @@ const BAR={rail:()=>merge([part(box(3.8,.32,.1),0xc0c4c8,0,.72),part(box(3.8,.06
  logs:()=>merge([part(C7(.4,.4,3.8,7),0x6a4a2e,0,.4,.45,Math.PI/2),part(C7(.4,.4,3.8,7),0x5e4128,0,.4,-.45,Math.PI/2),part(C7(.38,.38,3.6,7),0x74522f,0,1.05,0,Math.PI/2)])};
 // landmarks: g, r=footprint, sol=[[lx,lz,r]], tops=[[x,y,z,fx]]; optional ng = unlit neon geometry drawn in colour nc
 const LMK={
+ // board landmarks: chipset under a finned cooler, coin battery in its holder, main power plug with its cable bundle
+ chipset:()=>{const a=[part(box(44,1.4,44),0x0e5a38,0,.6,0),part(box(38,2,38),0x1a1e24,0,2.2,0)];for(let k=0;k<13;k++)a.push(part(box(1.1,7,36),0x32302e,-17.4+k*2.9,6.6,0));a.push(part(box(37,1.6,9),0x23272d,0,10.6,0));for(const e of[-1,1])a.push(part(box(3,1,6),0xc8ccd0,e*20.5,2,0));
+  return{g:merge(a),r:24,sol:[[-11,-11,11],[11,-11,11],[-11,11,11],[11,11,11]],ng:merge([part(box(37.2,.3,.5),0xffffff,0,11.5,4.4),part(box(37.2,.3,.5),0xffffff,0,11.5,-4.4),part(box(38.4,.4,38.4),0xffffff,0,3.1,0)]),nc:0x00d8ff}},
+ battery:()=>{const a=[part(C7(11.5,12,2.6,28),0x14171b,0,1.2,0),part(C7(10,10,3.4,32),0xb8bec6,0,2.9,0),part(C7(9.2,9.2,.2,32),0xd2d6dc,0,4.65,0),part(box(4.4,.14,1),0x5a6068,0,4.8,-4),part(box(1,.14,4.4),0x5a6068,0,4.8,-4),part(box(8,.14,.8),0x5a6068,0,4.8,2),part(box(5.4,.14,.8),0x5a6068,0,4.8,3.8),part(box(4,4.8,3),0xc8a040,0,2.4,11.2)];return{g:merge(a),r:13,sol:[[0,0,11.5]]}},
+ atx:()=>{const a=[part(box(34,8,9),0x1c2026,0,4,0),part(box(5,3,1.4),0x2c323a,0,7,5)];for(let k=0;k<12;k++)for(const e of[-1,1]){const x=-15.1+k*2.75,c=[0xe8b020,0x20262e,0xc83020,0x20262e,0xe07018][(k+(e>0?2:0))%5];a.push(part(box(2.1,.3,3.2),0x0a0c10,x,8.1,e*2));const P=q=>[x,8+Math.sin(q/6*Math.PI*.52)*13,e*1.9-(1-Math.cos(q/6*Math.PI*.52))*15];for(let q=0;q<6;q++)a.push(beam(P(q),P(q+1),1.3,c))}
+  return{g:merge(a),r:18,sol:[[-12,0,5],[-4,0,5],[4,0,5],[12,0,5]]}},
  pagoda:c=>{const a=[],n=[];for(let k=0;k<5;k++){const w=9-k*1.4,y=k*4.2;a.push(part(box(w*.62,3.2,w*.62),k%2?0xe8dcc8:c,0,y+1.6),part(C7(w*.5,w*.74,.9,4).rotateY(Math.PI/4),0x24202a,0,y+3.65));
    for(const [x,z,lx,lz] of[[0,w*.53,w*1.06,.14],[0,-w*.53,w*1.06,.14],[w*.53,0,.14,w*1.06],[-w*.53,0,.14,w*1.06]])n.push(part(box(lx,.14,lz),0xffffff,x,y+3.2,z))}
   a.push(part(box(10,1,10),0x5a5460,0,-.3),part(C7(.15,.2,6,5),0xc8a040,0,24.5));for(let k=0;k<6;k++)a.push(part(C7(.5,.5,.12,8),0xc8a040,0,22.5+k*.7));
@@ -1666,7 +1678,7 @@ function buildWorld(ti,mir){const rnd=srn;
  const g=new THREE.PlaneGeometry(660,660,165,165).rotateX(-Math.PI/2),pa=g.attributes.position,cols=new Float32Array(pa.count*3),gc=new THREE.Color(TR.gc);
  for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();
- const gt=groundTex(TR.id);gt.repeat.set(60,60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
+ const gt=TR.pcb?pcbTex():groundTex(TR.id);gt.repeat.set(TR.pcb?9:60,TR.pcb?9:60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
  if(TR.sea!=null)buildSea();
  // road ribbon (+start line stripes)
  {const rm=t=>mL(0xffffff,{map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'&&!TR.pave?.75:.95}),
@@ -1717,6 +1729,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.hb)harborWorks(at);
  if(TR.leap)leapDeck();   // before the scenery so nothing is placed on the deck
  if(TR.shrine)roadShrine(at);
+ if(TR.pcb)boardClear();
  if(TR.ram)ramSticks(at);
  if(TR.slots)ramSlots(at);
  if(TR.cpu)cpuChip();
@@ -1725,7 +1738,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.caps)capGroups(at);
  if(TR.cut?.sink)for(const g of[1,-1])heatSink(g);
  buildEnv(at);
- const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
+ const rk=[];for(let k=0;k<(TR.pcb?0:[40,80,140][S.q]);k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
  for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});const sx=rnd(.5,1.4),sz=rnd(.5,1.4);rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx,sy:rnd(.4,1),sz,r:rnd(0,3)});solids.push({x:p.x,z:p.z,r:Math.max(sx,sz)*.85})}
  world.add(inst(new THREE.DodecahedronGeometry(1,0),mL(TR.id=='snow'?0xdfe6ec:0x8a7a68),rk));
  // pickups
@@ -1738,6 +1751,7 @@ function buildWorld(ti,mir){const rnd=srn;
  for(const i of TR.rocks)hazR.push({i,t:rnd(1,5),b:null});
  if(TR.creek!=null)creekBridge(at);
  if(TR.wall)speedwayWalls(at);
+ if(TR.pcb)boardFloor();
  if(TR.neon)neonWalls(at);
  if(TR.arches)lightArches();
  if(TR.guard)guardWalls();
@@ -3053,6 +3067,34 @@ function cutRails(pt,L){const hw=TR.cut.hw,b=[],v=[],c=[],cl=TR.neon.map(k=>new 
 function cutHit(t){const {L,pt,loc}=TR.scF,{s,o}=loc(t.x,t.z),hw=TR.cut.hw,lim=hw-t.st.sz[0]/2,m=Math.abs(o),g=Math.sign(o);
  if(s<0||s>L||m<=lim||m>hw+1.2)return;const e=pt(s/L,g*hw);if(distAt(e.x,e.z)<TR.wall)return;
  const nx=e.tz*g,nz=-e.tx*g,vn=t.vx*nx+t.vz*nz;t.x-=nx*(m-lim);t.z-=nz*(m-lim);if(vn>0){t.vx-=nx*vn*1.2;t.vz-=nz*vn*1.2;if(vn>4)sfx('scrape',t.x,t.z)}}
+// motherboard floor (TR.pcb). Repeating board texture: solder mask with etched trace bundles, plated holes and reference marks
+const pcbTex=()=>{const t=cvTex('pcb',1024,1024,(c,w)=>{c.fillStyle='#0a2420';c.fillRect(0,0,w,w);const wrap=f=>{for(const x of[-w,0,w])for(const y of[-w,0,w]){c.save();c.translate(x,y);f();c.restore()}};
+  c.lineJoin='round';for(let b=0;b<15;b++){const n=3+Math.floor(th(b,1,2)*5),x=th(b,2,3)*w,y=th(b,3,4)*w,l1=120+th(b,4,5)*260,l2=40+th(b,5,6)*110,l3=90+th(b,6,7)*240,v=b%2,e=th(b,7,8)>.5?1:-1,g=11;
+   wrap(()=>{c.strokeStyle=b%4?'#134238':'#19564a';c.lineWidth=3.4;for(let k=0;k<n;k++){const o=k*g,q=k*g*.414*e,P=[[0,o],[l1-q,o],[l1+l2-q,o+l2*e],[l1+l2+l3,o+l2*e]];c.beginPath();P.forEach(([a,d],i)=>{const X=x+(v?d:a),Y=y+(v?a:d);i?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke();
+     for(const [a,d] of[P[0],P[3]]){c.fillStyle='#7a6a34';c.beginPath();c.arc(x+(v?d:a),y+(v?a:d),5,0,TAU);c.fill();c.fillStyle='#06120f';c.beginPath();c.arc(x+(v?d:a),y+(v?a:d),2.2,0,TAU);c.fill()}}})}
+  for(let k=0;k<70;k++){const x=th(k,11,1)*w,y=th(k,12,2)*w;wrap(()=>{c.fillStyle='#5e5630';c.beginPath();c.arc(x,y,4.2,0,TAU);c.fill();c.fillStyle='#06120f';c.beginPath();c.arc(x,y,1.9,0,TAU);c.fill()})}
+  c.font='600 20px sans-serif';for(let k=0;k<16;k++){const x=th(k,21,1)*w,y=th(k,22,2)*w,s='RCULQ'[k%5]+(10+Math.floor(th(k,23,3)*89));wrap(()=>{c.strokeStyle=c.fillStyle='rgba(205,225,220,.34)';c.lineWidth=2;c.strokeRect(x,y,34,18);c.fillText(s,x+40,y+16)})}});
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+// glowing buses between the parts: [colour, lanes, points x z x z ...]. They run under the road (hidden there) and end in pads
+const BUS=[[0xffd820,8,[-97,-33,122,-33,136,-19,176,-19]],[0x9a40ff,4,[36,-8,62,-8,72,2,172,2]],[0xff5a14,7,[58,84,68,74,68,31,82,17,172,17]],[0x20ff9a,5,[-34,-8,-46,-8,-65,11,-176,11]],[0x00c8ff,8,[204,-30,204,-84]],
+  [0x00c8ff,5,[196,-128,120,-128,104,-112,-90,-112,-106,-128,-240,-128]],[0xff5a14,6,[6,104,6,136,-20,162,-150,162]],[0xff10b0,4,[170,104,170,150,196,176,260,176]]],BUSG={gap:1.7,w:.42,k:.5,step:4};
+// printed labels: [text, x, z, height of the letters]
+const SILK=[['DIMM_A1  DIMM_A2',-128,-22,4.4],['M2_1',-46,-17,4.4],['PCIEX16_1',-32,104,4.4],['CPU_PWR',140,-9,3.6],['BAT1',-116,-7,3.6],['GRIDLINE  X19-PRO',-104,27,9],['CHIPSET',150,-142,6],['ATX_24P',-250,112,5]];
+// keep loose parts off the buses and labels (called before the scenery is placed)
+function boardClear(){const m=TR.mir?-1:1;for(const [,n,q] of BUS)for(let i=0;i+3<q.length;i+=2){const l=Math.hypot(q[i+2]-q[i],q[i+3]-q[i+1]),t=Math.ceil(l/9);for(let u=0;u<=t;u++)EX.push({x:lerp(q[i],q[i+2],u/t)*m,z:lerp(q[i+1],q[i+3],u/t),r:n*BUSG.gap/2+2})}
+ for(const [s,x,z,h] of SILK)for(let d=-1;d<=1;d+=.25)EX.push({x:(x+d*s.length*h*.32)*m,z,r:h*.8+1})}
+function boardFloor(){const m=TR.mir?-1:1,v=[],c=[],hid=(x,z)=>distAt(x,z)<TR.wall+1.4||TR.scS&&scD(x,z)<cutW()+7,Y=(x,z)=>H(x,z)+.17,
+  quad=(ax,az,bx,bz,w,k)=>{const l=Math.hypot(bx-ax,bz-az)||1,nx=-(bz-az)/l*w/2,nz=(bx-ax)/l*w/2,P=(x,z)=>[x*m,Y(x*m,z),z];v.push(...P(ax+nx,az+nz),...P(ax-nx,az-nz),...P(bx+nx,bz+nz),...P(ax-nx,az-nz),...P(bx-nx,bz-nz),...P(bx+nx,bz+nz));for(let i=0;i<6;i++)c.push(k.r,k.g,k.b)};
+ for(const [col,n,q] of BUS){const k=new THREE.Color(col).multiplyScalar(BUSG.k),p=[];for(let i=0;i<q.length;i+=2)p.push([q[i],q[i+1]]);
+  const dir=p.slice(1).map((b,i)=>{const l=Math.hypot(b[0]-p[i][0],b[1]-p[i][1]);return[(b[0]-p[i][0])/l,(b[1]-p[i][1])/l]});
+  for(let j=0;j<n;j++){const o=(j-(n-1)/2)*BUSG.gap,L=p.map((a,i)=>{const d=dir[Math.max(0,i-1)],e=dir[Math.min(dir.length-1,i)],nx=-(d[1]+e[1]),nz=d[0]+e[0],f=o*2/(nx*nx+nz*nz);return[a[0]+nx*f,a[1]+nz*f]});   // mitred parallel lane
+   for(let i=0;i+1<L.length;i++){const [a,b]=[L[i],L[i+1]],t=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/BUSG.step);for(let u=0;u<t;u++){const x0=lerp(a[0],b[0],u/t),z0=lerp(a[1],b[1],u/t),x1=lerp(a[0],b[0],(u+1)/t),z1=lerp(a[1],b[1],(u+1)/t);if(!hid((x0+x1)/2*m,(z0+z1)/2))quad(x0,z0,x1,z1,BUSG.w,k)}}
+   for(const e of[L[0],L[L.length-1]])if(!hid(e[0]*m,e[1]))quad(e[0]-.55,e[1],e[0]+.55,e[1],1.1,k)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3})));
+ // labels read from the long straight; screw holes with gold rings
+ for(const [s,x,z,h] of SILK){const t=cvTex('silk'+s,1024,96,(c,w,H1)=>{c.font='800 76px sans-serif';c.textBaseline='middle';c.fillStyle='#fff';c.textAlign='center';c.fillText(s,w/2,H1/2+4,w)}),p=new THREE.PlaneGeometry(h*14,h*1.32,16,2).rotateX(-Math.PI/2).rotateY(Math.PI),a=p.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,H(x*m+a.getX(i),z+a.getZ(i))+.15);
+  const q=new THREE.Mesh(p,new THREE.MeshBasicMaterial({map:t,color:0x9ab8b4,transparent:true,opacity:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));q.position.set(x*m,0,z);world.add(q)}
+ const O=[[-60,120],[250,120],[60,-110],[-170,-105],[-270,90]].map(([x,z])=>({x:x*m,y:H(x*m,z),z,sx:1,sy:1,sz:1}));world.add(inst(merge([part(C7(5,5,.3,24),0xc89a30,0,.1,0),part(C7(3,3,.34,20),0x05080a,0,.12,0)]),pcMat(),O))}
 // lit walls (TR.neon): a bright tube along the top and a thin one low on the inner face, with their light spilling onto the ground
 function neonWalls(at){const W=TR.wall,v=[],c=[],gv=[],gc=[],on=i=>{const q=at(i,W),p=at(i,-W);return[q,p].map(o=>!(TR.scS&&scD(o.x,o.z)<gapW()))},
   quad=(V,C,a,b,d,e,ca,cb)=>{V.push(...a,...b,...d,...b,...e,...d);for(const k of[ca,cb,ca,cb,cb,ca])C.push(k.r,k.g,k.b)},blk=new THREE.Color(0);
