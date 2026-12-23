@@ -2151,7 +2151,8 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(a.pers=='opportunist'&&!t.item&&!a.inSc&&!a.inLp){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
  let diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h);if(!TR.wall&&!TR.guard&&!a.inSc&&!a.inLp&&(distAt(t.x,t.z)>RW+1||a.stuck>.3||a.det>0))diff=aiProbe(t,diff);else a.side=0;
  const I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc&&!a.inLp?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
- const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*(1-clamp(c*a.d.bk,0,.55))*(t.fin?.6:1);
+ // target speed follows the same pace multipliers as vmax (difficulty, rubber-band, nitro), then eases for corners
+ const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*a.d.sm*(t.rbm||1)*(t.nitro>0?1.45:1)*(1-clamp(c*a.d.bk,0,.55))*(t.fin?.6:1);
  I.th=sF<vt?1:sF>vt+4?-.6:.2;if(Math.abs(diff)>1.3)I.th=.35;if(a.inLp)I.th=a.lpS||t.air||sF<34?1:-.5;
  a.wait=0;for(const c of TR.stops){const g=(c.i-t.idx+N)%N;if(c.warn&&g>1&&g<c.r){a.wait=1;I.th=sF>.5?-1:0}}
  // stuck
@@ -2187,7 +2188,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  if(G.t<0){I.th=0;I.fire=0;I.item=0}
  if(t.fin&&t.pi>=0){t.ai||(t.ai={pers:'clean',d:DIFF[1],tm:0,lane:0,wf:.3,ph:0,useSc:0,stuck:0,rev:0,er:0})}
  const d=distAt(t.x,t.z),sf=surfAt(t.x,t.z,d),S1=st.hov?HSURF(sf):SURF[sf],S0=offRoad(t.x,t.z,d,sf)?{g:S1.g,s:Math.min(S1.s,(st.hov?HSURF(TR.road):SURF[TR.road]).s*OFFK)}:S1;if(sf=='water'&&t.surf!='water'&&Math.hypot(t.vx,t.vz)>6)sfx('splash',t.x,t.z);t.surf=sf;
- const rb=G.cfg.rb&&t.ai&&t.pi<0&&G.hum.length?(()=>{const p=clamp((Math.max(...G.hum.map(h=>h.score))-t.score)/RBD.span,-1,1);return 1+p*(p>0?t.ai.d.rb:RBD.dn)})():1;
+ const rb=G.cfg.rb&&t.ai&&t.pi<0&&G.hum.length?(()=>{const p=clamp((Math.max(...G.hum.map(h=>h.score))-t.score)/RBD.span,-1,1);return 1+p*(p>0?t.ai.d.rb:RBD.dn)})():1;t.rbm=rb;
  if(st.rgn&&t.hp<st.arm&&G.t-t.hitT>4)t.hp=Math.min(st.arm,t.hp+st.arm*st.rgn*dt);
  const sb=st.slp?st.slp*draft(t,dt):0;
  const vmax=st.spd*(1+sb)*S0.s*(.55+.45*t.zn.eng)*(t.over>0?.6:1)*(t.nitro>0?1.45:1)*(t.sqt>0?t.sq.v:1)*(t.ai&&t.pi<0?t.ai.d.sm:1)*rb;
