@@ -527,6 +527,7 @@ const TRACKS=[
  sq:[['fast',219],['slow',290]],   // run at the drawbridge; the bend after the dock
  ramps:[],patch:[[170,2,6,'oil'],[250,-2,5,'oil'],[330,-2,6,'puddle'],[60,2,5.5,'puddle']],rocks:[]},
 // bobby-pin layout: a gentle straight, a tight closed hairpin, a long wavy return, then a wide flared turn; banked walls throughout
+// arches = [first, last, step] light arches over the road (samples), neon = [left, right] colours of the lit walls
 // ease = [a, b, k]: banking between samples a and b is cut to k and all of it is blended over a longer distance (the esses)
 {id:'grid',name:'Gridline Hairpin',sc:[332,372],road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
@@ -535,7 +536,9 @@ const TRACKS=[
   landmarks:[{k:'zig',i:130,s:1,d:60,c:0x1a5a7a},{k:'dome',i:40,s:-1,d:45,c:0x30a0c0},{k:'mast',i:330,s:1,d:40,c:0x40c0e0}],
   ambient:[{fx:'dust',r:2,c:0x60e0ff}],weather:null,sound:{type:'hum',vol:.03},rut:[0,.06]},
  pts:[[-180,-62],[-120,-60],[-60,-58],[0,-55],[60,-53],[120,-51],[180,-49],[239,-42],[263,0],[239,42],[170,60],[125,84],[80,66],[35,38],[-10,49],[-55,80],[-100,76],[-145,44],[-188,50],[-232,36],[-258,-6],[-240,-46],[-205,-62]],
- sq:[['fast',10]],   // off the line, down the long straight
+ // off the line, four staggered down the long straight, then a drag on the inside line of the hairpin
+ sq:[['fast',10],['fast',30,3.9,5.4],['fast',50,-3.9,5.4],['fast',70,3.9,5.4],['fast',90,-3.9,5.4],['slow',142,-3.7,6.2]],
+ arches:[15,115,10],neon:[0x00a8ff,0xff10b0],
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
 {id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
@@ -1617,7 +1620,7 @@ function easeBank(a,b,k){const E=12,W=8;for(let i=a-E;i<=b+E;i++)TR.bk[(i+N)%N]*
  for(let n=0;n<3;n++){const q=TR.bk.slice();for(let i=0;i<N;i++){let t=0;for(let j=-W;j<=W;j++)t+=q[(i+j+N)%N];TR.bk[i]=t/(2*W+1)}}}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1712,6 +1715,8 @@ function buildWorld(ti,mir){const rnd=srn;
  for(const i of TR.rocks)hazR.push({i,t:rnd(1,5),b:null});
  if(TR.creek!=null)creekBridge(at);
  if(TR.wall)speedwayWalls(at);
+ if(TR.neon)neonWalls(at);
+ if(TR.arches)lightArches();
  if(TR.guard)guardWalls();
  if(TR.fold!=null)foldBoards();
  roadSquares(at);
@@ -2401,7 +2406,7 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
- ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(SKYP)plumeStep();if(RUNA)runStep(dt);if(HARB)harborStep(dt);
+ ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(SKYP)plumeStep();if(ARCH)archGlow();if(RUNA)runStep(dt);if(HARB)harborStep(dt);
  stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);stepBolts(dt);cpStep(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
@@ -2867,7 +2872,7 @@ function creekBridge(at){const s=SM[TR.creek],wm=mL(0xffffff,{map:woodTex()}),y=
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();
  world.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:SURF.water.c,roughness:.08,metalness:.35,transparent:true,opacity:.85,side:THREE.DoubleSide})))}
 // speedway: concrete walls on both sides (tops striped), catch fence on the outer wall
-function speedwayWalls(at){const W=TR.wall,bo=Math.sign(TR.bk.reduce((a,b)=>a+b,0)),cm=mL(0xffffff,{map:wallTex(),side:THREE.DoubleSide}),fm=new THREE.MeshBasicMaterial({color:0x2a2e33,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}),pl=[];
+function speedwayWalls(at){const W=TR.wall,bo=Math.sign(TR.bk.reduce((a,b)=>a+b,0)),cm=TR.neon?mL(0x1a2634,{metalness:.5,roughness:.45,side:THREE.DoubleSide}):mL(0xffffff,{map:wallTex(),side:THREE.DoubleSide}),fm=new THREE.MeshBasicMaterial({color:0x2a2e33,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}),pl=[];
  const strip=(pts,mat)=>{const v=[],uv=[],ix=[];let u=0;pts.forEach((q,k)=>{if(k)u+=Math.hypot(q[0]-pts[k-1][0],q[2]-pts[k-1][2])/4;v.push(...q.slice(0,3),...q.slice(3));uv.push(u,0,u,1);if(k<pts.length-1)ix.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2)});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;world.add(m)};
  // the wall opens where a shortcut strip leaves the track (flush ends the current wall run)
@@ -2876,6 +2881,27 @@ function speedwayWalls(at){const W=TR.wall,bo=Math.sign(TR.bk.reduce((a,b)=>a+b,
    if(sg==bo){fe.push([r.x,y+1.4,r.z,r.x,y+5,r.z]);if(i%5==0)pl.push({x:r.x,y:y+1.4,z:r.z,sx:1,sy:1,sz:1,r:0})}}
   flush()}
  world.add(inst(C7(.07,.07,3.6,5).translate(0,1.8,0),mL(0x55595e),pl))}
+// lit walls (TR.neon): a bright tube along the top and a thin one low on the inner face, with their light spilling onto the ground
+function neonWalls(at){const W=TR.wall,v=[],c=[],gv=[],gc=[],on=i=>{const q=at(i,W),p=at(i,-W);return[q,p].map(o=>!(TR.scS&&segD(o.x,o.z,...TR.scS)<SCG))},
+  quad=(V,C,a,b,d,e,ca,cb)=>{V.push(...a,...b,...d,...b,...e,...d);for(const k of[ca,cb,ca,cb,cb,ca])C.push(k.r,k.g,k.b)},blk=new THREE.Color(0);
+ [1,-1].forEach((sg,n)=>{const col=new THREE.Color(TR.neon[n]),dim=col.clone().multiplyScalar(.55),low=col.clone().multiplyScalar(.3);
+  for(let i=0;i<N;i++){if(!on(i)[n]||!on(i+1)[n])continue;const P=(j,o,y)=>{const w=at(j,sg*W),q=at(j,sg*o);return[q.x,H(w.x,w.z)+y,q.z]},G=(j,o)=>{const q=at(j,sg*o);return[q.x,H(q.x,q.z)+.16,q.z]};
+   quad(v,c,P(i,W-.05,1.1),P(i,W-.05,1.44),P(i+1,W-.05,1.1),P(i+1,W-.05,1.44),col,col);quad(v,c,P(i,W-.05,1.44),P(i,W+.3,1.44),P(i+1,W-.05,1.44),P(i+1,W+.3,1.44),col,col);
+   quad(v,c,P(i,W-.05,.3),P(i,W-.05,.42),P(i+1,W-.05,.3),P(i+1,W-.05,.42),dim,dim);quad(gv,gc,G(i,W-.1),G(i,W-3.4),G(i+1,W-.1),G(i+1,W-3.4),low,blk)}});
+ const mk=(V,C,o)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,...o})))};
+ mk(v,c,{});mk(gv,gc,{blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4})}
+// light arches (TR.arches): dark frames over the road whose tubes light in turn, a pulse running ahead of the tanks.
+// h / sh = height of the crown and shoulders, v = arches the pulse passes per second, gap = arches between pulses, base = brightness at rest
+const ARC={h:10,sh:6.4,v:5.5,gap:6,base:.42};
+let ARCH=null; // {m: [tubes, crown glow, light on the road], c: [colour per arch]}
+function lightArches(){const [a,b,st]=TR.arches,w=TR.wall+1.7,L=[],P=[[-w,-.6],[-w,ARC.sh],[-w+4.4,ARC.h],[w-4.4,ARC.h],[w,ARC.sh],[w,-.6]],fr=[],tb=[];for(let i=a;i<=b;i+=st){const s=SM[i];L.push({x:s.x,y:H(s.x,s.z),z:s.z,sx:1,sy:1,sz:1,r:s.a})}
+ for(let k=0;k<5;k++){const [x0,y0]=P[k],[x1,y1]=P[k+1];fr.push(beam([x0,y0,0],[x1,y1,0],.95,0x141c28));for(const z of[-.52,.52])tb.push(beam([x0,y0,z],[x1,y1,z],.42,0xffffff))}
+ for(const sg of[-1,1])fr.push(part(box(2.2,1.6,2.2),0x202c3a,sg*w,.4,0),beam([sg*w,3.4,0],[sg*(w+1.6),0,0],.5,0x141c28));
+ const add={blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide},gl=new THREE.PlaneGeometry(w*2.9,11).translate(0,ARC.h-1,0),fl=new THREE.PlaneGeometry(TR.wall*2.3,7).rotateX(-Math.PI/2).translate(0,.3,0);
+ world.add(inst(merge(fr),mL(0xffffff,{vertexColors:true,metalness:.5,roughness:.5}),L));
+ const m=[[merge(tb),new THREE.MeshBasicMaterial()],[gl,new THREE.MeshBasicMaterial({map:haloTex(),...add})],[fl,new THREE.MeshBasicMaterial({map:haloTex(),...add})]].map(([g,mt])=>{const q=inst(g,mt,L);q.castShadow=false;world.add(q);return q});
+ const [h0,h1]=TR.neon.map(c=>new THREE.Color(c).getHSL({}).h);ARCH={m,c:L.map((_,k)=>new THREE.Color().setHSL(lerp(h0,h1,k/(L.length-1)),1,.5))};archGlow()}   // through the hues, so the middle arches stay vivid
+function archGlow(){ARCH.c.forEach((c,k)=>{const d=((AT*ARC.v-k)%ARC.gap+ARC.gap)%ARC.gap,f=ARC.base+(1-ARC.base)*Math.exp(-d*.8);ARCH.m.forEach((m,j)=>m.setColorAt(k,tc.copy(c).multiplyScalar(j?(f-ARC.base*.6)*[0,.8,.9][j]:f*1.15)))});for(const m of ARCH.m)m.instanceColor.needsUpdate=true}
 function fallenTrees(at){TR.blk=[...(TR.rail?TR.yb:[])];const bark=0x5a4330,vm=mL(0xffffff,{vertexColors:true});
  for(const [i,sd,len] of TR.falls||[]){const R=at(i,sd*(RW+3)),T=at(i+2,sd*(RW+3-len)),dx=T.x-R.x,dz=T.z-R.z,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,y=H(R.x,R.z);
   const g=[part(C7(.5,.8,L,8).rotateX(Math.PI/2),bark,0,.75,L/2),part(C7(2,2,.5,9).rotateX(Math.PI/2),0x4a3424,0,1.4,-.2),part(DO(.7),0x5a4a38,.9,.4,-.5),part(DO(.5),0x5a4a38,-1,.3,-.4),
