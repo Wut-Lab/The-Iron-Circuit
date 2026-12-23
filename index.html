@@ -571,8 +571,8 @@ const PERS=['aggressive','defensive','opportunist','clean'];
    Each cup further down the list adds CUPSK skill on top of the chosen difficulty. */
 const CUPSK=.05,SHARP=.65;
 // skill -> re reaction s, sp aim error, er lane wobble m, bk corner braking, lk hazard look-ahead, wa / lt item waste / hesitation
-function aiSkill(d,sk){sk=clamp(sk,0,1);return{...d,sk,re:.75-.75*sk,sp:.16-.16*sk,er:6.3-6.3*sk,bk:1-.5*sk,lk:.6+.8*sk,wa:Math.max(0,.35-sk)*.8,lt:Math.min(1,.4+1.2*sk)}}
-const DIFF=[{n:'Easy',sk:.2,sm:.88,rb:.12,sc:0,up:[0,1]},{n:'Normal',sk:.5,sm:1,rb:.2,sc:.3,up:[1,2]},{n:'Hard',sk:.8,sm:1.06,rb:.25,sc:.6,up:[2,3]}].map(d=>aiSkill(d,d.sk));
+function aiSkill(d,sk){sk=clamp(sk,0,1);return{...d,sk,re:.75-.75*sk,sp:.16-.16*sk,er:6.3-6.3*sk,cm:.6+.3*sk,lk:.6+.8*sk,wa:Math.max(0,.35-sk)*.8,lt:Math.min(1,.4+1.2*sk)}}
+const DIFF=[{n:'Easy',sk:.2,sm:.88,rb:.12,av:.9,ae:.1,sc:0,up:[0,1]},{n:'Normal',sk:.5,sm:1,rb:.2,av:.6,ae:.15,sc:.3,up:[1,2]},{n:'Hard',sk:.8,sm:1.06,rb:.25,av:.3,ae:.2,sc:.6,up:[2,3]}].map(d=>aiSkill(d,d.sk));
 // rubber-banding: AI pace eases from x(1-dn) when RBD.span track steps ahead of the leading human to x(1+rb) that far behind (rb per difficulty)
 const RBD={dn:.09,span:60};
 // rivals race one tech class above the player (target TR: player + up, held inside that class); above S they are S+:
@@ -2149,6 +2149,9 @@ function aiProbe(t,want){const near=[],hw=t.st.sz[2]*.4+.2,a=t.ai;for(const L of
   const w=L-o*3.5-(o&&a.side&&sg!=a.side?2.5:0);if(w>bs){bs=w;best=wrapA(want+o*sg);t.ai.pick=o?sg:0}}
  a.side=a.pick;return best}
 function aiReset(t){const s=SM[t.idx];Object.assign(t,{x:s.x,z:s.z,y:H(s.x,s.z),h:s.a,tw:s.a,vx:0,vz:0,vy:0,wo:0});Object.assign(t.ai,{at:null,idle:0,stuck:0,rev:0,det:0,side:0,inSc:0,inLp:0,lpS:0})}
+// fastest speed at which the turn rate (which falls with speed, as in stepTank) still covers the curvature ahead, using share cm of it
+function aiCornerV(t,cm){const s0=SM[(t.idx+8)%N],s1=SM[(t.idx+35)%N],c=Math.max(Math.abs(wrapA(s1.a-s0.a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),
+  k=c/Math.max(1,Math.hypot(s1.x-s0.x,s1.z-s0.z)),T=cm*t.st.turn*(.5+.5*t.zn.trk);return Math.max(t.st.spd*.35,T/(k+.42*T/t.st.spd))}
 function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(t.fin){a.useSc=0}
  let look=TR.el?Math.max(3,Math.round((12+Math.abs(sF)*.8)/TR.sp)):Math.floor(7+Math.abs(sF)*.35);if(TR.el){const ok=l=>{const q=SM[(t.idx+l)%N];return distAt((t.x+q.x)/2,(t.z+q.z)/2)<RW+3};while(look>4&&!ok(look))look-=2;if(distAt(t.x,t.z)>RW+3.5&&!(TR.scS&&segD(t.x,t.z,...TR.scS)<6)&&!a.inLp){a.off=(a.off||0)+dt;if(a.off>3){a.off=0;respawn(t);return}}else a.off=0}
@@ -2164,8 +2167,8 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(a.pers=='opportunist'&&!t.item&&!a.inSc&&!a.inLp){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
  let diff=wrapA(Math.atan2(tx-t.x,tz-t.z)-t.h);if(!TR.wall&&!TR.guard&&!a.inSc&&!a.inLp&&(distAt(t.x,t.z)>RW+1||a.stuck>.3||a.det>0))diff=aiProbe(t,diff);else a.side=0;
  const I=t.inp,s0=SM[t.idx];I.st=clamp(diff*2.4-(TR.el&&!a.inSc&&!a.inLp?((t.x-s0.x)*s0.nx+(t.z-s0.z)*s0.nz-off)*.06:0),-1,1);
- // target speed follows the same pace multipliers as vmax (difficulty, rubber-band, nitro), then eases for corners
- const c=Math.max(Math.abs(wrapA(SM[(t.idx+35)%N].a-SM[(t.idx+8)%N].a)),TR.el?Math.abs(wrapA(SM[(t.idx+14)%N].a-SM[t.idx].a))*1.6:0),vt=t.st.spd*a.d.sm*(t.rbm||1)*(t.nitro>0?1.45:1)*(1-clamp(c*a.d.bk,0,.55))*(t.fin?.6:1);
+ // target speed: the same pace multipliers as vmax (difficulty, rubber-band, nitro), capped by the corner speed the tank can actually turn through
+ const vt=Math.min(t.st.spd*a.d.sm*(t.rbm||1)*(t.nitro>0?1.45:1),aiCornerV(t,a.d.cm))*(t.fin?.6:1);
  I.th=sF<vt?1:sF>vt+4?-.6:.2;if(Math.abs(diff)>1.3)I.th=.35;if(a.inLp)I.th=a.lpS||t.air||sF<34?1:-.5;
  a.wait=0;for(const c of TR.stops){const g=(c.i-t.idx+N)%N;if(c.warn&&g>1&&g<c.r){a.wait=1;I.th=sF>.5?-1:0}}
  // stuck
@@ -2330,9 +2333,11 @@ function unlockCheck(t){for(const x of UPG)if(!G.ul.includes(x.k)&&upOk(x.k)){G.
 function statHit(t){S.stats.hits++;unlockCheck(t);const c=ctAdd('hits');if(c)toast(t,'Contract complete: '+c)}
 function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}if(G?.cfg.dly?.tw=='glass')dmg*=DLY.glass;
  const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l;
+ // AI hitting AI: damage scaled by difficulty (av), engine zone cut further (ae), so the chasing pack keeps its pace
+ const aa=t.ai&&t.pi<0&&by&&by!=t&&by.pi<0;if(aa)dmg*=t.ai.d.av;
  dmg*=1-(t.st.dr||0);if(t.st.fa&&dot<-.5){dmg*=1-t.st.fa;emit(t.x+fx*2.6,t.y+1.2,t.z+fz*2.6,5,{c:0xffdd88,v:4,l:.2,s:.6})}
  t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,Math.min(SHK.hitMax,dmg*SHK.hit));const z=dot>.5?'eng':dot<-.5?'tur':'trk';
- t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
+ t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6*(aa&&z=='eng'?1-t.ai.d.ae:1));
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.burn=0;t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
  if(by&&by!=t)by.kills++;if(G.bty?.t==t){const v=G.bty.v;if(by&&by!=t){by.btyE=(by.btyE||0)+v;by.btyN=(by.btyN||0)+1;btyMsg(o=>o==by?`Bounty claimed: +${cash(v)}`:o==t?`${by.name} took your bounty`:`${by.name} claimed the bounty on ${t.name}`)}else btyMsg(()=>`${t.name} is down: the bounty is void`);btyDrop()}igniteAt(t.x,t.z,by,3);emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);blastShake(t.x,t.z,SHK.kill)}
