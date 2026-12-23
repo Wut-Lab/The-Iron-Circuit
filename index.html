@@ -529,7 +529,7 @@ const TRACKS=[
 // bobby-pin layout: a gentle straight, a tight closed hairpin, a long wavy return, then a wide flared turn; banked walls throughout
 // arches = [first, last, step] light arches over the road (samples), neon = [left, right] colours of the lit walls,
 // ram = [sample, side] pair of giant memory sticks beside the road, slots = the same for a pair of empty slots,
-// cpu = [x, z, sample its face is turned to]
+// cpu = [x, z, sample its face is turned to], gpu = [x, z] graphics card facing -z, ssd = [x, z], caps = [[sample, side]] capacitor groups
 // ease = [a, b, k]: banking between samples a and b is cut to k and all of it is blended over a longer distance (the esses)
 {id:'grid',name:'Gridline Hairpin',sc:[332,372],road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
@@ -541,6 +541,7 @@ const TRACKS=[
  // off the line, three staggered down the long straight, then a drag on the inside line of the hairpin
  sq:[['fast',10],['fast',32,3.9,5.4],['fast',58,-3.9,5.4],['fast',84,3.9,5.4],['slow',142,-3.7,6.2]],
  arches:[15,115,10],neon:[0x00a8ff,0xff10b0],ram:[19,-1],slots:[2,-1],cpu:[206,3,112],
+ gpu:[30,92],ssd:[2,-9],caps:[[198,-1],[214,1],[249,-1],[284,1],[316,-1]],
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
 {id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
@@ -574,7 +575,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.cpu)m.cpu[0]=-m.cpu[0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);for(const k of['cpu','gpu','ssd'])if(m[k])m[k][0]=-m[k][0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];m.caps?.forEach(q=>q[1]=-q[1]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -1622,7 +1623,7 @@ function easeBank(a,b,k){const E=12,W=8;for(let i=a-E;i<=b+E;i++)TR.bk[(i+N)%N]*
  for(let n=0;n<3;n++){const q=TR.bk.slice();for(let i=0;i<N;i++){let t=0;for(let j=-W;j<=W;j++)t+=q[(i+j+N)%N];TR.bk[i]=t/(2*W+1)}}}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;LED=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1706,6 +1707,9 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.ram)ramSticks(at);
  if(TR.slots)ramSlots(at);
  if(TR.cpu)cpuChip();
+ if(TR.gpu)gpuCard();
+ if(TR.ssd)ssdStick();
+ if(TR.caps)capGroups(at);
  buildEnv(at);
  const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
  for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});const sx=rnd(.5,1.4),sz=rnd(.5,1.4);rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx,sy:rnd(.4,1),sz,r:rnd(0,3)});solids.push({x:p.x,z:p.z,r:Math.max(sx,sz)*.85})}
@@ -2411,7 +2415,7 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
- ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(SKYP)plumeStep();if(ARCH)archGlow();if(CHIP)chipGlow();if(RUNA)runStep(dt);if(HARB)harborStep(dt);
+ ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(SKYP)plumeStep();if(ARCH)archGlow();if(CHIP)chipGlow();if(LED)ledBlink();if(RUNA)runStep(dt);if(HARB)harborStep(dt);
  stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);stepBolts(dt);cpStep(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
@@ -2956,6 +2960,53 @@ function cpuChip(){const [x0,z0,fi]=TR.cpu,f=SM[fi],{S:D,sock,tilt}=CPU,W=D+sock
  EX.push({x:x0,z:z0,r:W*.72+6});for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(Math.max(Math.abs(i),Math.abs(j))==2){const q=wd(i*W*.21,j*W*.21);solids.push({x:q[0],z:q[1],r:W*.1})}chipGlow()}
 // slow breathing glow
 function chipGlow(){const k=.5+.5*Math.sin(AT*1.7);for(const [m,c,p] of CHIP.m)m.color.copy(c).multiplyScalar(1-p*k)}
+// shared by the parts below: a self-lit painted material, a neon one, a lettered panel, and rows of solids / keep-out circles for a box footprint
+const pcMat=()=>selfLit(mL(0xffffff,{vertexColors:true,metalness:.25,roughness:.55}),.35),pcLit=(c,k=1.2)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)}),
+ pcFace=(t,k=.45)=>mL(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:k,metalness:.3,roughness:.5,flatShading:false}),
+ pcFoot=(x,z,L,ry,r,ex)=>{for(let d=-L/2;d<=L/2;d+=r*1.4)solids.push({x:x+Math.cos(ry)*d,z:z-Math.sin(ry)*d,r});for(let d=-L/2;d<=L/2;d+=ex)EX.push({x:x+Math.cos(ry)*d,z:z-Math.sin(ry)*d,r:ex})};
+// graphics card standing on its edge in a slot (TR.gpu), fans toward the road. L, h, d = size, fan = fan radius, lit = glow colour. The fans stand still
+const GPU={L:68,h:25,d:9,fan:9.3,lit:0xff3c00};
+const gpuTex=()=>cvTex('gpu',1024,128,(c,w,h)=>{c.fillStyle='#0b0e12';c.fillRect(0,0,w,h);c.textBaseline='middle';c.fillStyle='#ff7a2a';c.font='italic 900 96px Impact,sans-serif';c.fillText('GRIDLINE',40,h/2,500);c.fillStyle='#f2f2ee';c.font='700 54px sans-serif';c.fillText('GX 9000  24 GB',580,h/2+4,410)});
+function gpuCard(){const [x0,z0]=TR.gpu,{L,h:Hh,d:D,fan:R}=GPU,g=[],lit=[],dk=0x161b22,md=0x2c343f,y0=3,ym=y0+Hh/2,F=[-1,0,1].map(k=>k*(R*2+2.6));
+ // slot, contacts, board and bracket with its sockets
+ g.push(part(box(L*.72,2.6,6),dk,4,.9,-1.5),part(box(L*.7,.4,6.3),0x39424e,4,1.6,-1.5));for(let k=0;k<44;k++)if(k!=9)g.push(part(box(.6,1.4,.5),0xffb838,4-L*.33+k*L*.66/43,2.5,-1.1));
+ g.push(part(box(L,Hh,1),0x0e5a38,0,ym,-D/2),part(box(1.2,Hh+7,D+5),0xaab4be,-L/2-1,ym-1,0));for(let k=0;k<4;k++)g.push(part(box(.6,2.4,D*.62),0x0a0c10,-L/2-1.7,y0+4+k*5.4,.5));
+ // fin stack, then the shroud: a frame, struts between the fans and slanted corner plates
+ for(let k=0;k<56;k++)g.push(part(box(.35,Hh-1.6,D-2.2),k%2?0x58626d:0x3e4750,-L/2+1.6+k*(L-3.2)/55,ym,-.2));
+ for(const y of[y0+.9,y0+Hh-.9])g.push(part(box(L,1.8,D),dk,0,y,.4));for(const x of[-L/2+.8,L/2-.8])g.push(part(box(1.6,Hh,D),dk,x,ym,.4));for(const x of[(F[0]+F[1])/2,(F[1]+F[2])/2])g.push(part(box(2.4,Hh,2),md,x,ym,D/2));
+ for(const sx of[-1,1])for(const sy of[-1,1])g.push(beam([sx*(L/2-.8),ym+sy*(Hh/2-7),D/2+.2],[sx*(L/2-7.5),ym+sy*(Hh/2-.8),D/2+.2],2.6,md));
+ for(const x of F){g.push(part(new THREE.TorusGeometry(R+.5,.8,6,28),dk,x,ym,D/2+.3),part(C7(2.7,2.9,1.6,16).rotateX(Math.PI/2),md,x,ym,D/2+.5));lit.push(part(new THREE.TorusGeometry(R+.55,.24,5,32),0xffffff,x,ym,D/2+1.15),part(new THREE.TorusGeometry(1.9,.16,4,20),0xffffff,x,ym,D/2+1.35));
+  for(let k=0;k<11;k++){const a=k/11*TAU,b=box(R-2.9,2.5,.3);b.rotateX(.62);b.translate((R+2.5)/2,0,0);b.rotateZ(a);g.push(part(b,0x3a4450,x,ym,D/2-.3))}}
+ // power plug and its cables, looping down behind the card
+ g.push(part(box(8,2.4,4),0x0a0c10,L*.27,y0+Hh+.9,-1));for(let j=0;j<4;j++){const X=L*.27-2.7+j*1.8,P=k=>{const a=k/9*Math.PI*.94;return[X,y0+Hh+1.8+Math.sin(a)*6-Math.max(0,k-6)*8.6,-1-(1-Math.cos(a))*6]};for(let k=0;k<9;k++)g.push(beam(P(k),P(k+1),1.1,j%2?0xd8501a:0x20262e))}
+ lit.push(part(box(L-2,.5,.7),0xffffff,0,y0+Hh+.25,D/2-.6),part(box(L-2,.35,.5),0xffffff,0,y0+.1,D/2+.7));
+ const G=new THREE.Group(),b=new THREE.Mesh(merge(g),pcMat()),face=new THREE.Mesh(new THREE.PlaneGeometry(26,3.25).rotateX(-.35).translate(-13,y0+Hh+1.9,D/2-.4),pcFace(gpuTex(),.9)),hm=new THREE.MeshBasicMaterial({map:haloTex(),color:GPU.lit,opacity:.34,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});
+ b.castShadow=S.q>0;g.length=0;G.add(b,new THREE.Mesh(merge(lit),pcLit(GPU.lit)),face);face.material.side=THREE.DoubleSide;for(const x of F)G.add(new THREE.Mesh(new THREE.PlaneGeometry(R*3.1,R*3.1).translate(x,ym,D/2+1.6),hm));
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(L*1.25,30).rotateX(-Math.PI/2).translate(0,.35,D),hm);G.add(pool);G.position.set(x0,H(x0,z0),z0);G.rotation.y=Math.PI;world.add(G);pcFoot(x0,z0,L,0,D*.6,13)}
+// solid state drive (TR.ssd) held at the angle it is slotted in, low end toward the start. L, w = size, tilt = radians, roll = lean toward the straight
+const SSD={L:58,w:17,tilt:.21,roll:.24,lit:0x9a40ff};let LED=null; // activity light of the drive: its material
+const ssdTex=()=>cvTex('ssd',1024,300,(c,w,h)=>{c.fillStyle='#10141a';c.fillRect(0,0,w,h);c.fillStyle='#8a3cf0';c.fillRect(0,0,26,h);c.beginPath();c.moveTo(760,0);c.lineTo(w,0);c.lineTo(w,h);c.lineTo(640,h);c.fill();c.fillStyle='#6a22c8';c.beginPath();c.moveTo(850,0);c.lineTo(w,0);c.lineTo(w,h);c.lineTo(730,h);c.fill();
+ c.textBaseline='middle';c.fillStyle='#f4f2fa';c.font='italic 900 120px Impact,sans-serif';c.fillText('GRIDLINE',64,112);c.font='700 52px sans-serif';c.fillText('SOLID STATE DRIVE',66,222);c.font='900 110px Impact,sans-serif';c.fillText('4 TB',800,h/2)});
+function ssdStick(){const [x0,z0]=TR.ssd,{L,w,tilt}=SSD,g=[],lit=[],dk=0x161b22,up=SM[0].x<x0?0:Math.PI,G=new THREE.Group(),K=new THREE.Group(),lean=SSD.roll*(up?1:-1),yb=4.2,top=yb+L*Math.sin(tilt);
+ // the stick, x from its contacts (0) to its raised end (L): board, chips, label, contacts, screw notch
+ g.push(part(box(L,.9,w),0x0e5a38,L/2,0,0),part(box(.9,.95,w-1.6),0xffb838,.2,.02,0));for(let k=0;k<18;k++)g.push(part(box(1.9,.12,.5),0xffb838,1.4,.5,-w/2+1.4+k*(w-2.8)/17));
+ for(const [x,l,c] of[[10,8,0x39424e],[24,12,dk],[39,12,dk],[51.5,6,dk]])g.push(part(box(l,1.3,w*.72),c,x,1,0),part(box(l*.9,1.2,w*.7),dk,x,-.9,0));for(let k=0;k<20;k++)for(const e of[-1,1])g.push(part(box(.9,.5,.6),k%3?0xb8a070:0x2a2a2e,5+k*2.65,.65,e*(w/2-1)));
+ for(const e of[-1,1])lit.push(part(box(L-1,.4,.35),0xffffff,L/2,.1,e*(w/2+.1)));lit.push(part(box(.35,.4,w),0xffffff,L+.1,.1,0));
+ const lbl=new THREE.Mesh(new THREE.PlaneGeometry(44,12.9).rotateX(-Math.PI/2).rotateY(up?0:Math.PI).translate(34,1.75,0),pcFace(ssdTex(),.6)),bd=new THREE.Mesh(merge(g),pcMat());LED=new THREE.MeshBasicMaterial();bd.castShadow=S.q>0;
+ K.add(bd,new THREE.Mesh(merge(lit),pcLit(SSD.lit,1.5)),lbl,new THREE.Mesh(box(1.8,1,1.8).translate(5.4,1.1,w/2-3),LED));K.rotation.order='ZXY';K.rotation.set(lean,0,tilt);K.position.set(-L/2,yb,0);
+ // connector on the ground at the low end, stand-off post under the raised one
+ const st=merge([part(box(6,8,w+4).rotateX(lean),dk,-L/2-1.4,2.8,0),part(box(6.3,.6,w+4.4).rotateX(lean),0x39424e,-L/2-1.4,4.6,0),part(C7(1.5,2.2,top-1,10),0x8a94a0,L/2-3.4,(top-1)/2-.6,0),part(C7(2.6,3,1.4,10),0x39424e,L/2-3.4,.4,0)]);
+ const hm=new THREE.MeshBasicMaterial({map:haloTex(),color:SSD.lit,opacity:.6,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),pool=new THREE.Mesh(new THREE.PlaneGeometry(L*1.35,w*2.5).rotateX(-Math.PI/2).translate(0,.35,0),hm);
+ G.add(K,new THREE.Mesh(st,pcMat()),pool);G.position.set(x0,H(x0,z0),z0);G.rotation.y=up;world.add(G);pcFoot(x0,z0,L,0,5,11)}
+// the light flickers like disk activity: short bursts with pauses, never faster than 4 changes a second
+function ledBlink(){const k=Math.floor(AT*4),on=th(k,3,5)>.45&&th(Math.floor(k/9),1,6)>.25;LED.color.setHex(on?0x40ff70:0x0a3014)}
+// groups of three tall capacitors on the outside of a bend (TR.caps), with a lit ring at the foot and one round the top
+const CAP={r:2.9,h:11,off:16.5,lit:0x00d8ff};
+function capGroups(at){const {r:R,h:Hh}=CAP,g=[part(C7(R+.5,R+.7,1,18),0x12161b,0,.4,0),part(C7(R,R,Hh,20),0x1c2a5a,0,Hh/2+.8,0),part(C7(R-.25,R-.25,.5,20),0xaab4be,0,Hh+1,0),part(box(R*1.5,.12,.3),0x4a525c,0,Hh+1.3,0),part(box(.3,.12,R*1.5),0x4a525c,0,Hh+1.3,0)];
+ {const s=new THREE.CylinderGeometry(R+.04,R+.04,Hh-.1,6,1,true,-.42,.84);g.push(part(s,0xd8dee6,0,Hh/2+.8,0));for(let k=0;k<4;k++)g.push(part(box(.95,.34,.2),0x1c2a5a,0,2.6+k*2.6,R+.02))}
+ const lit=merge([part(new THREE.TorusGeometry(R+.18,.2,5,28).rotateX(Math.PI/2),0xffffff,0,1.35,0),part(new THREE.TorusGeometry(R+.1,.16,5,28).rotateX(Math.PI/2),0xffffff,0,Hh+.55,0)]),L=[];
+ for(const [i,sd] of TR.caps)for(const [k,o,s] of[[-4,0,.8],[0,1.5,1.12],[4,0,.8]]){const p=at(i+k,sd*(CAP.off+o)),q=SM[(i+k+N)%N];if(distAt(p.x,p.z)<TR.wall+R*s+1)continue;L.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:s,sy:s,sz:s,r:Math.atan2(q.x-p.x,q.z-p.z)});solids.push({x:p.x,z:p.z,r:R*s});EX.push({x:p.x,z:p.z,r:R+3})}
+ const gl=inst(lit,pcLit(CAP.lit),L),pl=inst(new THREE.PlaneGeometry(R*5,R*5).rotateX(-Math.PI/2).translate(0,.3,0),new THREE.MeshBasicMaterial({map:haloTex(),color:CAP.lit,opacity:.45,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),L);gl.castShadow=pl.castShadow=false;world.add(inst(merge(g),pcMat(),L),gl,pl)}
 // lit walls (TR.neon): a bright tube along the top and a thin one low on the inner face, with their light spilling onto the ground
 function neonWalls(at){const W=TR.wall,v=[],c=[],gv=[],gc=[],on=i=>{const q=at(i,W),p=at(i,-W);return[q,p].map(o=>!(TR.scS&&segD(o.x,o.z,...TR.scS)<SCG))},
   quad=(V,C,a,b,d,e,ca,cb)=>{V.push(...a,...b,...d,...b,...e,...d);for(const k of[ca,cb,ca,cb,cb,ca])C.push(k.r,k.g,k.b)},blk=new THREE.Color(0);
