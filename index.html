@@ -528,7 +528,8 @@ const TRACKS=[
  ramps:[],patch:[[170,2,6,'oil'],[250,-2,5,'oil'],[330,-2,6,'puddle'],[60,2,5.5,'puddle']],rocks:[]},
 // bobby-pin layout: a gentle straight, a tight closed hairpin, a long wavy return, then a wide flared turn; banked walls throughout
 // arches = [first, last, step] light arches over the road (samples), neon = [left, right] colours of the lit walls,
-// ram = [sample, side] pair of giant memory sticks beside the road
+// ram = [sample, side] pair of giant memory sticks beside the road, slots = the same for a pair of empty slots,
+// cpu = [x, z, sample its face is turned to]
 // ease = [a, b, k]: banking between samples a and b is cut to k and all of it is blended over a longer distance (the esses)
 {id:'grid',name:'Gridline Hairpin',sc:[332,372],road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
@@ -539,7 +540,7 @@ const TRACKS=[
  pts:[[-180,-62],[-120,-60],[-60,-58],[0,-55],[60,-53],[120,-51],[180,-49],[239,-42],[263,0],[239,42],[170,60],[125,84],[80,66],[35,38],[-10,49],[-55,80],[-100,76],[-145,44],[-188,50],[-232,36],[-258,-6],[-240,-46],[-205,-62]],
  // off the line, three staggered down the long straight, then a drag on the inside line of the hairpin
  sq:[['fast',10],['fast',32,3.9,5.4],['fast',58,-3.9,5.4],['fast',84,3.9,5.4],['slow',142,-3.7,6.2]],
- arches:[15,115,10],neon:[0x00a8ff,0xff10b0],ram:[19,-1],
+ arches:[15,115,10],neon:[0x00a8ff,0xff10b0],ram:[19,-1],slots:[2,-1],cpu:[206,3,112],
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
 {id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
@@ -573,7 +574,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.cpu)m.cpu[0]=-m.cpu[0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -1268,8 +1269,8 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
  {const sg=[],col=E.trackside.stands,pal=[0xe7766a,0xf2a541,0x5ec2b7,0xe8e5de,0x4a6fa5];
   for(let k=0;k<4;k++)sg.push(part(box(16,1,2),0x8a8a8a,0,.5+k,-k*2));sg.push(part(box(16,8,.4),col,0,4,-7.4),part(box(17,.3,9),col,0,9.4,-3.5));for(const x of[-7.8,7.8])sg.push(part(box(.4,9.4,.4),0x444444,x,4.7,0));
   for(let k=0;k<4;k++)for(let j=-7;j<=7;j++)if(sr()<.8)sg.push(part(box(.5,.9,.4),pal[Math.floor(sr()*5)],j+srn(-.2,.2),1.45+k,-k*2));
-  const sgeo=merge(sg),SL=[];
-  for(const [i,sgn] of [[10,1],[N-18,-1]]){const s=SM[i],o=sgn*(RW+13),p=at(i,o);if(distAt(p.x,p.z)<RW+9||TR.sea!=null&&H(p.x,p.z)<TR.sea+1)continue;const r=face(s,sgn);SL.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r});EX.push({x:p.x,z:p.z,r:14});
+  const sgeo=merge(sg),SL=[],sm=TR.ram?-TR.ram[1]:1;   // the first stand faces the memory sticks across the road
+  for(const [i,sgn] of [[10,sm],[N-18,-sm]]){const s=SM[i],o=sgn*(RW+13),p=at(i,o);if(distAt(p.x,p.z)<RW+9||TR.sea!=null&&H(p.x,p.z)<TR.sea+1)continue;const r=face(s,sgn);SL.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r});EX.push({x:p.x,z:p.z,r:14});
    for(const lx of[-6,0,6]){const q=loc(p,r,lx,-3);solids.push({x:q.x,z:q.z,r:4})}}
   if(SL.length)world.add(inst(sgeo,vm,SL));
   const fl=[];for(let i=N-20;i<N+20;i+=3)for(const o of[-RW-4,RW+4]){const p=at(i,o),s=SM[(i+N)%N];fl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tz,s.tx)});solids.push({x:p.x,z:p.z,r:.25})}
@@ -1621,7 +1622,7 @@ function easeBank(a,b,k){const E=12,W=8;for(let i=a-E;i<=b+E;i++)TR.bk[(i+N)%N]*
  for(let n=0;n<3;n++){const q=TR.bk.slice();for(let i=0;i<N;i++){let t=0;for(let j=-W;j<=W;j++)t+=q[(i+j+N)%N];TR.bk[i]=t/(2*W+1)}}}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1703,6 +1704,8 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.leap)leapDeck();   // before the scenery so nothing is placed on the deck
  if(TR.shrine)roadShrine(at);
  if(TR.ram)ramSticks(at);
+ if(TR.slots)ramSlots(at);
+ if(TR.cpu)cpuChip();
  buildEnv(at);
  const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
  for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});const sx=rnd(.5,1.4),sz=rnd(.5,1.4);rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx,sy:rnd(.4,1),sz,r:rnd(0,3)});solids.push({x:p.x,z:p.z,r:Math.max(sx,sz)*.85})}
@@ -2408,7 +2411,7 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
- ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(SKYP)plumeStep();if(ARCH)archGlow();if(RUNA)runStep(dt);if(HARB)harborStep(dt);
+ ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(SKYP)plumeStep();if(ARCH)archGlow();if(CHIP)chipGlow();if(RUNA)runStep(dt);if(HARB)harborStep(dt);
  stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);stepBolts(dt);cpStep(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
@@ -2905,6 +2908,54 @@ function ramSticks(at){const [i,sd]=TR.ram,s=SM[i],{L,h,t}=RAM,g=[],lit=[],pcb=0
   for(const f of[0,Math.PI]){const m=new THREE.Mesh(face,fm);m.rotation.y=f;G.add(m)}if(!k){const m=new THREE.Mesh(pool,hm);m.position.y=.35;G.add(m)}
   G.position.set(p.x,y,p.z);G.rotation.y=Math.atan2(-s.tz,s.tx);world.add(G);
   for(let d=-L/2;d<=L/2;d+=3)solids.push({x:p.x+s.tx*d,z:p.z+s.tz*d,r:1.4});for(let d=-L/2;d<=L/2;d+=7)EX.push({x:p.x+s.tx*d,z:p.z+s.tz*d,r:6})}}
+// two empty memory slots (TR.slots), in line with the sticks: open channel lined with contacts, latches swung out, a faint lit rim
+function ramSlots(at){const [i,sd]=TR.slots,s=SM[i],{L,t}=RAM,g=[],blk=0x1a2029,h=3.3,w=t+2;
+ g.push(part(box(L+5,1.1,w+1),0x12161b,0,.4,0));for(const z of[-1,1])g.push(part(box(L+1,h,.9),blk,0,h/2,z*(w/2-.45)),part(box(L+1.1,.35,.95),0x39424e,0,h*.55,z*(w/2-.44)));
+ for(const e of[-1,1])g.push(part(box(2,h+.5,w+.3),blk,e*(L/2+1.2),h/2,0),part(box(1.1,6.2,t+.9),0xc8ccd0,e*(L/2+3.4),5.2,0,-e*.42),part(box(1.8,.9,t+1.3),0xe4e8ec,e*(L/2+4.9),8,0,-e*.42));
+ g.push(part(box(1,h-.3,w-1.2),blk,-3,h/2-.1,0));for(let k=0;k<52;k++){const x=-L/2+.9+k*(L-1.8)/51;if(Math.abs(x+3)>.8)for(const z of[-1,1])g.push(part(box(.45,1.7,.12),0xffb838,x,h-1,z*(w/2-.98)))}
+ const rim=merge([-1,1].map(z=>part(box(L+1,.16,.3),0xffffff,0,h+.06,z*(w/2-.45)))),body=merge(g),bm=selfLit(mL(0xffffff,{vertexColors:true,metalness:.2,roughness:.6}),.45),lm=new THREE.MeshBasicMaterial({color:new THREE.Color(RAM.lit).multiplyScalar(.75)});
+ for(const k of[0,1]){const p=at(i,sd*(RAM.off+k*RAM.gap)),G=new THREE.Group(),a=new THREE.Mesh(body,bm);a.castShadow=S.q>0;G.add(a,new THREE.Mesh(rim,lm));G.position.set(p.x,H(p.x,p.z),p.z);G.rotation.y=Math.atan2(-s.tz,s.tx);world.add(G);
+  for(let d=-L/2;d<=L/2;d+=3)solids.push({x:p.x+s.tx*d,z:p.z+s.tz*d,r:1.6});for(let d=-L/2;d<=L/2;d+=7)EX.push({x:p.x+s.tx*d,z:p.z+s.tz*d,r:6})}}
+// giant processor in its socket (TR.cpu), tilted so its face shows from the road. S = side of the board, tilt = radians, sock = rim of the
+// socket around it, glow = colour, rise = height of the light curtain around the lid
+const CPU={S:42,tilt:.29,sock:4,glow:0x00d8ff,rise:9};
+let CHIP=null; // {m: [[material, base colour, how much it breathes]]}
+const cpuTex=()=>cvTex('cpu',1024,1024,(c,w)=>{const g=c.createLinearGradient(0,0,w,w);g.addColorStop(0,'#aab4c0');g.addColorStop(.45,'#7d8895');g.addColorStop(.55,'#8f9aa7');g.addColorStop(1,'#5f6975');c.fillStyle=g;c.fillRect(0,0,w,w);
+ for(let k=0;k<512;k++){c.fillStyle=`rgba(${k%2?'255,255,255':'0,0,0'},${.05*th(k,1,4)})`;c.fillRect(0,k*2,w,2)}
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#10161d';c.font='900 158px Impact,sans-serif';c.fillText('GRIDLINE',w/2,330);c.font='700 84px sans-serif';c.fillText('CORE  X19',w/2,480);c.font='600 40px monospace';c.fillText('5.80 GHZ   24 CORES',w/2,590);c.fillText('SN 0332-0372-GH',w/2,650);
+ c.fillStyle='#10161d';for(let j=0;j<12;j++)for(let i=0;i<12;i++)if(i==0||j==11||th(i,j,9)>.5)c.fillRect(110+i*13,770+j*13,13,13);c.beginPath();c.moveTo(860,930);c.lineTo(930,930);c.lineTo(930,860);c.fill()});
+// the same layout with only the lit parts
+const cpuGlow=()=>cvTex('cpuG',1024,1024,(c,w)=>{c.fillStyle='#000';c.fillRect(0,0,w,w);c.strokeStyle='#fff';c.shadowColor='#fff';c.shadowBlur=26;c.lineWidth=12;c.strokeRect(46,46,w-92,w-92);c.lineWidth=7;
+ c.textAlign='center';c.textBaseline='middle';c.font='900 158px Impact,sans-serif';c.strokeText('GRIDLINE',w/2,330);c.lineWidth=9;c.beginPath();c.moveTo(300,720);c.lineTo(724,720);c.stroke()});
+function cpuChip(){const [x0,z0,fi]=TR.cpu,f=SM[fi],{S:D,sock,tilt}=CPU,W=D+sock*2,ry=Math.atan2(f.x-x0,f.z-z0),g=[],lit=[],y0=H(x0,z0),G=new THREE.Group(),dk=0x1a2029,lid=0x8f9aa7;
+ // socket frame and lever, pins, board with small parts, two-step lid
+ g.push(part(box(W,2.4,W),dk,0,1.2,0),part(box(W+.6,.5,W+.6),0x39424e,0,1.5,0),part(box(1,1,W*.86),0xc8ccd0,W/2+.9,2.6,0),part(box(3,1,1),0xc8ccd0,W/2-.2,2.6,-W*.43),part(box(2.2,1.6,3),0xe4e8ec,W/2+.9,2.8,W*.43));
+ for(let k=0;k<34;k++){const u=-D/2+1+k*(D-2)/33;for(const e of[-1,1])g.push(part(box(.6,.9,.3),0xffb838,u,2.8,e*(D/2-.1)),part(box(.3,.9,.6),0xffb838,e*(D/2-.1),2.8,u))}
+ g.push(part(box(D,1.2,D),0x0e5a38,0,3.8,0));for(let k=0;k<13;k++){const u=-D/2+3+k*(D-6)/12;for(const e of[-1,1])g.push(part(box(1.3,.7,.9),k%3?0xb8a070:0x2a2a2e,u,4.7,e*(D/2-1.6)),part(box(.9,.7,1.3),k%3?0xb8a070:0x2a2a2e,e*(D/2-1.6),4.7,u))}
+ const a=D*.85,b=D*.74;g.push(part(box(a,1.3,a),lid,0,5,0),part(box(b,2.4,b),lid,0,6.8,0));
+ const ring=(s,y,h,d)=>{for(const e of[-1,1])lit.push(part(box(s+d,h,d),0xffffff,0,y,e*s/2),part(box(d,h,s+d),0xffffff,e*s/2,y,0))};ring(W,2.45,.45,.5);ring(a,5.8,.4,.4);ring(b,8.02,.3,.35);
+ const add={blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide},col=k=>new THREE.Color(CPU.glow).multiplyScalar(k),
+  M=[[new THREE.MeshBasicMaterial(),1.25,.25],[new THREE.MeshBasicMaterial({map:cpuGlow(),...add}),.9,.35],[new THREE.MeshBasicMaterial({vertexColors:true,...add}),.26,.5],[new THREE.MeshBasicMaterial({map:haloTex(),...add}),.55,.35],[new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),.8,.4]].map(([m,k,p])=>[m,col(k),p]);CHIP={m:M};
+ const body=new THREE.Mesh(merge(g),selfLit(mL(0xffffff,{vertexColors:true,metalness:.3,roughness:.5}),.35)),top=new THREE.PlaneGeometry(b,b).rotateX(-Math.PI/2),t0=new THREE.Mesh(top.clone().translate(0,8.03,0),mL(0xffffff,{map:cpuTex(),emissive:0xffffff,emissiveMap:cpuTex(),emissiveIntensity:.3,metalness:.4,roughness:.5,flatShading:false}));
+ // light curtain rising off the lid, fading upward
+ const v=[],c=[];for(let k=0;k<4;k++){const q=k*Math.PI/2,P=(u,y,o)=>[Math.cos(q)*u+Math.sin(q)*o,y,-Math.sin(q)*u+Math.cos(q)*o],h=a/2,o=h+1.4,A=P(-h,5.8,h),B=P(h,5.8,h),C=P(o,5.8+CPU.rise,o),E=P(-o,5.8+CPU.rise,o);v.push(...A,...B,...C,...A,...C,...E);for(const n of[1,1,0,1,0,0])c.push(n,n,n)}
+ const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));cg.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+ G.add(body,t0,new THREE.Mesh(merge(lit),M[0][0]),new THREE.Mesh(top.clone().translate(0,8.1,0),M[1][0]),new THREE.Mesh(cg,M[2][0]));body.castShadow=S.q>0;
+ G.rotation.order='YXZ';G.rotation.set(tilt,ry,0);G.position.set(x0,y0+W/2*Math.sin(tilt)-.3,z0);world.add(G);
+ // wedge carrying the tilted socket, with lit vents in its back and sides
+ {const d=W/2*Math.cos(tilt),y=W*Math.sin(tilt)+.4,w=W/2-.6,Q=[[-w,-2,d],[w,-2,d],[w,.2,d],[-w,.2,d],[-w,-2,-d],[w,-2,-d],[w,y,-d],[-w,y,-d]],p=[];for(const q of[[1,5,6,2],[4,0,3,7],[5,4,7,6],[3,2,6,7],[0,1,2,3]])for(const n of[0,1,2,0,2,3])p.push(...Q[q[n]]);
+  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(p,3));wg.computeVertexNormals();const m=new THREE.Mesh(wg,mL(0x141a22,{metalness:.4,roughness:.6,side:THREE.DoubleSide}));m.position.set(x0,y0,z0);m.rotation.y=ry;m.castShadow=S.q>0;world.add(m);
+  const vt=[];for(let k=0;k<5;k++)vt.push(part(box(w*(1.75-.12*Math.abs(k-2)),.32,.3),0xffffff,0,1.8+k*(y-4)/4,-d-.1));for(const e of[-1,1])for(let k=0;k<11;k++){const f=(k+.7)/11,hh=f*y*.62;if(hh>1)vt.push(part(box(.3,hh,.55),0xffffff,e*(w+.1),.8+hh/2,d-2*d*f+1))}
+  const l=new THREE.Mesh(merge(vt),M[4][0]);l.position.copy(m.position);l.rotation.y=ry;world.add(l)}
+ // copper traces running out over the ground, each with one bend and a pad at its end
+ const tr=[],seg=(a,b,w)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2,Y=q=>H(q[0],q[1])+.22,P=(q,e)=>[q[0]+nx*e,Y(q),q[1]+nz*e];tr.push(...P(a,1),...P(a,-1),...P(b,-1),...P(a,1),...P(b,-1),...P(b,1))},c1=Math.cos(ry),s1=Math.sin(ry),wd=(u,o)=>[x0+u*c1+o*s1,z0-u*s1+o*c1];
+ for(let k=0;k<4;k++)for(let j=0;j<7;j++){const u=(j-3)*W*.13,q=k*Math.PI/2,R=(u,o)=>wd(Math.cos(q)*u+Math.sin(q)*o,-Math.sin(q)*u+Math.cos(q)*o),l1=2+3*th(k,j,3),l2=3+5*th(j,k,5),e=Math.sign(j-3)||1,p=[R(u,W/2-.5),R(u,W/2+l1),R(u+e*l2,W/2+l1+l2)];
+  if(distAt(...p[2])<TR.wall+2.5||distAt(...p[1])<TR.wall+2.5)continue;seg(p[0],p[1],.45);seg(p[1],p[2],.45);seg([p[2][0]-.7,p[2][1]],[p[2][0]+.7,p[2][1]],1.4)}
+ const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(tr,3));world.add(new THREE.Mesh(tg,M[4][0]));
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(W*1.9,W*1.9).rotateX(-Math.PI/2),M[3][0]);pool.position.set(x0,y0+.3,z0);world.add(pool);
+ EX.push({x:x0,z:z0,r:W*.72+6});for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(Math.max(Math.abs(i),Math.abs(j))==2){const q=wd(i*W*.21,j*W*.21);solids.push({x:q[0],z:q[1],r:W*.1})}chipGlow()}
+// slow breathing glow
+function chipGlow(){const k=.5+.5*Math.sin(AT*1.7);for(const [m,c,p] of CHIP.m)m.color.copy(c).multiplyScalar(1-p*k)}
 // lit walls (TR.neon): a bright tube along the top and a thin one low on the inner face, with their light spilling onto the ground
 function neonWalls(at){const W=TR.wall,v=[],c=[],gv=[],gc=[],on=i=>{const q=at(i,W),p=at(i,-W);return[q,p].map(o=>!(TR.scS&&segD(o.x,o.z,...TR.scS)<SCG))},
   quad=(V,C,a,b,d,e,ca,cb)=>{V.push(...a,...b,...d,...b,...e,...d);for(const k of[ca,cb,ca,cb,cb,ca])C.push(k.r,k.g,k.b)},blk=new THREE.Color(0);
