@@ -530,7 +530,7 @@ const TRACKS=[
 // arches = [first, last, step] light arches over the road (samples), neon = [left, right] colours of the lit walls,
 // ram = [sample, side] pair of giant memory sticks beside the road, slots = the same for a pair of empty slots,
 // cpu = [x, z, sample its face is turned to], gpu = [x, z] graphics card facing -z, ssd = [x, z], caps = [[sample, side]] capacitor groups
-// cut = shortcut lined with dim neon rails: hw = half-width, bow = metres it arcs out to the left at its middle, road = surface, dim = rail brightness against the walls, sq = [share of its length, offset, side] slow square, sink = 1 for a heatsink filling the gap to the road
+// cut = shortcut lined with dim neon rails: hw = half-width, bow = metres it arcs out to the left at its middle, road = surface, dim = rail brightness against the walls, sq = [share of its length, offset, side] slow square, sink = 1 for heatsinks along both sides
 // ease = [a, b, k]: banking between samples a and b is cut to k and all of it is blended over a longer distance (the esses)
 {id:'grid',name:'Gridline Hairpin',sc:[318,362],cut:{hw:2.8,bow:8,road:'asphalt',dim:.42,sq:[.5,-1.45,2.6],sink:1},road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
@@ -1688,9 +1688,10 @@ function buildWorld(ti,mir){const rnd=srn;
    ed[k].push({x:q.x,y:H(q.x,q.z)+(urb?.3:.1),z:q.z,sx:sc,sy:urb?1:sc*rnd(.6,.9),sz:sc,r:urb?Math.atan2(dx,dz):rnd(0,TAU)})}
   const eg=urb?box(.7,.6,2):DO(.7),em=urb?[mL(0xc8322a),mL(0xe8e4dc)]:[mL(TR.id=='snow'||TR.id=='gale'?0xb8c0c8:TR.id=='caldera'?0x4a3a34:0x8a7a68,{roughness:1})];
   ed.forEach((l,k)=>{if(l.length&&em[k])world.add(inst(eg,em[k],l))});
-  // hazard posts either side of the mouth; a shallow shortcut leaves the road later, so its mouth is where it clears the wall
+  // hazard posts either side of the mouth; a shallow shortcut leaves the road later, so its mouth is where it clears the wall.
+  // Heatsinks take the place of the post on the open side
   let mf=.07;if(TR.cut)while(mf<.4&&distAt(pt(mf,0).x,pt(mf,0).z)<TR.wall+1.5)mf+=.01;
-  for(const sd of[-1,1]){const q=pt(mf,sd*(SCW+.9)),m=new THREE.Mesh(box(.35,2.4,.35),mL(0xffffff,{map:hazTex()}));m.position.set(q.x,H(q.x,q.z)+1.2,q.z);m.castShadow=S.q>0;world.add(m)}
+  for(const sd of TR.cut?.sink?[Math.sign(TR.cut.bow)]:[-1,1]){const q=pt(mf,sd*(SCW+.9)),m=new THREE.Mesh(box(.35,2.4,.35),mL(0xffffff,{map:hazTex()}));m.position.set(q.x,H(q.x,q.z)+1.2,q.z);m.castShadow=S.q>0;world.add(m)}
   // breakable fence across the mouth, then two explosive barrels on alternate sides, mud between them
   {const m=pt(mf+.05,0);for(const o of TR.cut?[-1.4,1.4]:[-2.4,0,2.4])addOb('fence',m.x+m.tz*o,m.z-m.tx*o,Math.atan2(m.tx,m.tz))}
   const sm1=TR.cut&&TR.mir?-1:1;TR.scB=[[.36,SCB*sm1],[.74,-SCB*sm1]].map(([f,o])=>{const q=pt(f,o);addOb('barrel',q.x,q.z,0);return{f,o,b:obst[obst.length-1]}});
@@ -1722,7 +1723,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.gpu)gpuCard();
  if(TR.ssd)ssdStick();
  if(TR.caps)capGroups(at);
- if(TR.cut?.sink)heatSink();
+ if(TR.cut?.sink)for(const g of[1,-1])heatSink(g);
  buildEnv(at);
  const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
  for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});const sx=rnd(.5,1.4),sz=rnd(.5,1.4);rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx,sy:rnd(.4,1),sz,r:rnd(0,3)});solids.push({x:p.x,z:p.z,r:Math.max(sx,sz)*.85})}
@@ -3022,11 +3023,12 @@ function capGroups(at){const {r:R,h:Hh}=CAP,g=[part(C7(R+.5,R+.7,1,18),0x12161b,
  const lit=merge([part(new THREE.TorusGeometry(R+.18,.2,5,28).rotateX(Math.PI/2),0xffffff,0,1.35,0),part(new THREE.TorusGeometry(R+.1,.16,5,28).rotateX(Math.PI/2),0xffffff,0,Hh+.55,0)]),L=[];
  for(const [i,sd] of TR.caps)for(const [k,o,s] of[[-4,0,.8],[0,1.5,1.12],[4,0,.8]]){const p=at(i+k,sd*(CAP.off+o)),q=SM[(i+k+N)%N];if(distAt(p.x,p.z)<TR.wall+R*s+1||TR.scS&&scD(p.x,p.z)<cutW()+R*s+2)continue;L.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:s,sy:s,sz:s,r:Math.atan2(q.x-p.x,q.z-p.z)});solids.push({x:p.x,z:p.z,r:R*s});EX.push({x:p.x,z:p.z,r:R+3})}
  const gl=inst(lit,pcLit(CAP.lit),L),pl=inst(new THREE.PlaneGeometry(R*5,R*5).rotateX(-Math.PI/2).translate(0,.3,0),new THREE.MeshBasicMaterial({map:haloTex(),color:CAP.lit,opacity:.45,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),L);gl.castShadow=pl.castShadow=false;world.add(inst(merge(g),pcMat(),L),gl,pl)}
-// heatsink in the crescent between a bowed shortcut and the road: upright fins across the gap with heat pipes through them, glowing from the base.
-// The fins run from hot orange at the foot to dark grey, with a lit top edge. h = height in the middle, lo = at the ends, step = metres between fins, tap = metres over which it rises, min = narrowest gap filled
-const SINK={h:6,lo:1.3,step:.95,tap:17,min:1.9,lit:0xff6a14};
-function heatSink(){const {L,pt}=TR.scF,g=Math.sign(TR.cut.bow),o0=TR.cut.hw+.5,F=[];
- for(let s=0;s<=L;s+=SINK.step){const e=pt(s/L,g*o0),gap=distAt(e.x,e.z)-TR.wall-.8;if(gap<SINK.min)continue;const p=pt(s/L,g*(o0+gap/2));F.push({s,x:p.x,y:H(p.x,p.z),z:p.z,w:Math.min(gap-.7,5),r:Math.atan2(p.tx,p.tz)})}
+// heatsinks along a bowed shortcut, one filling the crescent to the road (side = its bow) and one on the open side: upright fins with heat pipes through
+// them, glowing from the base.
+// The fins run from hot orange at the foot to dark grey, with a lit top edge. h = height in the middle, lo = at the ends, step = metres between fins, tap = metres over which it rises, min = narrowest gap filled, w = deepest it gets
+const SINK={h:6,lo:1.3,step:.95,tap:17,min:1.9,w:5.7,lit:0xff6a14};
+function heatSink(g){const {L,pt}=TR.scF,o0=TR.cut.hw+.5,F=[];
+ for(let s=0;s<=L;s+=SINK.step){const e=pt(s/L,g*o0),gap=Math.min(distAt(e.x,e.z)-TR.wall-.8,g==Math.sign(TR.cut.bow)?99:SINK.w);if(gap<SINK.min)continue;const p=pt(s/L,g*(o0+gap/2));F.push({s,x:p.x,y:H(p.x,p.z),z:p.z,w:Math.min(gap,SINK.w)-.7,r:Math.atan2(p.tx,p.tz)})}
  if(F.length<4)return;const s0=F[0].s,s1=F[F.length-1].s;for(const f of F){const k=clamp(Math.min(f.s-s0,s1-f.s)/SINK.tap,0,1);f.h=lerp(SINK.lo,SINK.h,k*k*(3-2*k))}
  const one=box(1,1,1).translate(0,.5,0),fin=(y,h,w,d)=>F.map(f=>({x:f.x,y:f.y+y,z:f.z,sx:f.w*w,sy:h??f.h,sz:d,r:f.r})),add=(l,m,sh)=>{const q=inst(one,m,l);if(!sh)q.castShadow=false;world.add(q)};
  add(fin(-.4,.95,1.06,SINK.step*1.08),mL(0x161b22,{metalness:.4,roughness:.6}));{const q=new THREE.BoxGeometry(1,1,1,1,6,1).translate(0,.5,0),y=q.attributes.position,c=new Float32Array(y.count*3),hot=new THREE.Color(SINK.lit),cold=new THREE.Color(0x32302e);   // hot at the foot, dark grey above
