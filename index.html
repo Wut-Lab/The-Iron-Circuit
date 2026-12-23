@@ -530,9 +530,9 @@ const TRACKS=[
 // arches = [first, last, step] light arches over the road (samples), neon = [left, right] colours of the lit walls,
 // ram = [sample, side] pair of giant memory sticks beside the road, slots = the same for a pair of empty slots,
 // cpu = [x, z, sample its face is turned to], gpu = [x, z] graphics card facing -z, ssd = [x, z], caps = [[sample, side]] capacitor groups
-// cut = shortcut lined with dim neon rails: hw = half-width, bow = metres it arcs out to the left at its middle, road = surface, dim = rail brightness against the walls, sq = [share of its length, offset, side] slow square
+// cut = shortcut lined with dim neon rails: hw = half-width, bow = metres it arcs out to the left at its middle, road = surface, dim = rail brightness against the walls, sq = [share of its length, offset, side] slow square, sink = 1 for a heatsink filling the gap to the road
 // ease = [a, b, k]: banking between samples a and b is cut to k and all of it is blended over a longer distance (the esses)
-{id:'grid',name:'Gridline Hairpin',sc:[318,362],cut:{hw:2.8,bow:8,road:'asphalt',dim:.42,sq:[.5,-1.45,2.6]},road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
+{id:'grid',name:'Gridline Hairpin',sc:[318,362],cut:{hw:2.8,bow:8,road:'asphalt',dim:.42,sq:[.5,-1.45,2.6],sink:1},road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
   {k:'pylon',n:40,min:14,max:15,cl:0,t:[0xffffff]},{k:'pylon',n:40,min:30,max:240,cl:8,t:[0xffffff,0xff8ae0]},{k:'ring',n:16,min:22,max:220,cl:6,t:[0xffffff]}],
   trackside:{bar:'jersey',stands:0x1a6a8a,signs:0},decals:[],
@@ -1722,6 +1722,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.gpu)gpuCard();
  if(TR.ssd)ssdStick();
  if(TR.caps)capGroups(at);
+ if(TR.cut?.sink)heatSink();
  buildEnv(at);
  const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
  for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});const sx=rnd(.5,1.4),sz=rnd(.5,1.4);rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx,sy:rnd(.4,1),sz,r:rnd(0,3)});solids.push({x:p.x,z:p.z,r:Math.max(sx,sz)*.85})}
@@ -3021,6 +3022,23 @@ function capGroups(at){const {r:R,h:Hh}=CAP,g=[part(C7(R+.5,R+.7,1,18),0x12161b,
  const lit=merge([part(new THREE.TorusGeometry(R+.18,.2,5,28).rotateX(Math.PI/2),0xffffff,0,1.35,0),part(new THREE.TorusGeometry(R+.1,.16,5,28).rotateX(Math.PI/2),0xffffff,0,Hh+.55,0)]),L=[];
  for(const [i,sd] of TR.caps)for(const [k,o,s] of[[-4,0,.8],[0,1.5,1.12],[4,0,.8]]){const p=at(i+k,sd*(CAP.off+o)),q=SM[(i+k+N)%N];if(distAt(p.x,p.z)<TR.wall+R*s+1||TR.scS&&scD(p.x,p.z)<cutW()+R*s+2)continue;L.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:s,sy:s,sz:s,r:Math.atan2(q.x-p.x,q.z-p.z)});solids.push({x:p.x,z:p.z,r:R*s});EX.push({x:p.x,z:p.z,r:R+3})}
  const gl=inst(lit,pcLit(CAP.lit),L),pl=inst(new THREE.PlaneGeometry(R*5,R*5).rotateX(-Math.PI/2).translate(0,.3,0),new THREE.MeshBasicMaterial({map:haloTex(),color:CAP.lit,opacity:.45,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),L);gl.castShadow=pl.castShadow=false;world.add(inst(merge(g),pcMat(),L),gl,pl)}
+// heatsink in the crescent between a bowed shortcut and the road: upright fins across the gap with heat pipes through them, glowing from the base.
+// The fins run from hot orange at the foot to dark grey, with a lit top edge. h = height in the middle, lo = at the ends, step = metres between fins, tap = metres over which it rises, min = narrowest gap filled
+const SINK={h:6,lo:1.3,step:.95,tap:17,min:1.9,lit:0xff6a14};
+function heatSink(){const {L,pt}=TR.scF,g=Math.sign(TR.cut.bow),o0=TR.cut.hw+.5,F=[];
+ for(let s=0;s<=L;s+=SINK.step){const e=pt(s/L,g*o0),gap=distAt(e.x,e.z)-TR.wall-.8;if(gap<SINK.min)continue;const p=pt(s/L,g*(o0+gap/2));F.push({s,x:p.x,y:H(p.x,p.z),z:p.z,w:Math.min(gap-.7,5),r:Math.atan2(p.tx,p.tz)})}
+ if(F.length<4)return;const s0=F[0].s,s1=F[F.length-1].s;for(const f of F){const k=clamp(Math.min(f.s-s0,s1-f.s)/SINK.tap,0,1);f.h=lerp(SINK.lo,SINK.h,k*k*(3-2*k))}
+ const one=box(1,1,1).translate(0,.5,0),fin=(y,h,w,d)=>F.map(f=>({x:f.x,y:f.y+y,z:f.z,sx:f.w*w,sy:h??f.h,sz:d,r:f.r})),add=(l,m,sh)=>{const q=inst(one,m,l);if(!sh)q.castShadow=false;world.add(q)};
+ add(fin(-.4,.95,1.06,SINK.step*1.08),mL(0x161b22,{metalness:.4,roughness:.6}));{const q=new THREE.BoxGeometry(1,1,1,1,6,1).translate(0,.5,0),y=q.attributes.position,c=new Float32Array(y.count*3),hot=new THREE.Color(SINK.lit),cold=new THREE.Color(0x32302e);   // hot at the foot, dark grey above
+  for(let i=0;i<y.count;i++){tc.copy(cold).lerp(hot,Math.max(0,1-y.getY(i)*1.7)**1.3);c.set([tc.r,tc.g,tc.b],i*3)}q.setAttribute('color',new THREE.BufferAttribute(c,3));world.add(inst(q,selfLit(mL(0xffffff,{vertexColors:true,metalness:.3,roughness:.5}),.55),fin(.55,null,1,.2)))}
+ add(F.map(f=>({x:f.x,y:f.y+.55+f.h,z:f.z,sx:f.w,sy:.13,sz:.26,r:f.r})),pcLit(SINK.lit,1.1));add(fin(.52,.14,.94,SINK.step*1.02),pcLit(SINK.lit,1.2));
+ // heat pipes at two heights either side of the middle, only where the fins are tall enough to hold them
+ const pipe=[],v=[],c=[],lit=new THREE.Color(SINK.lit);for(let i=0;i+1<F.length;i++){const a=F[i],b=F[i+1];
+  for(const [y,u] of[[1.9,-.24],[1.9,.24],[3.9,-.24],[3.9,.24]])if(Math.min(a.h,b.h)>y+.5){const P=f=>[f.x+Math.cos(f.r)*f.w*u,f.y+y,f.z-Math.sin(f.r)*f.w*u];pipe.push(beam(P(a),P(b),.42,0xc87038))}
+  const A=[a.x,a.y+.6,a.z],B=[b.x,b.y+.6,b.z],C=[b.x,b.y+.6+b.h*.8,b.z],D=[a.x,a.y+.6+a.h*.8,a.z];v.push(...A,...B,...C,...A,...C,...D);for(const n of[1,1,0,1,0,0])c.push(lit.r*n,lit.g*n,lit.b*n)}   // glow between the fins, fading upward
+ if(pipe.length)world.add(new THREE.Mesh(merge(pipe),pcMat()));const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(v,3));G.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+ world.add(new THREE.Mesh(G,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide})));
+ F.forEach((f,i)=>{if(i%2==0)solids.push({x:f.x,z:f.z,r:.4});if(i%4==0)EX.push({x:f.x,z:f.z,r:f.w/2+1.5})})}
 // dim neon rails either side of the shortcut (TR.cut), from where it clears the road to where it rejoins; they are solid, see cutHit
 function cutRails(pt,L){const hw=TR.cut.hw,b=[],v=[],c=[],cl=TR.neon.map(k=>new THREE.Color(k).multiplyScalar(TR.cut.dim)),n=Math.ceil(L/1.5);
  for(let i=0;i<n;i++)for(const [j,sd] of[[0,1],[1,-1]]){const P=(k,o,y)=>{const q=pt(k/n,sd*o);return[q.x,H(q.x,q.z)+y,q.z]},A=pt(i/n,sd*hw),B=pt((i+1)/n,sd*hw);if(Math.min(distAt(A.x,A.z),distAt(B.x,B.z))<TR.wall)continue;
