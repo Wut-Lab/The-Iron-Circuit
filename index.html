@@ -137,6 +137,9 @@ table.pay td:last-child{text-align:right;color:var(--y);white-space:nowrap}table
 .tcls{display:inline-flex;align-items:stretch;border:2px solid var(--tc);border-radius:2px;background:rgba(0,0,0,.35);line-height:1;vertical-align:middle}
 .tcls b{display:grid;place-items:center;min-width:34px;padding:4px 7px;background:var(--tc);color:#15130a;font:400 22px var(--d)}.tcls i{display:grid;place-items:center;padding:0 9px;font:500 17px var(--b);font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
 #stTag .tcls{margin-top:8px}
+.tcm{display:inline-block;margin-left:6px;padding:0 5px;background:var(--tc);color:#15130a;font:400 12px/16px var(--d);border-radius:2px}
+#lds .ld{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0}#lds .ld small{color:var(--mut)}#lds .ld .tcls b{min-width:26px;font-size:16px;padding:3px 5px}#lds .ld .tcls i{font-size:14px;padding:0 6px}
+.ldc{border:1px solid var(--ln);background:rgba(0,0,0,.2);padding:10px;margin:8px 0}.ldc.em{opacity:.8}.ldc input{font:500 16px var(--b);background:var(--rs);color:var(--ink);border:1px solid var(--rv);padding:6px 8px;width:100%;max-width:260px}.ldc .row{margin:6px 0 0}
 .cup small{display:block;color:var(--mut)}.cup h3 .aiT{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font:700 11px/1.6 var(--d);color:var(--bg,#111);background:var(--c)}.cup .tros{margin:6px 0;font-size:12px}.cup .row{margin-top:4px}.cupT{display:block;font:700 11px/1.6 var(--d);letter-spacing:.05em}.sw:disabled{opacity:.35;cursor:not-allowed;outline:1px dashed var(--mut);outline-offset:2px}
 #pause [hidden]{display:none}
 #settings.ig .ng,#settings:not(.ig) .og{display:none}
@@ -249,7 +252,7 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 </div></div>
 <div class="ov" id="rivals"><div class="box scr">
 <header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Rivals</h2></header>
-<div class="bd"><p class="hint">Eight drivers stand between you and the crown. Finish ahead of each rival on their home circuit to take their paint and face the next. You race in your current tank, so tune it in the Garage first.</p>
+<div class="bd"><p class="hint">Eight drivers stand between you and the crown. Finish ahead of each rival on their home circuit to take their paint and face the next. You pick your tank before each challenge, so tune it in the Garage first.</p>
 <div id="rvList"></div></div></div></div>
 <div class="ov" id="cups"><div class="box scr">
 <header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Championship</h2></header>
@@ -261,7 +264,8 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 <div class="bd">
 <div id="stInfo"></div>
 <div id="stCls"></div><div id="stTrack"><label>Track</label><div class="tcards" id="trk"></div></div>
-<label>Tank (player 1)</label><div class="row" id="tk1"></div>
+<div id="ldW"><label>Loadouts</label><div class="row" id="lds"></div></div>
+<label id="tk1L">Tank (player 1)</label><div class="row" id="tk1"></div>
 <div id="p2w"><label>Tank (player 2)</label><div class="row" id="tk2"></div></div>
 <div id="tkStats"></div>
 <div class="ogrid">
@@ -278,7 +282,6 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px;box-shadow:0 
 </div></div>
 <div class="ov stg" id="garage"><div class="pan">
 <header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Garage</h2></header><p class="sub" id="gMoney"></p><div class="row" id="gTabs"></div><div id="gBody"></div>
-<footer class="ft"><button class="pri" id="gUse">Use this tank</button></footer>
 </div></div>
 <div class="ov stg" id="shop"><div class="pan">
 <header class="hd"><button class="bk" data-go="back"><svg data-i="back"></svg><span>Back</span><kbd>Esc</kbd></button><h2>Shop</h2></header><p class="sub" id="sMoney"></p><div class="row" id="sTabs"></div><div id="sStats"></div><div id="sBody"></div>
@@ -636,6 +639,8 @@ S.rv=Math.min(+S.rv||0,RIVALS.length);
 // trophy carries over as a Sunscorch Cup trophy at the same difficulty, and an old win marks the cup with the same reward paid.
 if(S.cups==null){S.cups={};S.cupPaid=[];for(const d in S.tro){if(!S.tro[d])continue;(S.cups.sun??=[])[d]=S.tro[d];if(S.tro[d]==1&&CUPS[d])S.cupPaid.push(CUPS[d].id)}save()}
 S.cupPaid??=[];S.cupRun??={};
+// saved loadouts: LDN slots, each null or {n: name, tk: tank id, lo: copy of that tank's loadout (paint, decal, fitted upgrades)}
+const LDN=4;S.lds=Array.from({length:LDN},(_,i)=>S.lds?.[i]||null);
 // cups already won get any reward added since (e.g. the Sunscorch paint)
 for(const c of CUPS)if(S.cupPaid.includes(c.id))for(const k of c.u)S.own.includes(k)||S.own.push(k);
 /* cup emblem: riveted steel hex plate with a stencilled glyph in the cup colour (stencil bridges cut through the glyph) */
@@ -3230,7 +3235,7 @@ function raceRewards(C,ord,p,pi){const L=[],news=[],ch=C.mode=='champ',m=ch?PAY.
   add(`Placing: P${pi+1}${ch?' (cup x1.5)':''}`,Math.round((PRIZE[pi]||PAY.dnf)*m));add(`Takedowns x${p.kills}${ch?' (cup x1.5)':''}`,Math.round(p.kills*PAY.kill*m));
   if(clean)add('Clean race: no hull damage',PAY.clean);if(fl)add('Fastest lap of the race',PAY.flap);if(cb)add(`Comeback: P${p.grid} to P${pi+1}`,PAY.comeback);
   if(won&&!S.stats.winsByTrack[TR.id])add('First win on this circuit',PAY.first);
-  if(won&&fl&&!S.tanks.includes('rabbit')){S.tanks.push('rabbit');news.push('🔓 Unlocked new tank: <b>Jack Rabbit</b> (pick it in the Garage)')}
+  if(won&&fl&&!S.tanks.includes('rabbit')){S.tanks.push('rabbit');news.push('🔓 Unlocked new tank: <b>Jack Rabbit</b> (pick it when you set up a race)')}
   xp+=(XPV.place[pi]||25)+p.kills*XPV.kill;if(MMODES[C.mode]){const tier=p.fin&&pi<3?3-pi:0,n0=news.length;medalAward(C.mode,TR.key,tier,news);if(tier){S.mc??={g:0,s:0,b:0};const k='bsg'[tier-1];S.mc[k]=(S.mc[k]||0)+1;if(news.length==n0)news.push(`${mdl(tier)} <b>${MEDAL[tier]} medal</b> (${S.mc[k]} total)`)}}
   if(C.dly)xp+=dlyPay(C.dly,fin,pi,add);
   if(p.btyE)add(`Bounty claimed${p.btyN>1?' x'+p.btyN:''}`,p.btyE);if(p.btyS)add('Survived as Most Wanted',p.btyS);
@@ -3275,30 +3280,41 @@ $('#cupList').addEventListener('click',e=>{const m=e.target.closest('.emb');if(m
  const b=e.target.closest('[data-cup]');if(!b)return;const id=b.dataset.cup,a=b.dataset.act;sfx(a=='abandon'?'back':'sel');
  if(a=='resume')launch(S.cupRun[id]);else if(a=='abandon'){delete S.cupRun[id];save();cupsRender();mToast(`${cupOf(id).n} abandoned`)}else{selCup=id;mode='champ';selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')}});
 // rivals ladder: beaten rivals show a rematch, the next one a challenge, the rest stay hidden
+// loadouts: save copies the tank's current loadout; use writes it back onto that tank (upgrade levels stay global)
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),ldCopy=l=>JSON.parse(JSON.stringify(l)),
+ ldSave=(i,id)=>{const o=S.lds[i];S.lds[i]={n:o?.n||`Loadout ${i+1}`,tk:id,lo:ldCopy(LO(id))};save()},
+ ldUse=i=>{const L=S.lds[i];if(!L||!S.tanks.includes(L.tk))return-1;Object.assign(LO(L.tk),ldCopy(L.lo));normEq(LO(L.tk));save();return tkIdx(L.tk)},
+ ldTR=L=>tankTR(tkIdx(L.tk),Object.fromEntries(UPG.map(({k})=>[k,L.lo.eq?.[k]?S.up[k]:0])));
 function rvCfg(i){const v=RIVALS[i];return{mode:'rival',rv:i,track:TRACKS.findIndex(t=>t.id==v.home),mir:0,p:[tkIdx(S.lastTank)],laps:3,diff:v.di,ai:5,rb:true,seed:Math.floor(Math.random()*10)}}
 function rvRender(){$('#rvList').innerHTML=myClsHTML(tkIdx(S.lastTank),' · rivals race one class above you')+RIVALS.map((v,i)=>{const beat=i<S.rv,open=i==S.rv,tk=TANKS[tkIdx(v.tk)].name,tr=TRACKS.find(t=>t.id==v.home).name;
  if(!beat&&!open)return`<div class="cup rv lk" style="--c:#555"><div class=ci><h3>${ico('lock')} Rival ${i+1}${i==RIVALS.length-1?' · Final boss':''}</h3><small>Beat ${RIVALS[i-1].n} to reveal</small></div></div>`;
  return`<div class="cup rv" style="--c:${v.p}"><span class=rvB style="background:${v.p}">${v.n[0]}</span><div class=ci><h3>${v.n} <small>“${v.t}”</small></h3><small>${tk} · ${tr} · ${DIFF[v.di].n}${v.b?' +'.repeat(v.b):''}${i==RIVALS.length-1?' · Final boss':''}</small>
   <p>${v.bio}</p><div class=row>${beat?`<span class=rvOk>✓ Defeated</span><button data-rv=${i}>Rematch</button>`:`<button class=pri data-rv=${i}>Challenge · ${cash(v.$)} + ${v.pn} paint</button>`}</div></div></div>`}).join('')+
  (S.rv>=RIVALS.length?'<p class=unl>👑 You are the Warlord of the Circuit. Every rival is open for rematches.</p>':'')}
-$('#rvList').addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b)return;sfx('sel');launch(rvCfg(+b.dataset.rv))});
+// Challenge opens the setup screen in rival mode, so the player picks a tank first
+let selRv=0;
+$('#rvList').addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b)return;sfx('sel');selRv=+b.dataset.rv;mode='rival';selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
+$('#lds').addEventListener('click',e=>{const b=e.target.closest('[data-ld]');if(!b)return;const ci=ldUse(+b.dataset.ld);if(ci<0)return;sfx('sel');selTank[0]=ci;renderSetup()});
 // mode notes on the setup screen: cup trophies, time-trial medal targets, free-roam rules
-function setupInfo(m){if(m=='champ'){const c=cupOf(selCup),u=c.u.map(k=>UNL.find(x=>x.k==k)?.n).filter(Boolean).join(' and ');return`<p class=hint><b style="color:${c.col}">${cupIco(c,20)} ${c.n}</b>: ${c.r.map(cupName).join(' · ')}. Most points over ${c.r.length} races wins.<br>${troHTML(c)}<br>${S.cupPaid.includes(c.id)?'First-win bonus already claimed.':`First win pays ${cash(c.$)} and unlocks the ${u}.`}</p>`}
+function setupInfo(m){if(m=='rival'){const v=RIVALS[selRv];return`<p class=hint><b>${v.n}</b> “${v.t}” on ${TRACKS.find(t=>t.id==v.home).name} · ${DIFF[v.di].n}${v.b?' +'.repeat(v.b):''}. Finish ahead of them to take their paint. Pick your tank below.</p>`}if(m=='champ'){const c=cupOf(selCup),u=c.u.map(k=>UNL.find(x=>x.k==k)?.n).filter(Boolean).join(' and ');return`<p class=hint><b style="color:${c.col}">${cupIco(c,20)} ${c.n}</b>: ${c.r.map(cupName).join(' · ')}. Most points over ${c.r.length} races wins.<br>${troHTML(c)}<br>${S.cupPaid.includes(c.id)?'First-win bonus already claimed.':`First win pays ${cash(c.$)} and unlocks the ${u}.`}</p>`}
  if(m=='trial'){const p=TPAR[TRACKS[selTrack].id];return`<p class=hint>Lap targets: ${[1,2,3,4].map(i=>`${mdl(i)} ${MEDAL[i]} ${fmt(p*TTIER[i])}`).join(' · ')}</p>`}
  if(m=='free')return`<p class=hint>No rivals, no laps, no clock. Collect scrap (${cash(FR.val)} each, up to ${cash(FR.val*FR.cap)} per session), try items and shoot the target dummies. No medals or records here.</p>`;
  return MMODES[m]?`<p class=hint>Top 3 earn a medal for this circuit (bronze, silver, gold).</p>`:''}
-function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race',champ:'Championship',trial:'Time trial',combat:'Combat race',split:'Split screen',free:'Free roam'}[m];$('#stInfo').innerHTML=setupInfo(m);
- $('#stTrack').style.display=$('#mirW').style.display=m=='champ'?'none':'';$('#p2w').style.display=m=='split'?'':'none';$('#aiOpts').style.display=m=='trial'?'none':'';$('#stOpts').style.display=m=='free'?'none':'';
+function renderSetup(){const m=mode;$('#stTitle').textContent={quick:'Quick race',champ:'Championship',trial:'Time trial',combat:'Combat race',split:'Split screen',free:'Free roam',rival:'Rival race'}[m];$('#stInfo').innerHTML=setupInfo(m);
+ $('#stTrack').style.display=$('#mirW').style.display=m=='champ'||m=='rival'?'none':'';$('#p2w').style.display=m=='split'?'':'none';$('#aiOpts').style.display=m=='trial'?'none':'';$('#stOpts').style.display=m=='free'||m=='rival'?'none':'';
  const tl=i=>!S.tracks.includes(TRACKS[i].id),kl=i=>!S.tanks.includes(TANKS[i].id);
  const tk=t=>trKey(t.id,mir);opts('#mir',['Off','On'],mir,i=>mir=i);
  trkCards(tl,tk,m);
- opts('#tk1',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
+ const tkL=(t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':` <small class=tcm style="--tc:${TCOL[TCLS[clsOf(tankTR(i,upOf(LO(t.id))))].k]}">${TCLS[clsOf(tankTR(i,upOf(LO(t.id))))].k}</small>`);
+ const LD=S.lds.map((L,i)=>L&&S.tanks.includes(L.tk)?`<button class="opt ld" data-ld=${i}><b>${esc(L.n)}</b><small>${TANKS[tkIdx(L.tk)].name}</small>${clsBadge(ldTR(L))}</button>`:'').join('');
+ $('#lds').innerHTML=LD||'<p class=hint>No loadouts yet: save up to 4 in the Garage for quick picks here.</p>';
+ opts('#tk1',TANKS.map(tkL),selTank[0],i=>selTank[0]=i,kl);opts('#tk2',TANKS.map((t,i)=>t.name+(kl(i)?t.$?' (Shop)':' (locked)':'')),selTank[1],i=>selTank[1]=i,kl);
  const t=TANKS[selTank[0]],mx={spd:36,acc:24,turn:2.7,arm:180,dmg:34,rng:160};
- $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;$('#stCls').innerHTML=myClsHTML(selTank[0]);
+ $('#tkStats').innerHTML=`<p class=hint>${t.name}: ${t.d}</p><div class=stat>${[['Top speed','spd'],['Acceleration','acc'],['Turning','turn'],['Armor','arm'],['Damage','dmg'],['Range','rng']].map(([l,k])=>`<span>${l}</span><div class=bar><i style="width:${Math.min(100,100*t[k]/mx[k])}%"></i></div>`).join('')}</div>${fitHTML(upOf(LO(t.id)))}`;$('#stCls').innerHTML=myClsHTML(selTank[0],m=='rival'?` · ${RIVALS[selRv].n} races one class above you`:'');
  opts('#laps',[1,2,3,4,5].map(String),laps-1,i=>laps=i+1);opts('#diff',DIFF.map(d=>d.n),diff,i=>diff=i);opts('#aic',['5','6','7'],aiN-5,i=>aiN=i+5);opts('#rb',['On','Off'],rbOn?0:1,i=>rbOn=!i);$('#btyW').style.display=m=='quick'?'':'none';opts('#bty',['Off','On'],S.bty?1:0,i=>{S.bty=i;save()});
  $('#stSum').textContent=setupSum(m)}
 // one-line recap of the current choices, shown beside the Start button
-function setupSum(m){const tn=TANKS[selTank[0]].name,c=m=='champ'?cupOf(selCup).n:TRACKS[selTrack].name+(mir?' (Mirror)':'');
+function setupSum(m){const tn=TANKS[selTank[0]].name;if(m=='rival')return`vs ${RIVALS[selRv].n} · ${tn}`;const c=m=='champ'?cupOf(selCup).n:TRACKS[selTrack].name+(mir?' (Mirror)':'');
  return[c,m=='split'?`${tn} vs ${TANKS[selTank[1]].name}`:tn,m=='free'?'':`${laps} lap${laps>1?'s':''}`,m=='trial'||m=='free'?'':DIFF[diff].n].filter(Boolean).join(' · ')}
 // circuit outline thumbnail from a track's control points (closed Catmull-Rom curve); mirror flips it
 function trkSVG(t,mi){const P=t.pts.map(([x,z])=>[mi?-x:x,z]),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),z0=Math.min(...zs),w=Math.max(...xs)-x0,h=Math.max(...zs)-z0,k=Math.min(84/w,46/h);
@@ -3318,7 +3334,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
  if(g=='rivals'){rvRender();show2('rivals');return}
  if(g=='garage'){garageBack=from=='tanks'?()=>show2('tanks'):null;openGarage();return}if(g=='shop'){shopBack=null;stOpen('shop');return}if(g=='settings'){openSettings();return}if(g=='credits'){show2('credits');return}if(g=='contracts'){ctRender();show2('contracts');return}if(g=='tut'){tutStart();return}
  mode=g;if(!S.tracks.includes(TRACKS[selTrack].id))selTrack=0;selTank[0]=tkIdx(S.lastTank);renderSetup();show2('setup')});
-$('#goRace').onclick=()=>{S.lastTank=TANKS[selTank[0]].id;save();const p=mode=='split'?[selTank[0],selTank[1]]:[selTank[0]];
+$('#goRace').onclick=()=>{S.lastTank=TANKS[selTank[0]].id;save();if(mode=='rival')return launch(rvCfg(selRv));const p=mode=='split'?[selTank[0],selTank[1]]:[selTank[0]];
  let cfg={mode,mir,track:selTrack,p,laps:mode=='free'?1e9:laps,diff,ai:mode=='split'?aiN-2:aiN,rb:rbOn,seed:Math.floor(Math.random()*10)};
  if(mode=='champ'){cfg=cupCfg({...cfg,cup:selCup,champ:{i:0,pts:{}}});S.cupRun[selCup]=cfg;save()}launch(cfg)};
 function togglePause(){if(!G||G.end>0||$('#results').classList.contains('on'))return;if(G.paused&&$('#settings').classList.contains('on')){show2('pause');return}G.paused^=1;const f=!!G.fr;$('#pRst').hidden=f;$('#pQuit').textContent=G.tut?'Exit tutorial':'Quit to menu';$('#pTrk').hidden=$('#pPos').hidden=!f;show2(G.paused?'pause':'');musPause(G.paused)}
@@ -3388,21 +3404,20 @@ function navMove(code){const L=$$('.ov.on button:not(:disabled)').filter(b=>b.of
  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});sfx('hov')}}
 function stKey(code,sh,pad){if(code=='Escape'){const b=$('.ov.on [data-go=back]');b&&b.click();return 1}
  if(code=='KeyQ'||code=='KeyE'||code=='ArrowLeft'||code=='ArrowRight'){stTank(code=='KeyQ'||code=='ArrowLeft'?-1:1);return 1}
- if(code=='Tab'||code=='PageUp'||code=='PageDown'){const n=ST.menu=='garage'?4:3;ST.tab[ST.menu]=(ST.tab[ST.menu]+(code=='PageUp'||sh?n-1:1))%n;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender();return 1}
+ if(code=='Tab'||code=='PageUp'||code=='PageDown'){const n=ST.menu=='garage'?5:3;ST.tab[ST.menu]=(ST.tab[ST.menu]+(code=='PageUp'||sh?n-1:1))%n;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender();return 1}
  if(code=='ArrowUp'||code=='ArrowDown'){const L=[...document.querySelectorAll('.ov.on .pan button:not([disabled])')],i=L.indexOf(document.activeElement);(L[i<0?0:(i+(code=='ArrowUp'?L.length-1:1))%L.length]||L[0])?.focus();return 1}
  if(code=='Enter'&&pad){document.activeElement?.click?.();return 1}return 0}
-// in the Shop, the tank strip hides locked tanks that are not for sale
-const stVis=t=>ST.menu!='shop'||S.tanks.includes(t.id)||!!t.$;
+// tank strip: the Garage lists unlocked tanks; the Shop adds locked tanks that are for sale
+const stVis=t=>S.tanks.includes(t.id)||ST.menu=='shop'&&!!t.$;
 function stTank(dl,abs){if(abs!=null)ST.ci=abs;else{let c=ST.ci;do c=(c+dl+TANKS.length)%TANKS.length;while(!stVis(TANKS[c])&&c!=ST.ci);ST.ci=c}ST.try=null;ST.cf=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender()}
 function stOpen(id){ST.menu=id;ST.ci=tkIdx(S.lastTank);ST.try=null;ST.sel=-1;ST.gh=null;ST.idle=9;ST.zoom=1;stRender();show2(id)}
 function stRender(){const ci=ST.ci,id=TANKS[ci].id,lk=!S.tanks.includes(id);stBuild();
  $('#stNames').innerHTML=TANKS.map((t,i)=>!stVis(t)?'':`<button class="opt ${i==ci?'sel':''}" data-ti=${i}>${S.tanks.includes(t.id)?'':t.$?'🛒 ':'🔒 '}${t.name}</button>`).join('');$('#stNames .sel')?.scrollIntoView?.({block:'nearest',inline:'center'});
- $('#stTag').innerHTML=`<b>${TANKS[ci].name}</b> <span>${TANKS[ci].d}</span><br>${clsBadge(tankTR(ci,upOf(LO(id))))}${lk?`<em>${TANKS[ci].$?'🛒':'🔒'} ${lockTxt(TANKS[ci])}</em>`:''}${id==S.lastTank?'<em class=ok>In use</em>':''}`;
+ $('#stTag').innerHTML=`<b>${TANKS[ci].name}</b> <span>${TANKS[ci].d}</span><br>${clsBadge(tankTR(ci,upOf(LO(id))))}${lk?`<em>${TANKS[ci].$?'🛒':'🔒'} ${lockTxt(TANKS[ci])}</em>`:''}`;
  const bank=`Bank: ${cash(S.money)}`;$('#gMoney').textContent=bank;$('#sMoney').textContent=bank;(ST.menu=='shop'?shopRender:garRender)()}
 function tabs(el,L,cur){$(el).innerHTML=L.map((n,i)=>`<button class="opt ${i==cur?'sel':''}" data-tab=${i}>${n}</button>`).join('')}
 const sw=(c,on,a,lab)=>`<button class="sw ${on?'sel':''}" style="--c:${c||'repeating-linear-gradient(45deg,#555 0 6px,#333 6px 12px)'}" ${a} aria-label="${lab}"></button>`;
-function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),tb=ST.tab.garage;tabs('#gTabs',['Paint','Decals','Upgrades','Stats'],tb);$('#gUse').disabled=lk||id==S.lastTank;
- $('#gUse').textContent=id==S.lastTank?'✓ In use':'Use this tank';$('#garage .bk span').textContent=garageBack?.l||'Back';
+function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),tb=ST.tab.garage;tabs('#gTabs',['Paint','Decals','Upgrades','Stats','Loadouts'],tb);$('#garage .bk span').textContent=garageBack?.l||'Back';
  if(lk){$('#gBody').innerHTML=`<p class=hint>${TANKS[ST.ci].$?'🛒':'🔒'} ${TANKS[ST.ci].name} is not in your tanks yet. ${lockTxt(TANKS[ST.ci])}.</p>`;return}const own=k=>S.own.includes(k),u=upOf(l);let h='';
  if(tb==0)h=`<h3>Primary</h3><div class=row>${[...PAINTS,...[...COS,...UNL].filter(c=>c.t=='p'&&own(c.k)).map(c=>c.v)].map(c=>sw(pcss(c),c==l.p,`data-p="${c}"`,'Paint '+(COS.find(x=>x.v==c)?.n||c))).join('')}</div>
   ${UNL.some(c=>c.t=='p'&&!own(c.k))?`<h3>Reward paints</h3><div class=row>${UNL.filter(c=>c.t=='p'&&!own(c.k)).map(c=>sw(c.v,0,`disabled title="${c.n}: ${c.w}"`,`Locked: ${c.n}. ${c.w}`)).join('')}</div><p class=hint>Locked: earn these through ranks, medals and cup wins.</p>`:''}
@@ -3413,7 +3428,11 @@ function garRender(){const id=TANKS[ST.ci].id,lk=!S.tanks.includes(id),l=LO(id),
   <h3>Decal color</h3><div class=row>${[null,...TRIMS].map(c=>sw(c,c==l.dc,`data-dc="${c||''}"`,c?'Decal color '+c:'Decal color auto')).join('')}</div>`}
  if(tb==2){const L=UPG.filter(x=>S.up[x.k]>0),n=nEq(l);h=`<div class=slots><b>Slots ${n}/${SLOTS}</b>${[0,1,2].map(i=>`<i class=${i<n?'on':''}></i>`).join('')}</div>`+(L.length?`<p class=hint>Upgrades are bought once in the Shop and can be fitted to any tank, up to ${SLOTS} at a time.</p>${L.map(({k,d})=>{const lv=S.up[k],pa=PARTS.filter(p=>p.k==k&&lv>=p.lv).map(p=>p.n).join(', ');
    return`<button class="card ${l.eq[k]?'sel':''}" data-eq=${k}><span><b>${lvName(k,lv)}</b><small>${d} ${pct(upVal(k,lv))}${pa?' · '+pa:''}</small></span><span class=pr>${l.eq[k]?'✓ Fitted':'Off'}</span></button>`}).join('')}`:'<p class=hint>No upgrades bought yet. Buy them in the Shop.</p>')}
- $('#gBody').innerHTML=h+(tb>=2?`<h3>Stats</h3><div id=gSt>${statsHTML(ST.ci,u,ST.gh)}</div>`:'')}
+ if(tb==4)h=`<p class=hint>Save up to ${LDN} loadouts (tank, paint, decal and fitted upgrades) for quick picks when you set up a race.</p>`+S.lds.map((L,i)=>L?`<div class=ldc><input data-ldn=${i} maxlength=18 value="${esc(L.n)}" aria-label="Loadout ${i+1} name">
+   <div class=tclsR>${clsBadge(ldTR(L))}<small>${TANKS[tkIdx(L.tk)].name} · ${UPG.filter(x=>L.lo.eq?.[x.k]&&S.up[x.k]).map(x=>x.n).join(', ')||'no upgrades'}</small></div>
+   <div class=row><button data-ldu=${i}>Use</button><button data-lds=${i}>Overwrite with ${TANKS[ST.ci].name}</button><button data-ldx=${i}>${ST.ldx==i?'Tap again to delete':'Delete'}</button></div></div>`
+  :`<div class="ldc em"><b>Slot ${i+1}: empty</b><div class=row><button class=pri data-lds=${i}>Save ${TANKS[ST.ci].name} here</button></div></div>`).join('');
+ $('#gBody').innerHTML=h+(tb==2||tb==3?`<h3>Stats</h3><div id=gSt>${statsHTML(ST.ci,u,ST.gh)}</div>`:'')}
 function shopItems(tb){const ci=ST.ci;let L;
  if(tb==0)L=TANKS.flatMap((t,i)=>t.$?[S.tanks.includes(t.id)?{i,n:t.name,d:t.d,own:1,$:t.$,ci:i}:{i,n:t.name,d:t.d,$:t.$,ci:i,tk:t.id}]:[]); // only tanks sold in the Shop
  else if(tb==1)L=UPG.map(({k,d,g,$:cost,un},i)=>{const lv=S.up[k],p=PARTS.find(p=>p.k==k&&p.lv==lv+1),n=lvName(k,lv);
@@ -3430,16 +3449,19 @@ function shopRender(){const tb=ST.tab.shop,v=stView();tabs('#sTabs',['Tanks','Up
 const CONFIRM=1000;
 function shopBuy(i){const tb=ST.tab.shop,it=shopItems(tb).find(x=>x.i==i);if(!it||it.own)return;if(S.money<it.$){sfx('lock');return}
  if(it.$>=CONFIRM&&ST.cf!=tb+':'+i){ST.cf=tb+':'+i;sfx('sel');clearTimeout(ST.cft);ST.cft=setTimeout(()=>{ST.cf=null;if(ST.menu=='shop')stRender()},3000);stRender();return}ST.cf=null;
- const l=LO(TANKS[ST.ci].id);S.money-=it.$;if(it.tk){S.tanks.push(it.tk);mToast(`${it.n} is yours: pick it in the Garage`)}else if(it.up){S.up[it.up]++;if(!l.eq[it.up]){if(nEq(l)<SLOTS)l.eq[it.up]=1;else mToast(`${TANKS[ST.ci].name}: all ${SLOTS} slots full, fit it in the Garage`)}}else{S.own.push(it.c.k);l[it.c.t]=it.c.v;if(it.c.t=='d')l.dm=0}
+ const l=LO(TANKS[ST.ci].id);S.money-=it.$;if(it.tk){S.tanks.push(it.tk);mToast(`${it.n} is yours: pick it when you set up a race`)}else if(it.up){S.up[it.up]++;if(!l.eq[it.up]){if(nEq(l)<SLOTS)l.eq[it.up]=1;else mToast(`${TANKS[ST.ci].name}: all ${SLOTS} slots full, fit it in the Garage`)}}else{S.own.push(it.c.k);l[it.c.t]=it.c.v;if(it.c.t=='d')l.dm=0}
  save();sfx('buy');ST.fl=1;ST.try=null;ST.sel=-1;stRender()}
 $('#stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tk)stTank(+b.dataset.tk);else if(b.dataset.ti)stTank(0,+b.dataset.ti)});
 for(const id of['garage','shop'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const D=b.dataset,l=LO(TANKS[ST.ci].id);
  if(D.tab){ST.tab[id]=+D.tab;ST.try=null;ST.sel=-1;ST.gh=null;sfx('sel');stRender();return}
  if(id=='shop'){if(D.buy)return shopBuy(+D.buy);if(D.it){const it=shopItems(ST.tab.shop).find(x=>x.i==+D.it);sfx('sel');if(ST.tab.shop==0){if(ST.ci!=it.ci)stTank(0,it.ci);return}
    ST.cf=null;if(it.own||it.lock||ST.sel==it.i){ST.sel=-1;ST.try=null}else{ST.sel=it.i;ST.try=it.up?{up:it.up}:{lo:{[it.c.t]:it.c.v,...(it.c.t=='d'?{dm:0}:{})}}}stRender()}return}
- if(b.id=='gUse'){S.lastTank=TANKS[ST.ci].id;selTank[0]=ST.ci;save();sfx('sel');stRender();return}
+ if(D.lds){ldSave(+D.lds,TANKS[ST.ci].id);ST.ldx=-1;sfx('buy');mToast('Loadout saved');stRender();return}
+ if(D.ldu){const ci=ldUse(+D.ldu);if(ci>=0){sfx('sel');ST.ldx=-1;stTank(0,ci)}return}
+ if(D.ldx){const i=+D.ldx;if(ST.ldx!=i){ST.ldx=i;sfx('sel')}else{S.lds[i]=null;ST.ldx=-1;save();sfx('sel')}stRender();return}
  let ch=1;if(D.p)l.p=D.p;else if(D.p2!=null)l.p2=D.p2||null;else if(D.fin)l.fin=+D.fin;else if(D.d){l.d=D.d;l.dm=0}else if(D.dm)l.dm=+D.dm;else if(D.dc!=null)l.dc=D.dc||null;else if(D.eq){if(l.eq[D.eq])delete l.eq[D.eq];else if(nEq(l)>=SLOTS){mToast(`All ${SLOTS} slots full, unequip one first`);sfx('lock');return}else l.eq[D.eq]=1;ST.gh=null}else ch=0;
  if(ch){save();sfx('sel');stRender()}});
+$('#garage').addEventListener('change',e=>{const i=e.target.dataset?.ldn;if(i==null)return;const v=e.target.value.trim().slice(0,18);if(v&&S.lds[i]){S.lds[i].n=v;save()}});
 // ghost stat bars while hovering/focusing an upgrade toggle
 for(const ev of['pointerover','focusin'])$('#garage').addEventListener(ev,e=>{const b=e.target.closest('[data-eq]'),s=$('#gSt');if(!s)return;const l=LO(TANKS[ST.ci].id),u=upOf(l);
  if(b){const g={...u};g[b.dataset.eq]=l.eq[b.dataset.eq]?0:S.up[b.dataset.eq];s.innerHTML=statsHTML(ST.ci,u,g)}else s.innerHTML=statsHTML(ST.ci,u)});
