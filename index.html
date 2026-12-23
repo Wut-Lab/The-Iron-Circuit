@@ -527,7 +527,8 @@ const TRACKS=[
  sq:[['fast',219],['slow',290]],   // run at the drawbridge; the bend after the dock
  ramps:[],patch:[[170,2,6,'oil'],[250,-2,5,'oil'],[330,-2,6,'puddle'],[60,2,5.5,'puddle']],rocks:[]},
 // bobby-pin layout: a gentle straight, a tight closed hairpin, a long wavy return, then a wide flared turn; banked walls throughout
-// arches = [first, last, step] light arches over the road (samples), neon = [left, right] colours of the lit walls
+// arches = [first, last, step] light arches over the road (samples), neon = [left, right] colours of the lit walls,
+// ram = [sample, side] pair of giant memory sticks beside the road
 // ease = [a, b, k]: banking between samples a and b is cut to k and all of it is blended over a longer distance (the esses)
 {id:'grid',name:'Gridline Hairpin',sc:[332,372],road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
@@ -536,9 +537,9 @@ const TRACKS=[
   landmarks:[{k:'zig',i:130,s:1,d:60,c:0x1a5a7a},{k:'dome',i:40,s:-1,d:45,c:0x30a0c0},{k:'mast',i:330,s:1,d:40,c:0x40c0e0}],
   ambient:[{fx:'dust',r:2,c:0x60e0ff}],weather:null,sound:{type:'hum',vol:.03},rut:[0,.06]},
  pts:[[-180,-62],[-120,-60],[-60,-58],[0,-55],[60,-53],[120,-51],[180,-49],[239,-42],[263,0],[239,42],[170,60],[125,84],[80,66],[35,38],[-10,49],[-55,80],[-100,76],[-145,44],[-188,50],[-232,36],[-258,-6],[-240,-46],[-205,-62]],
- // off the line, four staggered down the long straight, then a drag on the inside line of the hairpin
- sq:[['fast',10],['fast',30,3.9,5.4],['fast',50,-3.9,5.4],['fast',70,3.9,5.4],['fast',90,-3.9,5.4],['slow',142,-3.7,6.2]],
- arches:[15,115,10],neon:[0x00a8ff,0xff10b0],
+ // off the line, three staggered down the long straight, then a drag on the inside line of the hairpin
+ sq:[['fast',10],['fast',32,3.9,5.4],['fast',58,-3.9,5.4],['fast',84,3.9,5.4],['slow',142,-3.7,6.2]],
+ arches:[15,115,10],neon:[0x00a8ff,0xff10b0],ram:[19,-1],
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
 {id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
@@ -1701,6 +1702,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.hb)harborWorks(at);
  if(TR.leap)leapDeck();   // before the scenery so nothing is placed on the deck
  if(TR.shrine)roadShrine(at);
+ if(TR.ram)ramSticks(at);
  buildEnv(at);
  const rk=[];for(let k=0;k<[40,80,140][S.q];k++){const x=rnd(-310,310),z=rnd(-310,310);const sx=rnd(1,4),sz=rnd(1,4),rr=Math.max(sx,sz);if(distAt(x,z)>RW+6+rr&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+rr)**2)){rk.push({x,z,y:H(x,z),sx,sy:rnd(.6,2.5),sz,r:rnd(0,3)});EX.push({x,z,r:rr});solids.push({x,z,r:rr*.85})}}
  for(const i of TR.rocks)for(let k=0;k<10;k++){const p=at(i+Math.round(rnd(-8,8)),(k%2?1:-1)*rnd(RW+4,RW+18));if(EX.some(o=>(p.x-o.x)**2+(p.z-o.z)**2<(o.r+1.4)**2))continue;EX.push({x:p.x,z:p.z,r:1.4});const sx=rnd(.5,1.4),sz=rnd(.5,1.4);rk.push({x:p.x,z:p.z,y:H(p.x,p.z),sx,sy:rnd(.4,1),sz,r:rnd(0,3)});solids.push({x:p.x,z:p.z,r:Math.max(sx,sz)*.85})}
@@ -2881,6 +2883,28 @@ function speedwayWalls(at){const W=TR.wall,bo=Math.sign(TR.bk.reduce((a,b)=>a+b,
    if(sg==bo){fe.push([r.x,y+1.4,r.z,r.x,y+5,r.z]);if(i%5==0)pl.push({x:r.x,y:y+1.4,z:r.z,sx:1,sy:1,sz:1,r:0})}}
   flush()}
  world.add(inst(C7(.07,.07,3.6,5).translate(0,1.8,0),mL(0x55595e),pl))}
+// two giant memory sticks standing in their slots side by side (TR.ram), lit along the top edge.
+// L, h, t = length, height and thickness of a stick; off = metres from the road's centre to the near one, gap = to the next; lit = light bar colour
+const RAM={L:42,h:12.5,t:1.3,off:19.5,gap:7,lit:0xf6ff00};
+const ramTex=()=>cvTex('ram',1024,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#39424e');g.addColorStop(.5,'#222932');g.addColorStop(1,'#161b22');c.fillStyle=g;c.fillRect(0,0,w,h);
+ c.lineWidth=3;for(let k=0;k<9;k++){c.strokeStyle=k%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.4)';c.beginPath();c.moveTo(560+k*26,h);c.lineTo(690+k*26,0);c.stroke()}   // brushed panel lines
+ c.fillStyle='#0c0f13';c.beginPath();c.moveTo(0,0);c.lineTo(330,0);c.lineTo(200,h);c.lineTo(0,h);c.fill();c.fillStyle='#eaff00';c.beginPath();c.moveTo(338,0);c.lineTo(352,0);c.lineTo(222,h);c.lineTo(208,h);c.fill();
+ c.textBaseline='middle';c.fillStyle='#f2f5f0';c.font='italic 900 92px Impact,sans-serif';c.fillText('GRIDLINE',372,h*.42);c.fillStyle='#eaff00';c.font='700 40px sans-serif';c.fillText('64 GB  •  OVERCLOCKED',340,h*.78);
+ c.fillStyle='#e8ebe4';c.fillRect(846,46,140,150);c.fillStyle='#15181c';c.font='700 22px sans-serif';c.fillText('MODULE 19',858,74);for(let k=0;k<26;k++)c.fillRect(858+k*4.5,96,th(k,3,7)>.5?3:1.5,58);c.font='700 12px sans-serif';c.fillText('HANDLE WITH CARE',858,176)});
+function ramSticks(at){const [i,sd]=TR.ram,s=SM[i],{L,h,t}=RAM,g=[],lit=[],pcb=0x0e5a38,gold=0xffb838,blk=0x12161b;
+ // one stick, x along its length: slot and latches, contacts with the key notch, board edge with small parts, heat spreader, light bar
+ g.push(part(box(L+5,1.5,t+2),blk,0,.5,0),part(box(L,3.4,t*.4),pcb,0,2.6,0));for(const e of[-1,1])g.push(part(box(1.5,6,t+1.1),0x2a323c,e*(L/2+1.4),3.2,0),part(box(1.9,1,t+1.5),0xc8ccd0,e*(L/2+1.2),6.1,0),part(box(.7,1.6,t*.5),blk,e*L/2,5,0));
+ for(let k=0;k<52;k++){const x=-L/2+.9+k*(L-1.8)/51;if(Math.abs(x+3)>.8)for(const z of[-1,1])g.push(part(box(.5,1.5,.08),gold,x,2,z*t*.22))}
+ for(let k=0;k<24;k++)for(const z of[-1,1])g.push(part(box(.7,.35,.18),k%3?0xb8a070:0x2a2a2e,-L/2+1.6+k*(L-3.2)/23,3.5,z*t*.26));
+ g.push(part(box(L,h-4.9,t*.8),blk,0,4+(h-4.9)/2,0),part(box(L*.62,.7,t*.9),0x39424e,0,h-.7,0));for(let k=0;k<15;k++)g.push(part(box(.35,.7,t),blk,-L*.29+k*L*.0415,h-.7,0));
+ lit.push(part(box(L-.4,.85,t*.62),0xffffff,0,h+.05,0));
+ const body=merge(g),bar=merge(lit),face=new THREE.PlaneGeometry(L,h-4.9).translate(0,4+(h-4.9)/2,t*.4+.03),fm=mL(0xffffff,{map:ramTex(),emissive:0xffffff,emissiveMap:ramTex(),emissiveIntensity:.55,metalness:.35,roughness:.5,flatShading:false}),
+  bm=selfLit(mL(0xffffff,{vertexColors:true,metalness:.2,roughness:.6}),.4),lm=new THREE.MeshBasicMaterial({color:new THREE.Color(RAM.lit).multiplyScalar(1.25)}),hm=new THREE.MeshBasicMaterial({map:haloTex(),color:RAM.lit,opacity:.5,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide}),
+  halo=new THREE.PlaneGeometry(L*1.25,9).translate(0,h,0),pool=new THREE.PlaneGeometry(L*1.3,13).rotateX(-Math.PI/2);
+ for(const k of[0,1]){const p=at(i,sd*(RAM.off+k*RAM.gap)),G=new THREE.Group(),y=H(p.x,p.z),a=new THREE.Mesh(body,bm);a.castShadow=S.q>0;G.add(a,new THREE.Mesh(bar,lm),new THREE.Mesh(halo,hm));
+  for(const f of[0,Math.PI]){const m=new THREE.Mesh(face,fm);m.rotation.y=f;G.add(m)}if(!k){const m=new THREE.Mesh(pool,hm);m.position.y=.35;G.add(m)}
+  G.position.set(p.x,y,p.z);G.rotation.y=Math.atan2(-s.tz,s.tx);world.add(G);
+  for(let d=-L/2;d<=L/2;d+=3)solids.push({x:p.x+s.tx*d,z:p.z+s.tz*d,r:1.4});for(let d=-L/2;d<=L/2;d+=7)EX.push({x:p.x+s.tx*d,z:p.z+s.tz*d,r:6})}}
 // lit walls (TR.neon): a bright tube along the top and a thin one low on the inner face, with their light spilling onto the ground
 function neonWalls(at){const W=TR.wall,v=[],c=[],gv=[],gc=[],on=i=>{const q=at(i,W),p=at(i,-W);return[q,p].map(o=>!(TR.scS&&segD(o.x,o.z,...TR.scS)<SCG))},
   quad=(V,C,a,b,d,e,ca,cb)=>{V.push(...a,...b,...d,...b,...e,...d);for(const k of[ca,cb,ca,cb,cb,ca])C.push(k.r,k.g,k.b)},blk=new THREE.Color(0);
