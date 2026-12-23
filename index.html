@@ -454,8 +454,8 @@ function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(ap
 const tkIdx=id=>Math.max(0,TANKS.findIndex(t=>t.id==id));
 if(!S.lo){S.lo={};for(const t of TANKS)S.lo[t.id]={p:S.paint||LOD.p,d:S.decal||LOD.d}}delete S.paint;delete S.decal;S.own=S.own||[];for(const id in S.lo)normEq(S.lo[id]);
 if(!S.lastTank||!S.tanks.includes(S.lastTank))S.lastTank=S.tanks[0];save();
-const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},lake:{g:.3,s:1,c:0xbfe4f5},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},coal:{g:.55,s:.72,c:0x1b1b1f},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236},drift:{g:.45,s:.5,c:0xf4f8fc}};
-const HSC={},HSURF=k=>HSC[k]??={g:SURF[k].g<.3?.5:.85,s:Math.max(.95,SURF[k].s)};
+const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},lake:{g:.3,s:1,c:0xbfe4f5},log:{g:.55,s:.66,c:0x587238},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},coal:{g:.55,s:.72,c:0x1b1b1f},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236},drift:{g:.45,s:.5,c:0xf4f8fc}};
+const HSC={},HSURF=k=>HSC[k]??={g:SURF[k].g<.3?.5:.85,s:k=='log'?.72:Math.max(.95,SURF[k].s)};
 const TRACKS=[
 // bank = max banking slope in the turns; wall = concrete wall offset from the centreline (both sides, impassable)
 {id:'oval',name:'Ironside Speedway',road:'asphalt',off:'grass',sky:0xbcd4e8,gc:0x5c8a3c,amp:.6,can:0,deco:'lamp',bank:.28,wall:10,
@@ -505,7 +505,7 @@ const TRACKS=[
  pts:[[-30,-230],[110,-215],[210,-150],[190,-40],[100,0],[150,90],[230,150],[160,230],[20,200],[-60,120],[-150,200],[-230,110],[-200,-20],[-140,-120]],
  ramps:[40,345],patch:[[190,2,8,'mud'],[290,-3,8,'mud'],[100,2,5,'puddle'],[240,-2,5.5,'puddle']],rocks:[]},
 // trunk = fallen spruce leaning up from the shortcut to jump back to the road: at = metres along the shortcut to its foot, q = metres
-// from the middle towards the road, ang = degrees it turns to the road, rise = height at the lip; crag = [from, to] metres of cliff between the two
+// from the middle towards the road, ang = degrees it turns to the road, rise = height at the lip; crag = [from, to] metres of cliff between the two, which cradles the log
 // lake = frozen lake [x, z, half-length, half-width, turn, surface height]; the road runs straight over the ice.
 // moss = green forest floor showing through the snow; glacier = ice front [x, z, half-width, length back to the peaks]; mist = low cloud banks among the trees
 // scatter road = [min, max] metres from the centre line: clusters follow the road, spread evenly round the lap
@@ -1071,9 +1071,19 @@ function distAt(x,z){const fx=clamp((x-GO)/GS,0,GW-1.001),fz=clamp((z-GO)/GS,0,G
 // moss cover of the forest floor, 0 (snow) to 1; none on the road verge, the lake shore or the open snow far from the road
 function mossAt(x,z){const X=TR.mir?-x:x,d=distAt(x,z),n=.5+.3*Math.sin(X*.061+2*Math.sin(z*.027))+.3*Math.sin(z*.073+1.7*Math.sin(X*.033)+1);
  return clamp((n-.33)*3,0,1)*clamp((d-RW-2)/5,0,1)*clamp((120-d)/50,0,1)*(TR.lake?clamp((lakeE(x,z)-1.12)*4,0,1):1)}
-// fallen spruce (TR.tk): height of its worn top above the ground at (x, z), null off it. half-width goes from w0 at the foot to w1 at the roots
-const TRUNK={w0:1.7,w1:2.1};
-function trunkAt(x,z){const K=TR.tk,dx=x-K.x,dz=z-K.z,u=dx*K.dx+dz*K.dz;if(u<0||u>K.len)return null;const l=dx*K.dz-dz*K.dx;return Math.abs(l)>lerp(TRUNK.w0,TRUNK.w1,u/K.len)?null:{u,l,h:K.rise*u/K.len}}
+// fallen spruce (TR.tk): a round log, radius r0 at the foot to r1 at the roots, drivable over the middle hw of its width. trunkAt = position
+// along (u) and across (l) and the height of its curved top above the ground, null off it. roll = sideways pull per metre off the crest
+const TRUNK={r0:2.5,r1:3.2,hw:.82,roll:2.6};
+function trunkAt(x,z){const K=TR.tk,dx=x-K.x,dz=z-K.z,u=dx*K.dx+dz*K.dz;if(u<0||u>K.len)return null;const l=dx*K.dz-dz*K.dx,R=lerp(TRUNK.r0,TRUNK.r1,u/K.len);return Math.abs(l)>R*TRUNK.hw?null:{u,l,h:Math.max(0,K.rise*u/K.len-R+Math.sqrt(R*R-l*l))}}
+// cliff beside the shortcut (TR.cg): height of the rock above the ground at (x, z). SEC = its cross-section, share of the width and of the height,
+// from the edge of the shortcut to the road side; a notch is carved along the log and under the jump
+const CRAG={edge:.3,SEC:[[0,0],[.03,.2],[.1,.25],[.13,.5],[.2,.55],[.23,.82],[.32,.88],[.38,1],[.7,.96],[.78,.74],[.85,.68],[.89,.42],[.95,.36],[.98,.12],[1,0]]};
+function cragShape(C,d,q){const [a,b]=TR.crag,T=TR.trunk,sm=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},i0=cutW()+CRAG.edge,i1=lerp(11.5,8.4,sm((d-T.at-T.len+2)/16));if(d<a||d>b||q<i0||q>i1)return 0;
+ const t=(q-i0)/(i1-i0),S=CRAG.SEC;let k=1;while(S[k][0]<t)k++;const f=lerp(S[k-1][1],S[k][1],(t-S[k-1][0])/(S[k][0]-S[k-1][0])),
+  h=lerp(9+2*Math.sin(d*.23)+1.6*Math.sin(d*.61+1),6,sm((d-T.at-2)/18))*sm(Math.min(d-a,b-d)/7),
+  c=Math.cos(T.ang*Math.PI/180),s=Math.sin(T.ang*Math.PI/180),e=d-T.at,g=q-T.q,u=e*c+g*s,l=Math.abs(g*c-e*s),top=u>T.len?T.rise*(1-(u-T.len)*.04):T.rise*Math.max(0,u)/T.len;
+ return Math.min(h*f,Math.max(0,top-1.3)+Math.max(0,l-3.5)*1.7+Math.max(0,-u-1)*1.6)}
+function cragAt(x,z,C){const q=C.loc(x,z);return cragShape(C,q.s,q.o*C.sd)}
 // frozen lake: distance from its centre as a share of the way to the shore (< 1 = on the ice). bank = metres over which the land falls to it
 const LAKE={bank:26,tile:34};
 function lakeE(x,z){const [cx,cz,a,b,r]=TR.lake,c=Math.cos(r),s=Math.sin(r),dx=(TR.mir?-x:x)-cx,dz=z-cz,u=(dx*c-dz*s)/a,v=(dx*s+dz*c)/b,t=Math.atan2(v,u);return Math.hypot(u,v)/(1+.05*Math.sin(3*t+1)+.035*Math.sin(5*t))}
@@ -1097,7 +1107,7 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
  if(TR.creek!=null&&(vis||d>RW+1.5)){const s=SM[TR.creek],a=Math.abs((x-s.x)*s.tx+(z-s.z)*s.tz);if(a<CRK.w&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<CRK.l)h-=CRK.dp*(.5+.5*Math.cos(Math.PI*a/CRK.w))}
  // rooftop leap: the ground drops away around the deck (clear of the road) so it stands as a roof; the deck itself is physics-only
  if(TR.dk){const q=deckAt(x,z,10);if(q){const e=Math.abs(q.l)-q.hw;if(q.s<TR.dk.L-12)h-=4*clamp((10-e)/4,0,1)*clamp((d-RW-TR.guard-1)/4,0,1);if(!vis&&e<=0)h=Math.max(h,q.y)}}
- if(!vis){let rh=0;for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,ls=dx*r.dz-dz*r.dx,l=Math.abs(ls);if(TR.hump){if(l<RW+1.3)rh=Math.max(rh,humpH(s))}else if(l<(r.hw??RW+1)&&s>-10&&s<0)rh=Math.max(rh,(s+10)*.24+(r.rl?r.rl*(r.rs*ls+r.hw):0))}h+=rh;if(TR.tk){const q=trunkAt(x,z);if(q)h+=q.h}}
+ if(!vis){let rh=0;for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,ls=dx*r.dz-dz*r.dx,l=Math.abs(ls);if(TR.hump){if(l<RW+1.3)rh=Math.max(rh,humpH(s))}else if(l<(r.hw??RW+1)&&s>-10&&s<0)rh=Math.max(rh,(s+10)*.24+(r.rl?r.rl*(r.rs*ls+r.hw):0))}h+=rh;if(TR.cg){const q=trunkAt(x,z);h+=Math.max(q?q.h:0,cragAt(x,z,TR.cg))}}
  return h}
 const pf=(p,a)=>1+p.sh.reduce((v,[k,A,ph])=>v+A*Math.sin(k*a+ph),0);
 // oil behind a ramp: metres from the lip to its centre, mean radius
@@ -1108,6 +1118,7 @@ function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
  if(TR.gz&&d<RW&&TR.gz[idxAt(x,z)])return'wood';
  if(TR.sea!=null){const h=H(x,z);if(h<TR.seaL-.05)return'water';if(h<TR.seaL+.6)s='wetsand'}
  if(TR.scS){if(scD(x,z)<cutW())s=TR.cut?TR.cut.road:'dirt'}
+ if(TR.tk&&trunkAt(x,z)?.h>.3)return'log';
  if(TR.lake&&lakeE(x,z)<1)s='lake';
  for(const p of TR.pt)if(inPatch(p,x,z))s=p.t;
  if(bridge&&!bridge.down&&d<RW&&Math.abs(idxAt(x,z)-TR.bridge)<5)s='asphalt';
@@ -1117,7 +1128,7 @@ function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
 const CRK={w:6.5,dp:2.6,l:80,ww:3.5};
 // off the road (and off any shortcut strip, deck or bridge) a tank tops out at OFFK of its on-road speed
 // harbour dock district: inland of the dock run (between the road and the infield)
-const inDock=(x,z)=>{const b=TR.hb;return b&&x>b.dk[0]&&x<b.dk[1]&&z>130&&z<b.q-20},OFFK=.67,offRoad=(x,z,d,sf)=>d>=RW&&sf!='wood'&&sf!='lake'&&!(TR.scS&&scD(x,z)<cutW());
+const inDock=(x,z)=>{const b=TR.hb;return b&&x>b.dk[0]&&x<b.dk[1]&&z>130&&z<b.q-20},OFFK=.67,offRoad=(x,z,d,sf)=>d>=RW&&sf!='wood'&&sf!='lake'&&sf!='log'&&!(TR.scS&&scD(x,z)<cutW());
 // the line of the shortcut from a to b, straight or a circular arc bowed out by bow metres (+ = left). L = length,
 // pt(f, o) = point at share f of the length, o metres to the left, with the heading there (tx, tz); loc(x, z) = {s: metres along, o: metres to the left}
 function cutLine(a,b,bow){const C=Math.hypot(b.x-a.x,b.z-a.z),dx=(b.x-a.x)/C,dz=(b.z-a.z)/C;
@@ -1673,7 +1684,7 @@ function easeBank(a,b,k){const E=12,W=8;for(let i=a-E;i<=b+E;i++)TR.bk[(i+N)%N]*
  for(let n=0;n<3;n++){const q=TR.bk.slice();for(let i=0;i<N;i++){let t=0;for(let j=-W;j<=W;j++)t+=q[(i+j+N)%N];TR.bk[i]=t/(2*W+1)}}}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.tk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;LED=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.tk=TR.cg=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;LED=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1717,6 +1728,7 @@ function buildWorld(ti,mir){const rnd=srn;
   const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
  // shortcut strip: a narrow dirt cut lined with rocks (concrete blocks on city tracks), hazard posts at the mouth,
  // a breakable fence, explosive barrels to weave past and a mud patch
+ let rock=null;   // log and cliff; they join the ground once the road-level parts are laid
  if(TR.scS){const SCW=cutW(),{L,pt}=TR.scF,n=Math.ceil(L/1.5),{tx:dx,tz:dz}=pt(0),v=[],uv=[],ix=[],W=6;
   for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const {x,z}=pt(i/n,-SCW+2*SCW*j/W);v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:.14),z);uv.push(j/W,L*i/n/20)}
    if(i<n)for(let j=0;j<W;j++){const k=i*(W+1)+j;ix.push(k,k+1,k+W+1,k+1,k+W+2,k+W+1)}}
@@ -1724,7 +1736,7 @@ function buildWorld(ti,mir){const rnd=srn;
   const sm=new THREE.Mesh(sg,mL(TR.cut?0x6f7f98:0xffffff,{map:roadTex(TR.cut?TR.cut.road:'dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3}));sm.receiveShadow=true;world.add(sm);
   // edging: off the main road only, one piece every 2.4 m on each side
   const urb=['city','yard','harbor','grid'].includes(TR.id),ed=[[],[]];
-  if(TR.cut)cutRails(pt,L);else for(let d=0;d<=L;d+=2.4)for(const sd of[-1,1]){const q=pt(d/L,sd*(SCW+.6));if(distAt(q.x,q.z)<RW+2.5||TR.mine&&d>L*.28&&d<L*.86||TR.trunk&&sd==(TR.mir?1:-1)&&d>TR.trunk.at-4&&d<TR.crag[1])continue;const k=urb?(Math.round(d/2.4)%2):0,sc=urb?1:rnd(.6,1.1);
+  if(TR.cut)cutRails(pt,L);else for(let d=0;d<=L;d+=2.4)for(const sd of[-1,1]){const q=pt(d/L,sd*(SCW+.6));if(distAt(q.x,q.z)<RW+2.5||TR.mine&&d>L*.28&&d<L*.86||TR.trunk&&sd==(TR.mir?1:-1)&&d>TR.crag[0]-1&&d<TR.crag[1])continue;const k=urb?(Math.round(d/2.4)%2):0,sc=urb?1:rnd(.6,1.1);
    ed[k].push({x:q.x,y:H(q.x,q.z)+(urb?.3:.1),z:q.z,sx:sc,sy:urb?1:sc*rnd(.6,.9),sz:sc,r:urb?Math.atan2(dx,dz):rnd(0,TAU)})}
   const eg=urb?box(.7,.6,2):DO(.7),em=urb?[mL(0xc8322a),mL(0xe8e4dc)]:[mL(TR.id=='snow'||TR.id=='gale'?0xb8c0c8:TR.id=='caldera'?0x4a3a34:0x8a7a68,{roughness:1})];
   ed.forEach((l,k)=>{if(l.length&&em[k])world.add(inst(eg,em[k],l))});
@@ -1737,8 +1749,9 @@ function buildWorld(ti,mir){const rnd=srn;
   const sm1=(TR.cut||TR.trunk)&&TR.mir?-1:1;TR.scB=(TR.trunk?[[.765,SCB*sm1]]:[[.36,SCB*sm1],[.74,-SCB*sm1]]).map(([f,o])=>{const q=pt(f,o);addOb('barrel',q.x,q.z,0);return{f,o,b:obst[obst.length-1]}});
   if(TR.cut){const [f,o,w]=TR.cut.sq,q=pt(f,o);TR.cut.at={k:'slow',x:q.x,z:q.z,c:q.tz,s:q.tx,w};TR.scB.push({f,o,b:{on:1}})}   // the AI steers round the slow square as it does round a barrel
   else if(!TR.mine)TR.pt.push({...pt(.55,0),r:4,t:'mud'});
-  if(TR.trunk){fallenTrunk(pt,L);if(TR.crag)cragWall(pt,L);trailRuts(pt,L)}}   // a mine tunnel is dry
+  if(TR.trunk){const K=fallenTrunk(pt,L),C=cragWall(pt,L);trailRuts(pt,L);rock=[K,C]}}   // a mine tunnel is dry
  for(const p of TR.pt)mkPatch(p);
+ if(rock)[TR.tk,TR.cg]=rock;
  // ramps
  {const rm=mL(0xbbbbbb,{map:metalTex(),metalness:.5,roughness:.45,side:THREE.DoubleSide}),hm=mL(0xffffff,{map:hazTex()});
   if(TR.hump)for(const r of TR.rp)roadHump(r);else for(const r of TR.rp){world.add(rampWedge(r,rm));const p=rampPt(r,-.35,0),st=new THREE.Mesh(box(RW*2+2.4,.12,.6),hm);st.position.set(p.x,p.y+.06,p.z);st.rotation.y=SM[r.i].a;st.rotateX(-Math.atan(.24));world.add(st)}}
@@ -2317,6 +2330,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  let gh=H(t.x,t.z);if(TR.el&&gh-t.y>2.2&&distAt(t.x,t.z)>RW+1){t.x=ox;t.z=oz;t.vx*=-.25;t.vz*=-.25;gh=H(t.x,t.z)}
  if(t.y>gh+.08+(TR.el&&!t.air?Math.max(0,-t.vy)*dt*1.5:0)){t.vy-=28*dt;t.y+=t.vy*dt;t.air=1;if(t.y<=gh){if(t.vy<-12){G.shake(t,.5);sfx('land',t.x,t.z);emit(t.x,gh+.5,t.z,10,{c:dustC(sf),v:5,l:.8,s:2})}t.y=gh;t.vy=0;t.air=0}}
  else{const ny=(gh-t.y)/dt;t.vy=t.air?t.vy:clamp(ny,-40,40);t.y=gh;t.air=0}
+ if(TR.tk&&!t.air){const q=trunkAt(t.x,t.z);if(q&&q.h>.5){const a=q.l*TRUNK.roll*dt;t.vx+=TR.tk.dz*a;t.vz-=TR.tk.dx*a}}
  if(TR.dk&&t.wo&&!t.air&&t.dead<=0&&!deckAt(t.x,t.z)&&!(gapAt(t.x,t.z)&&distAt(t.x,t.z)<RW+TR.guard+3)){if((t.lost=(t.lost||0)+dt)>1.5){t.lost=0;toast(t,'Missed the rooftop!');respawn(t);return}}else t.lost=0;
  if(TR.fall&&t.dead<=0){const sw=TR.seaL!=null&&gh<TR.seaL-1.8;if(sw||TR.el&&!t.air&&t.y<TR.el[t.idx]-7){toast(t,sw?'Swamped! Back to the checkpoint':'Fell off the pass!');respawn(t);return}}
  // turret
@@ -2347,7 +2361,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  const cpn=Math.floor(bi/50);if(cpn==(t.cp+1)%8){t.cp=cpn;if(cpn==0)lapDone(t);else if(CPI.includes(cpn))cpHit(t,cpn)}
  t.score=t.lap*N+bi+(t.cp==7&&bi<50?N:0)-(t.cp==0&&bi>350?N:0);
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
-const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,lake:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,coal:0x232326,wetsand:0xa89070,wood:0x9b7a52})[s];
+const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,lake:0xffffff,log:0x6a5a40,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,coal:0x232326,wetsand:0xa89070,wood:0x9b7a52})[s];
 function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.lap==2&&!G.ev)evStart(t);if(t.lap==2&&!G.bty&&btyOn(G.cfg))G.bty={t:null,v:0,held:0,wait:0,hide:0,m:null};if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
   if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.key];if(!b||lt<b.t){S.best[TR.key]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
@@ -3099,41 +3113,40 @@ function cutRails(pt,L){const hw=TR.cut.hw,b=[],v=[],c=[],cl=TR.neon.map(k=>new 
 function cutHit(t){const {L,pt,loc}=TR.scF,{s,o}=loc(t.x,t.z),hw=TR.cut.hw,lim=hw-t.st.sz[0]/2,m=Math.abs(o),g=Math.sign(o);
  if(s<0||s>L||m<=lim||m>hw+1.2)return;const e=pt(s/L,g*hw);if(distAt(e.x,e.z)<TR.wall)return;
  const nx=e.tz*g,nz=-e.tx*g,vn=t.vx*nx+t.vz*nz;t.x-=nx*(m-lim);t.z-=nz*(m-lim);if(vn>0){t.vx-=nx*vn*1.2;t.vz-=nz*vn*1.2;if(vn>4)sfx('scrape',t.x,t.z)}}
-// fallen spruce across the shortcut (TR.trunk): its top is worn flat and mossy and climbs to the roots. Its sides are solid from the
+// fallen spruce across the shortcut (TR.trunk): a round log, mossy along the crest, climbing to the roots. Its sides are solid from the
 // ground; solids with a y stop only what is below that height, so a tank on top or in the air passes over them
 function fallenTrunk(pt,L){const T=TR.trunk,sd=TR.mir?1:-1,p=pt(T.at/L,sd*T.q),a=Math.atan2(p.tx,p.tz)+sd*T.ang*Math.PI/180,dx=Math.sin(a),dz=Math.cos(a),K={x:p.x,z:p.z,dx,dz,len:T.len,rise:T.rise},P=(u,l)=>[p.x+dx*u+dz*l,p.z+dz*u-dx*l];
- for(let u=T.len*.35;u<=T.len-.6;u+=1.2){const [x,z]=P(u,0);solids.push({x,z,r:TRUNK.w0-.3,y:H(x,z)+T.rise*u/T.len-1.6})}
+ for(let u=T.len*.58;u<=T.len-.6;u+=1.2){const [x,z]=P(u,0);solids.push({x,z,r:2,y:H(x,z)+T.rise*u/T.len-2.8})}
  for(let u=0;u<=T.len+6;u+=4){const [x,z]=P(u,0);EX.push({x,z,r:4})}
- const v=[],c=[],col=new THREE.Color(),S=20,G=16,ring=u=>{const k=u/T.len,R=lerp(TRUNK.w0,TRUNK.w1,k)*1.28,[gx,gz]=P(u,0),top=H(gx,gz)+T.rise*k+.04;
-   return Array.from({length:G},(_,j)=>{const t=j/G*TAU,n=1+.07*(th(j,Math.round(u*3),83)-.5),y=Math.min(Math.sin(t),.62)*R,l=Math.cos(t)*R*n,[x,z]=P(u,l);return[x,top-.62*R+y*(y>.6*R?1:n),z]})},
+ const v=[],c=[],col=new THREE.Color(),S=20,G=20,ring=u=>{const k=u/T.len,R=lerp(TRUNK.r0,TRUNK.r1,k),[gx,gz]=P(u,0),top=H(gx,gz)+T.rise*k+.04;
+   return Array.from({length:G},(_,j)=>{const t=j/G*TAU,n=1-.05*th(j,Math.round(u*3),83)*(Math.sin(t)>.5?.3:1),[x,z]=P(u,Math.cos(t)*R*n);return[x,top-R+Math.sin(t)*R*n,z]})},
   tri=(A,B,D,k,s)=>{v.push(...A,...B,...D);col.set(k).multiplyScalar(s);for(let q=0;q<3;q++)c.push(col.r,col.g,col.b)};
- let A=ring(0);for(let i=1;i<=S;i++){const B=ring(i/S*T.len);for(let j=0;j<G;j++){const e=(j+1)%G,up=Math.sin((j+.5)/G*TAU)>.55,k=up?(th(i,j,84)<.72?0x587238:0x6e5a40):j%2?0x54402e:0x443426,s=.85+.3*th(i,j,85);tri(A[j],A[e],B[j],k,s);tri(A[e],B[e],B[j],k,s)}A=B}
+ let A=ring(0);for(let i=1;i<=S;i++){const B=ring(i/S*T.len);for(let j=0;j<G;j++){const e=(j+1)%G,w=Math.sin((j+.5)/G*TAU),k=w>.6+.3*th(i,j,84)?(j%2?0x587238:0x64803f):j%2?0x6a523a:0x523e2c,s=.85+.3*th(i,j,85);tri(A[j],A[e],B[j],k,s);tri(A[e],B[e],B[j],k,s)}A=B}
  const m=A.reduce((q,w)=>q.map((x,i)=>x+w[i]/G),[0,0,0]);for(let j=0;j<G;j++)tri(A[j],A[(j+1)%G],m,j%2?0x54402e:0x463526,1);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
  const o=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}));o.castShadow=o.receiveShadow=true;world.add(o);
  // torn roots round the lip (none above the deck) and broken branch stubs down both sides
- const bits=[],w=(u,l,y)=>{const [x,z]=P(u,l);return[x,y,z]},lip=m[1],R=TRUNK.w1*1.28;
- for(let k=0;k<17;k++){const t=Math.PI*(.95+1.1*(k+.7*th(k,4,86))/17),n=1.15+1.25*th(k,1,86)**1.6,e=w(T.len+.2+.9*th(k,2,86),Math.cos(t)*R*n*.75,lip+Math.sin(t)*R*n*.6);
+ const bits=[],w=(u,l,y)=>{const [x,z]=P(u,l);return[x,y,z]},lip=m[1],R=TRUNK.r1;
+ for(let k=0;k<17;k++){const t=Math.PI*(.95+1.1*(k+.7*th(k,4,86))/17),n=1.1+.75*th(k,1,86)**1.6,e=w(T.len+.2+.9*th(k,2,86),Math.cos(t)*R*n*.75,lip+Math.sin(t)*R*n*.6);
   bits.push(beam(w(T.len-.7,Math.cos(t)*R*.5,lip+Math.sin(t)*R*.5),e,.5+.3*th(k,5,86),k%2?0x5a4430:0x4a3828),beam(e,[e[0]+(th(k,6,86)-.5)*1.4,e[1]-.5-.9*th(k,7,86),e[2]+(th(k,8,86)-.5)*1.4],.22,0x5e4a36))}
  for(let k=0;k<5;k++){const [x,y,z]=w(T.len-.1,(k-2)*R*.36,lip-R*(.3+.35*th(k,9,86)));bits.push(part(DO(.75+.35*th(k,10,86)),0x4e3c2a,x,y,z))}
- for(let k=0;k<8;k++){const u=T.len*(.2+.09*k),e=k%2?1:-1,q=lerp(TRUNK.w0,TRUNK.w1,u/T.len)*1.2,[gx,gz]=P(u,0),y=H(gx,gz)+T.rise*u/T.len-1.5;if(y<H(gx,gz)-.6)continue;bits.push(beam(w(u,e*q*.9,y),w(u+.5,e*(q+.7+.6*th(k,3,86)),y+.5),.24,0x5e4a36))}
+ for(let k=0;k<8;k++){const u=T.len*(.2+.09*k),e=k%2?1:-1,q=lerp(TRUNK.r0,TRUNK.r1,u/T.len)*.92,[gx,gz]=P(u,0),y=H(gx,gz)+T.rise*u/T.len-1.9;if(y<H(gx,gz)+.5)continue;bits.push(beam(w(u,e*q*.9,y),w(u+.5,e*(q+.7+.6*th(k,3,86)),y+.5),.24,0x5e4a36))}
  world.add(new THREE.Mesh(merge(bits),mL(0xffffff,{vertexColors:true})));
  // low route for the AI: keep to the far side of the trail along the whole log
- for(const u of[0,.45,.9])TR.scB.push({f:(T.at+T.len*u)/L,o:sd,b:{on:1}});TR.tk=K}
-// cliff between the shortcut and the road (TR.crag): layered stone with snow on top, high along the first part, dropping to a saddle the jump clears
-function cragWall(pt,L){const [a,b]=TR.crag,T=TR.trunk,sd=TR.mir?1:-1,slope=Math.tan(T.ang*Math.PI/180),lip=T.at+T.len*Math.cos(T.ang*Math.PI/180),n=Math.round((b-a)/1.6),low=lip-3,
-  sm=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},
-  // middle of the cliff, metres towards the road: close to the trail, standing clear of a tank on the log, then back in across the jump
-  mid=d=>lerp(lerp(7,T.q+slope*(lip-T.at)+4.2,sm((d-T.at+8)/(lip-T.at+2))),7.4,sm((d-lip+1)/13)),v=[],c=[],col=new THREE.Color(),
-  hi=d=>{const k=clamp((low-d)/9,0,1);return lerp(3,9+2*Math.sin(d*.23)+1.6*Math.sin(d*.61+1),k*k*(3-2*k))*clamp(Math.min(d-a+1.5,b-d+1.5)/6,0,1)},
-  // section: share of the half-width and of the height, trail side to road side
-  SEC=[[-1,-.12],[-.96,.16],[-.84,.2],[-.8,.42],[-.68,.47],[-.64,.72],[-.5,.78],[-.42,1],[.4,.97],[.55,.76],[.68,.7],[.74,.44],[.86,.38],[.94,.14],[1,-.12]],J=SEC.length,P=[];
- for(let i=0;i<=n;i++){const d=a+(b-a)*i/n,h=hi(d),w=1.7+h*.16,row=SEC.map(([q,y],j)=>{const e=(th(i,j,91)-.5)*(j&&j<J-1?1:.4),p=pt((d+(th(i,j,92)-.5)*.9)/L,sd*(mid(d)+q*w+e*.8));return[p.x,H(p.x,p.z)+(y<0?-1:y*h+e*.9*Math.min(1,h/5)),p.z]});P.push(row);
-  const m=pt(d/L,sd*mid(d));solids.push({x:m.x,z:m.z,r:w*.95,y:H(m.x,m.z)+h-.5});EX.push({x:m.x,z:m.z,r:w+2.2})}
+ for(const u of[0,.45,.9])TR.scB.push({f:(T.at+T.len*u)/L,o:sd,b:{on:1}});return K}
+// cliff between the shortcut and the road (TR.crag): one mass of layered stone with snow on its ledges, from the edge of the trail outwards
+function cragWall(pt,L){const [a,b]=TR.crag,C={sd:TR.mir?1:-1,loc:TR.scF.loc},sd=C.sd,v=[],c=[],col=new THREE.Color(),P=[],K=[],n=Math.round((b-a)/1.5),i0=cutW()+CRAG.edge,
+  sm=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},out=d=>lerp(11.5,8.4,sm((d-TR.trunk.at-TR.trunk.len+2)/16)),Q=[];
+ // columns follow the section, with the wide top split so the notch reads cleanly
+ CRAG.SEC.forEach(([q],j)=>{Q.push(q);if(j==7)Q.push(.46,.54,.62)});const J=Q.length;
+ for(let i=0;i<=n;i++){const d=a+(b-a)*i/n,w=out(d)-i0;P.push(Q.map((t,j)=>{const e=th(i,j,91)-.5,ed=j&&j<J-1?1:0,q=i0+t*w,h=cragShape(C,d,q),p=pt((d+(th(i,j,92)-.5)*.8*ed)/L,sd*(q+e*.45*ed));return[p.x,H(p.x,p.z)+(ed?h-.35*th(i,j,95)*Math.min(1,h):-.8),p.z]}));K.push(Q.map(t=>cragShape(C,d,i0+t*w)));
+  for(const [q,m] of[[i0+1.3,.3],[out(d)-1.3,.7]]){const h=cragShape(C,d,i0+m*w);if(h>1.3){const p=pt(d/L,sd*q);solids.push({x:p.x,z:p.z,r:1.4,y:H(p.x,p.z)+h-.9})}}
+  for(let q=i0+1;q<out(d)+1;q+=3){const p=pt(d/L,sd*q);EX.push({x:p.x,z:p.z,r:3})}}
  const tri=(A,B,D,k,s)=>{v.push(...A,...B,...D);col.set(k).multiplyScalar(s);for(let q=0;q<3;q++)c.push(col.r,col.g,col.b)};
- for(let i=0;i<n;i++)for(let j=0;j<J-1;j++){const A=P[i][j],B=P[i+1][j],D=P[i][j+1],E=P[i+1][j+1],r=th(i,j,93),ledge=j==1||j==3||j==5||j==9||j==11,k=j==7||ledge&&r<.55?0xe4ecf0:ledge&&r>.85?0x7c8f5c:[0x9a9c98,0x86898a,0xa8a69e,0x90928e][(j+(r<.3?1:0))%4],s=.86+.26*th(i,j,94);tri(A,D,B,k,s);tri(D,E,B,k,s*(j==7?1:.94))}
+ for(let i=0;i<n;i++)for(let j=0;j<J-1;j++){const A=P[i][j],B=P[i+1][j],D=P[i][j+1],E=P[i+1][j+1],r=th(i,j,93),g=Math.abs(K[i][j+1]-K[i][j])/((Q[j+1]-Q[j])*7.5),flat=g<.75&&K[i][j]>.6,
+   k=flat&&r<.8?0xe4ecf0:flat?0x7c8f5c:[0x9a9c98,0x86898a,0xa8a69e,0x90928e][(j+(r<.3?1:0))%4],s=.86+.26*th(i,j,94);tri(A,D,B,k,s);tri(D,E,B,k,s*(flat?1:.94))}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
- const o=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95}));o.castShadow=o.receiveShadow=true;world.add(o)}
+ const o=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95}));o.castShadow=o.receiveShadow=true;world.add(o);return C}
 // faint tread marks worn into the shortcut: one pair past the log, a fainter one peeling off up to its foot
 function trailRuts(pt,L){const T=TR.trunk,sd=TR.mir?1:-1,t=cvTex('tread',32,64,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#777';c.fillRect(4,0,24,h);c.fillStyle='#fff';for(let k=0;k<4;k++)c.fillRect(2,k*16+3,28,8)});t.wrapT=THREE.RepeatWrapping;
  const lay=(op,line,d0,d1)=>{const v=[],uv=[],ix=[],n=Math.ceil((d1-d0)/1.2);for(const e of[-1,1]){const o=v.length/3;for(let i=0;i<=n;i++){const d=d0+(d1-d0)*i/n,q=line(d)+e*1.05;for(const w of[-.28,.28]){const p=pt(d/L,sd*(q+w));v.push(p.x,H(p.x,p.z)+.17,p.z);uv.push(w<0?0:1,d/1.6)}if(i<n){const k=o+i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}}
