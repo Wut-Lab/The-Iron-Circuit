@@ -572,7 +572,7 @@ const PERS=['aggressive','defensive','opportunist','clean'];
 const CUPSK=.05,SHARP=.65;
 // skill -> re reaction s, sp aim error, er lane wobble m, bk corner braking, lk hazard look-ahead, wa / lt item waste / hesitation
 function aiSkill(d,sk){sk=clamp(sk,0,1);return{...d,sk,re:.75-.75*sk,sp:.16-.16*sk,er:6.3-6.3*sk,cm:.6+.3*sk,lk:.6+.8*sk,wa:Math.max(0,.35-sk)*.8,lt:Math.min(1,.4+1.2*sk)}}
-const DIFF=[{n:'Easy',sk:.2,sm:.88,rb:.12,av:.9,ae:.1,sc:0,up:[0,1]},{n:'Normal',sk:.5,sm:1,rb:.2,av:.6,ae:.15,sc:.3,up:[1,2]},{n:'Hard',sk:.8,sm:1.06,rb:.25,av:.3,ae:.2,sc:.6,up:[2,3]}].map(d=>aiSkill(d,d.sk));
+const DIFF=[{n:'Easy',sk:.2,sm:.88,rb:.12,av:.9,sc:0,up:[0,1]},{n:'Normal',sk:.5,sm:1,rb:.2,av:.6,sc:.3,up:[1,2]},{n:'Hard',sk:.8,sm:1.06,rb:.25,av:.3,sc:.6,up:[2,3]}].map(d=>aiSkill(d,d.sk));
 // rubber-banding: AI pace eases from x(1-dn) when RBD.span track steps ahead of the leading human to x(1+rb) that far behind (rb per difficulty)
 const RBD={dn:.09,span:60};
 // rivals race one tech class above the player (target TR: player + up, held inside that class); above S they are S+:
@@ -2333,11 +2333,11 @@ function unlockCheck(t){for(const x of UPG)if(!G.ul.includes(x.k)&&upOk(x.k)){G.
 function statHit(t){S.stats.hits++;unlockCheck(t);const c=ctAdd('hits');if(c)toast(t,'Contract complete: '+c)}
 function damage(t,dmg,by,dx,dz){if(t.dead||t.shield>0){if(t.shield>0)emit(t.x,t.y+1.5,t.z,6,{c:0x66ccff,v:3,l:.3});return}if(G?.cfg.dly?.tw=='glass')dmg*=DLY.glass;
  const fx=Math.sin(t.h),fz=Math.cos(t.h),l=Math.hypot(dx,dz)||1,dot=(dx*fx+dz*fz)/l;
- // AI hitting AI: damage scaled by difficulty (av), engine zone cut further (ae), so the chasing pack keeps its pace
+ // AI hitting AI: damage scaled by difficulty (av), so the chasing pack keeps its pace
  const aa=t.ai&&t.pi<0&&by&&by!=t&&by.pi<0;if(aa)dmg*=t.ai.d.av;
  dmg*=1-(t.st.dr||0);if(t.st.fa&&dot<-.5){dmg*=1-t.st.fa;emit(t.x+fx*2.6,t.y+1.2,t.z+fz*2.6,5,{c:0xffdd88,v:4,l:.2,s:.6})}
  t.hitT=G.t;t.hp-=dmg;t.dmgT+=dmg;t.last=by;G.shake(t,Math.min(SHK.hitMax,dmg*SHK.hit));const z=dot>.5?'eng':dot<-.5?'tur':'trk';
- t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6*(aa&&z=='eng'?1-t.ai.d.ae:1));
+ t.zn[z]=Math.max(0,t.zn[z]-dmg/t.st.arm*1.6);
  if(t.hp<=0)kill(t,by)}
 function kill(t,by){t.burn=0;t.dead=3;t.hp=0;t.g.visible=true;t.mat.userData.c??=t.mat.color.getHex();t.mat.color.set(0x222222);t.vx=t.vz=0;
  if(by&&by!=t)by.kills++;if(G.bty?.t==t){const v=G.bty.v;if(by&&by!=t){by.btyE=(by.btyE||0)+v;by.btyN=(by.btyN||0)+1;btyMsg(o=>o==by?`Bounty claimed: +${cash(v)}`:o==t?`${by.name} took your bounty`:`${by.name} claimed the bounty on ${t.name}`)}else btyMsg(()=>`${t.name} is down: the bounty is void`);btyDrop()}igniteAt(t.x,t.z,by,3);emit(t.x,t.y+1.5,t.z,40,{c:0xff8833,v:8,up:9,l:.8,s:2.2,g:8});emit(t.x,t.y+1.5,t.z,25,{c:0x333333,v:3,up:5,l:2.5,s:3,gr:2,a:.6});sfx('boom',t.x,t.z);blastShake(t.x,t.z,SHK.kill)}
