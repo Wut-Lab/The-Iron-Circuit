@@ -527,13 +527,15 @@ const TRACKS=[
  sq:[['fast',219],['slow',290]],   // run at the drawbridge; the bend after the dock
  ramps:[],patch:[[170,2,6,'oil'],[250,-2,5,'oil'],[330,-2,6,'puddle'],[60,2,5.5,'puddle']],rocks:[]},
 // bobby-pin layout: a gentle straight, a tight closed hairpin, a long wavy return, then a wide flared turn; banked walls throughout
-{id:'grid',name:'Gridline Hairpin',sc:[332,372],road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,wall:10,
+// ease = [a, b, k]: banking between samples a and b is cut to k and all of it is blended over a longer distance (the esses)
+{id:'grid',name:'Gridline Hairpin',sc:[332,372],road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,ease:[182,334,.25],wall:10,
  env:{horizon:{type:'skyline',c:0x0e2a3c,h:70},scatter:[{k:'datacube',n:90,min:16,max:260,cl:14,sp:14,t:[0xffffff,0xff7ad8,0x7affc8]},{k:'prism',n:50,min:18,max:280,cl:10,t:[0xffffff,0xd08aff]},
   {k:'pylon',n:40,min:14,max:15,cl:0,t:[0xffffff]},{k:'pylon',n:40,min:30,max:240,cl:8,t:[0xffffff,0xff8ae0]},{k:'ring',n:16,min:22,max:220,cl:6,t:[0xffffff]}],
   trackside:{bar:'jersey',stands:0x1a6a8a,signs:0},decals:[],
   landmarks:[{k:'zig',i:130,s:1,d:60,c:0x1a5a7a},{k:'dome',i:40,s:-1,d:45,c:0x30a0c0},{k:'mast',i:330,s:1,d:40,c:0x40c0e0}],
   ambient:[{fx:'dust',r:2,c:0x60e0ff}],weather:null,sound:{type:'hum',vol:.03},rut:[0,.06]},
  pts:[[-180,-62],[-120,-60],[-60,-58],[0,-55],[60,-53],[120,-51],[180,-49],[239,-42],[263,0],[239,42],[170,60],[125,84],[80,66],[35,38],[-10,49],[-55,80],[-100,76],[-145,44],[-188,50],[-232,36],[-258,-6],[-240,-46],[-205,-62]],
+ sq:[['fast',10]],   // off the line, down the long straight
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
 {id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
@@ -1060,7 +1062,8 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
   h=h*Math.min(1,.3+o*.05)+lerp(TR.el[i],TR.el[j],f)+o*lerp(TR.ls[i*2+k],TR.ls[j*2+k],f);
   if(TR.gz[i]&&(vis||d>RW-1.4))h-=TR.gd*(vis?1:Math.min(1,(d-RW+1.4)*.25));if(vis&&TR.mo[i]&&d>RW+4.5)h+=13*clamp((24-d)/8,0,1)}
  else if(TR.can)h+=Math.max(0,d-28)*TR.can;
- if(TR.bk){const i=idxAt(x,z),s=SM[i],b=TR.bk[i],W=TR.wall;h+=Math.abs(b)*(clamp(((x-s.x)*s.nx+(z-s.z)*s.nz)*Math.sign(b),-W,W)+W)}
+ if(TR.bk){const i=idxAt(x,z),s=SM[i],W=TR.wall,o=clamp((x-s.x)*s.nx+(z-s.z)*s.nz,-W,W);let b=TR.bk[i],l=TR.bl[i];
+  if(TR.ease){const u=((x-s.x)*s.tx+(z-s.z)*s.tz)/TR.bs,j=(i+(u<0?N-1:1))%N,f=Math.min(1,Math.abs(u));b=lerp(b,TR.bk[j],f);l=lerp(l,TR.bl[j],f)}h+=b*o+l*W}
  if(TR.depot){const [a,b,w,l]=TR.depot,k=clamp(Math.max(Math.abs(x-a)-w/2-DEP.flat,Math.abs(z-b)-l/2-8,0)/25,0,1);h*=k*k*(3-2*k)}
  if(TR.hb){const b=TR.hb;h-=5.5*Math.max(clamp((z-b.q)/3,0,1),vis||d>RW+1.5?clamp((b.cw-Math.abs(x-b.cx))/3,0,1):0)}
  if(TR.creek!=null&&(vis||d>RW+1.5)){const s=SM[TR.creek],a=Math.abs((x-s.x)*s.tx+(z-s.z)*s.tz);if(a<CRK.w&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<CRK.l)h-=CRK.dp*(.5+.5*Math.cos(Math.PI*a/CRK.w))}
@@ -1609,6 +1612,9 @@ function roadShrine(at){const [i,sd]=TR.shrine,s=SM[i],p=at(i,sd*(RW+(TR.guard||
  const lm=new THREE.MeshBasicMaterial({color:0xffc070});for(const x of[-1.85,1.85]){const l=new THREE.Mesh(box(.4,.32,.4),lm);l.position.set(x,1.81,.6);g.add(l)}
  g.traverse(o=>{o.castShadow=o.receiveShadow=S.q>0});g.position.set(p.x,y-.05,p.z);g.rotation.y=Math.atan2(-sd*s.nx,-sd*s.nz);world.add(g);
  EX.push({x:p.x,z:p.z,r:4.5});solids.push({x:p.x,z:p.z,r:2.6})}
+// cut the banking between samples a and b to k, then blend it along the whole lap
+function easeBank(a,b,k){const E=12,W=8;for(let i=a-E;i<=b+E;i++)TR.bk[(i+N)%N]*=lerp(1,k,clamp(Math.min(i-a+E,b+E-i)/E,0,1));
+ for(let n=0;n<3;n++){const q=TR.bk.slice();for(let i=0;i<N;i++){let t=0;for(let j=-W;j<=W;j++)t+=q[(i+j+N)%N];TR.bk[i]=t/(2*W+1)}}}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
  world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.pt=[];solids=[];obst=[];pickups=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
@@ -1627,7 +1633,10 @@ function buildWorld(ti,mir){const rnd=srn;
  TR.bk=null;if(TR.bank){const k=SM.map((_,i)=>wrapA(SM[(i+6)%N].a-SM[(i+N-6)%N].a));TR.bk=new Float32Array(N);
   for(let i=0;i<N;i++){let a=0;for(let j=-12;j<=12;j++)a+=k[(i+j+N)%N];TR.bk[i]=-Math.sign(a)*Math.min(TR.bank,Math.abs(a/25)*1.6)}
   // start/finish and the grid sit on level ground: banking eases in from 18 to 48 samples either side of the line
-  for(let i=0;i<N;i++)TR.bk[i]*=clamp((Math.min(i,N-i)-18)/30,0,1)}
+  for(let i=0;i<N;i++)TR.bk[i]*=clamp((Math.min(i,N-i)-18)/30,0,1);
+  if(TR.ease)easeBank(...TR.ease);
+  // bl = lift of the centre line that keeps the low edge at ground level; rounded off on eased tracks so it has no crease where the bank changes sides; bs = metres between samples
+  TR.bs=SM.reduce((a,s,i)=>a+Math.hypot(SM[(i+1)%N].x-s.x,SM[(i+1)%N].z-s.z),0)/N;const e=TR.ease?.04:0;TR.bl=TR.bk.map(b=>Math.hypot(b,e)-e)}
  prepTrack(at);
  for(const i of TR.ramps){const s=SM[i];TR.rp.push({x:s.x,z:s.z,dx:s.tx,dz:s.tz,i})}
  for(const [i,o,r,t] of TR.patch)TR.pt.push({...at(i,o),r,t,sh:[[2,.16],[3,.12],[4,.08],[5,.06],[7,.04]].map(([k,A])=>[k,A*rnd(.5,1),rnd(0,TAU)])});
