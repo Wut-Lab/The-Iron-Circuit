@@ -454,7 +454,7 @@ function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(ap
 const tkIdx=id=>Math.max(0,TANKS.findIndex(t=>t.id==id));
 if(!S.lo){S.lo={};for(const t of TANKS)S.lo[t.id]={p:S.paint||LOD.p,d:S.decal||LOD.d}}delete S.paint;delete S.decal;S.own=S.own||[];for(const id in S.lo)normEq(S.lo[id]);
 if(!S.lastTank||!S.tanks.includes(S.lastTank))S.lastTank=S.tanks[0];save();
-const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},coal:{g:.55,s:.72,c:0x1b1b1f},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236},drift:{g:.45,s:.5,c:0xf4f8fc}};
+const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},lake:{g:.3,s:1,c:0xbfe4f5},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},coal:{g:.55,s:.72,c:0x1b1b1f},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236},drift:{g:.45,s:.5,c:0xf4f8fc}};
 const HSC={},HSURF=k=>HSC[k]??={g:SURF[k].g<.3?.5:.85,s:Math.max(.95,SURF[k].s)};
 const TRACKS=[
 // bank = max banking slope in the turns; wall = concrete wall offset from the centreline (both sides, impassable)
@@ -471,9 +471,9 @@ const TRACKS=[
  sc:[78,112],
  sq:[['fast',384],['slow',309,-2.8,7],['slow',314,2.8,7],['slow',319,-2.8,7]],   // run to the line and the first ramp; a slalom into the corner
  ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
-{id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x8ea4bc,h:110},scatter:[{k:'pine',n:280,min:9,max:280,cl:16,t:[0xffffff,0xd0e0d8]},{k:'deadtree',n:40,min:10,max:200,cl:6,t:[0xe0e0e8]},{k:'boulder',n:90,min:10,max:250,cl:10,t:[0xffffff,0xd8dce4]},{k:'drift',n:80,min:8,max:120,cl:12,t:[0xffffff]},{k:'rockpile',n:70,min:9,max:180,cl:12,t:[0xe8eef4,0xd0d8e0]},{k:'stump',n:40,min:9,max:120,cl:8,t:[0xffffff,0xe0e4ea]},{k:'cone',n:30,min:9.5,max:11,cl:0,t:[0xffffff]},{k:'cairn',n:24,min:12,max:200,cl:8,t:[0xd8dce4]},{k:'barrels',n:8,min:14,max:100,cl:4,t:[0xffffff]}],trackside:{bar:'logs',stands:0x4a6fa5,signs:1},decals:[{k:'drift',n:60},{k:'scorch',n:12}],landmarks:[{k:'dome',i:100,s:1,d:50,c:0xf0f4f8},{k:'tower',i:240,s:-1,d:30,c:0x7a5a3a},{k:'arch',i:360,s:1,d:50,c:0xcfe2ee},{k:'cabin',i:300,s:1,d:38,c:0x7a5a3a}],ambient:[{fx:'dust',r:4,c:0xffffff},{fx:'birds',n:6,c:0x222222}],weather:{type:'snow',r:90},sound:{type:'wind',vol:.06},rut:[0x3a4652,.22]},
+{id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x8ea4bc,h:110},scatter:[{k:'pine',n:300,min:13,max:44,cl:34,sp:6.5,road:[18,27],t:[0xffffff,0xd0e0d8,0xb8d0c4]},{k:'pine',n:280,min:9,max:280,cl:16,t:[0xffffff,0xd0e0d8]},{k:'deadtree',n:40,min:10,max:200,cl:6,t:[0xe0e0e8]},{k:'boulder',n:90,min:10,max:250,cl:10,t:[0xffffff,0xd8dce4]},{k:'drift',n:80,min:8,max:120,cl:12,t:[0xffffff]},{k:'rockpile',n:70,min:9,max:180,cl:12,t:[0xe8eef4,0xd0d8e0]},{k:'stump',n:40,min:9,max:120,cl:8,t:[0xffffff,0xe0e4ea]},{k:'cone',n:30,min:9.5,max:11,cl:0,t:[0xffffff]},{k:'cairn',n:24,min:12,max:200,cl:8,t:[0xd8dce4]},{k:'barrels',n:8,min:14,max:100,cl:4,t:[0xffffff]}],trackside:{bar:'logs',stands:0x4a6fa5,signs:1},decals:[{k:'drift',n:60},{k:'scorch',n:12}],landmarks:[{k:'dome',i:100,s:1,d:50,c:0xf0f4f8},{k:'tower',i:240,s:-1,d:30,c:0x7a5a3a},{k:'arch',i:360,s:1,d:50,c:0xcfe2ee},{k:'cabin',i:300,s:1,d:38,c:0x7a5a3a}],ambient:[{fx:'dust',r:4,c:0xffffff},{fx:'birds',n:6,c:0x222222}],weather:{type:'snow',r:90},sound:{type:'wind',vol:.06},rut:[0x3a4652,.22]},
  pts:[[-230,-60],[-150,-200],[0,-230],[130,-170],[230,-180],[250,-40],[150,30],[220,150],[100,230],[-40,160],[-110,230],[-230,150],[-170,40]],
- sc:[180,214],ramps:[45,330],patch:[[70,0,10,'ice'],[160,3,9,'ice'],[260,0,10,'ice'],[355,-2,9,'ice']],rocks:[110,290]},
+ sc:[180,214],lake:[59,-196,52,38,-.51,-7.6],ramps:[45,330],patch:[[160,3,9,'ice'],[260,0,10,'ice'],[355,-2,9,'ice']],rocks:[110,290]},
 {id:'city',name:'Rustworks Ruins',road:'asphalt',off:'dirt',sky:0x9a9ea6,gc:0x6b6a62,amp:2,can:0,deco:'bldg',env:{horizon:{type:'skyline',c:0x3a3f4e,h:90},scatter:[{k:'bldg',n:110,min:25,max:300,cl:10,t:[0xffffff,0xd8c8b8,0xb8c0c8]},{k:'wreck',n:40,min:9,max:120,cl:8,t:[0xffffff,0x9aa0a8,0xc89070]},{k:'lamp',n:40,min:9,max:10.5,cl:0,t:[0xffffff]},{k:'rubble',n:90,min:8,max:150,cl:14,t:[0xffffff,0xd0c8c0]},{k:'cratepile',n:50,min:9,max:90,cl:10,t:[0xffffff,0xc8c0b0]},{k:'bush',n:90,min:9,max:200,cl:14,t:[0x9aa080,0xb0b890]},{k:'tuft',n:140,min:8,max:120,cl:20,sp:12,t:[0xa0a070,0xb8b088]},{k:'cone',n:40,min:9.5,max:14,cl:0,t:[0xffffff]},{k:'barrels',n:30,min:11,max:140,cl:10,t:[0xffffff,0xc8c0b0]},{k:'billboard',n:8,min:18,max:24,cl:0,t:[0x9a8a80,0x8a9aa0,0xa88a70]}],trackside:{bar:'jersey',stands:0x6a6f7a,signs:1},decals:[{k:'crack',n:60},{k:'scorch',n:40},{k:'puddle',n:30}],landmarks:[{k:'chimney',i:60,s:1,d:55,c:0x8a5a48},{k:'crane',i:200,s:-1,d:40,c:0xd8a030},{k:'wtower',i:300,s:1,d:35,c:0x9a9a8a},{k:'mast',i:130,s:-1,d:35,c:0x8a8e94}],ambient:[{fx:'dust',r:3,c:0x888888},{fx:'birds',n:8,c:0x1a1a1a}],weather:null,sound:{type:'hum',vol:.04},rut:[0,.14]},barrels:1,
  pts:[[-200,-200],[0,-215],[200,-200],[215,-40],[90,-20],[80,100],[210,120],[200,210],[0,215],[-200,200],[-215,40],[-100,0],[-215,-60]],
  sc:[340,374],
@@ -500,6 +500,8 @@ const TRACKS=[
   animals:{k:['deer','fox','boar'],gap:[4,9],max:2}},
  pts:[[-30,-230],[110,-215],[210,-150],[190,-40],[100,0],[150,90],[230,150],[160,230],[20,200],[-60,120],[-150,200],[-230,110],[-200,-20],[-140,-120]],
  ramps:[40,345],patch:[[190,2,8,'mud'],[290,-3,8,'mud'],[100,2,5,'puddle'],[240,-2,5.5,'puddle']],rocks:[]},
+// lake = frozen lake [x, z, half-length, half-width, turn, surface height]; the road runs straight over the ice.
+// scatter road = [min, max] metres from the centre line: clusters follow the road, spread evenly round the lap
 // rail = main line end points (a timed train runs it; crossings are found where it meets the road);
 // yard = parked cars angled across the road [x, z, side, metres blocked from the edge]
 {id:'yard',name:'Coalgate Junction',sc:[208,243],mine:1,road:'asphalt',pave:'slab',off:'dirt',sky:0xa8aeb4,gc:0x54504a,amp:1.5,can:0,deco:'bldg',rail:[[-330,40],[330,40]],yard:[[20,218,1,9],[-50,218,-1,9],[-120,212,1,9]],
@@ -1059,6 +1061,10 @@ let TRAIN=null,HARB=null,TR,SM=[],GD,GI,world=null,solids=[],obst=[],pickups=[],
 const GS=2,GO=-330,GW=330;
 function distAt(x,z){const fx=clamp((x-GO)/GS,0,GW-1.001),fz=clamp((z-GO)/GS,0,GW-1.001),ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,i=iz*GW+ix;
  return lerp(lerp(GD[i],GD[i+1],tx),lerp(GD[i+GW],GD[i+GW+1],tx),tz)}
+// frozen lake: distance from its centre as a share of the way to the shore (< 1 = on the ice). bank = metres over which the land falls to it
+const LAKE={bank:26,tile:34};
+function lakeE(x,z){const [cx,cz,a,b,r]=TR.lake,c=Math.cos(r),s=Math.sin(r),dx=(TR.mir?-x:x)-cx,dz=z-cz,u=(dx*c-dz*s)/a,v=(dx*s+dz*c)/b,t=Math.atan2(v,u);return Math.hypot(u,v)/(1+.05*Math.sin(3*t+1)+.035*Math.sin(5*t))}
+const onLake=i=>TR.lake&&lakeE(SM[(i+N)%N].x,SM[(i+N)%N].z)<.88;
 // road width scale at sample i (TR.wide: a stretch widened by k); distAt returns distance in scaled units so RW-based checks follow it
 const wk=i=>TR.wk?TR.wk[(i%N+N)%N]:1;
 function idxAt(x,z){return GI[clamp(Math.round((z-GO)/GS),0,GW-1)*GW+clamp(Math.round((x-GO)/GS),0,GW-1)]}
@@ -1070,6 +1076,7 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
   h=h*Math.min(1,.3+o*.05)+lerp(TR.el[i],TR.el[j],f)+o*lerp(TR.ls[i*2+k],TR.ls[j*2+k],f);
   if(TR.gz[i]&&(vis||d>RW-1.4))h-=TR.gd*(vis?1:Math.min(1,(d-RW+1.4)*.25));if(vis&&TR.mo[i]&&d>RW+4.5)h+=13*clamp((24-d)/8,0,1)}
  else if(TR.can)h+=Math.max(0,d-28)*TR.can;
+ if(TR.lake){const k=clamp((lakeE(x,z)-1)*TR.lake[3]/LAKE.bank,0,1);h=lerp(TR.lake[5],h,k*k*(3-2*k))}
  if(TR.bk){const i=idxAt(x,z),s=SM[i],W=TR.wall,o=clamp((x-s.x)*s.nx+(z-s.z)*s.nz,-W,W);let b=TR.bk[i],l=TR.bl[i];
   if(TR.ease){const u=((x-s.x)*s.tx+(z-s.z)*s.tz)/TR.bs,j=(i+(u<0?N-1:1))%N,f=Math.min(1,Math.abs(u));b=lerp(b,TR.bk[j],f);l=lerp(l,TR.bl[j],f)}h+=b*o+l*W}
  if(TR.depot){const [a,b,w,l]=TR.depot,k=clamp(Math.max(Math.abs(x-a)-w/2-DEP.flat,Math.abs(z-b)-l/2-8,0)/25,0,1);h*=k*k*(3-2*k)}
@@ -1088,6 +1095,7 @@ function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
  if(TR.gz&&d<RW&&TR.gz[idxAt(x,z)])return'wood';
  if(TR.sea!=null){const h=H(x,z);if(h<TR.seaL-.05)return'water';if(h<TR.seaL+.6)s='wetsand'}
  if(TR.scS){if(scD(x,z)<cutW())s=TR.cut?TR.cut.road:'dirt'}
+ if(TR.lake&&lakeE(x,z)<1)s='lake';
  for(const p of TR.pt)if(inPatch(p,x,z))s=p.t;
  if(bridge&&!bridge.down&&d<RW&&Math.abs(idxAt(x,z)-TR.bridge)<5)s='asphalt';
  if(TR.creek!=null){const c=SM[TR.creek],a=Math.abs((x-c.x)*c.tx+(z-c.z)*c.tz);if(d<RW+1&&a<7&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<RW+2)return'wood';if(a<CRK.ww&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<CRK.l)s='water'}
@@ -1096,7 +1104,7 @@ function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
 const CRK={w:6.5,dp:2.6,l:80,ww:3.5};
 // off the road (and off any shortcut strip, deck or bridge) a tank tops out at OFFK of its on-road speed
 // harbour dock district: inland of the dock run (between the road and the infield)
-const inDock=(x,z)=>{const b=TR.hb;return b&&x>b.dk[0]&&x<b.dk[1]&&z>130&&z<b.q-20},OFFK=.67,offRoad=(x,z,d,sf)=>d>=RW&&sf!='wood'&&!(TR.scS&&scD(x,z)<cutW());
+const inDock=(x,z)=>{const b=TR.hb;return b&&x>b.dk[0]&&x<b.dk[1]&&z>130&&z<b.q-20},OFFK=.67,offRoad=(x,z,d,sf)=>d>=RW&&sf!='wood'&&sf!='lake'&&!(TR.scS&&scD(x,z)<cutW());
 // the line of the shortcut from a to b, straight or a circular arc bowed out by bow metres (+ = left). L = length,
 // pt(f, o) = point at share f of the length, o metres to the left, with the heading there (tx, tz); loc(x, z) = {s: metres along, o: metres to the left}
 function cutLine(a,b,bow){const C=Math.hypot(b.x-a.x,b.z-a.z),dx=(b.x-a.x)/C,dz=(b.z-a.z)/C;
@@ -1269,6 +1277,8 @@ function horizon(h,E){if(h.type=='coal'){coalSkyline(h,E);return}const v=[],c=[]
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide}));m.renderOrder=0;world.add(m)}
 
+// roadside clusters (scatter road) stand at least bend metres from the centre line on corners, where tanks run wide
+const ROADSIDE={bend:22},bendAt=i=>[-8,0,8].some(k=>Math.abs(wrapA(SM[(i+k+5+N)%N].a-SM[(i+k-5+N)%N].a))>.3);
 function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[TR.id];AMB=[];BIRDS=null;WTX=null;WA=0;for(const k in ambAcc)delete ambAcc[k];
  const face=(s,sg)=>Math.atan2(-sg*s.nx,-sg*s.nz),loc=(p,r,lx,lz)=>({x:p.x+lx*Math.cos(r)+lz*Math.sin(r),z:p.z-lx*Math.sin(r)+lz*Math.cos(r)});
  const cX=SM.reduce((a,s)=>a+s.x,0)/N,cZ=SM.reduce((a,s)=>a+s.z,0)/N;
@@ -1310,8 +1320,8 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
    world.add(inst(merge([part(box(3.2,1.4,.12),0x1c1c1e,0,2.4),part(box(3,1.2,.16),0xf2a541,0,2.4),...[-.8,0,.8].flatMap(x=>[part(box(.18,.6,.2),0x1c1c1e,x-.08,2.55,0,.7),part(box(.18,.6,.2),0x1c1c1e,x-.08,2.25,0,-.7)]),part(box(.15,2,.15),0x55504a,-1.2,1),part(box(.15,2,.15),0x55504a,1.2,1)]),vm,sl))}}
  // 2 mid-field scatter (clustered)
  for(const e of E.scatter){const Pk=PK[e.k](),n=Math.round(e.n*[.35,.65,1][S.q]),L=[],cs=[];
-  const ok=(x,z)=>{if(Math.abs(x)>320||Math.abs(z)>320)return 0;if(e.z=='dock'&&!inDock(x,z))return 0;const d=distAt(x,z);if(d<e.min||d>e.max)return 0;if(TR.creek!=null&&surfAt(x,z,d)=='water'||TR.rl&&railD(x,z)<7)return 0;if(TR.scS&&scD(x,z)<9)return 0;if(TR.dk&&deckAt(x,z,4))return 0;if(TR.sea!=null){const hh=H(x,z),sl=TR.sea;if(e.z=='sea'?hh>sl-1.2:e.z=='shore'?hh<sl-.4||hh>sl+1.2:hh<sl+(e.z=='land'?1:.35))return 0}for(const o of EX)if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return 0;return d};
-  for(let k=0;k<(e.cl||0);k++)for(let t=0;t<60;t++){const x=srn(-300,300),z=srn(-300,300);if(ok(x,z)){cs.push([x,z]);break}}
+  const ok=(x,z)=>{if(Math.abs(x)>320||Math.abs(z)>320)return 0;if(e.z=='dock'&&!inDock(x,z))return 0;const d=distAt(x,z);if(d<e.min||d>e.max||e.road&&d<ROADSIDE.bend&&bendAt(idxAt(x,z)))return 0;if(TR.creek!=null&&surfAt(x,z,d)=='water'||TR.rl&&railD(x,z)<7)return 0;if(TR.scS&&scD(x,z)<9)return 0;if(TR.dk&&deckAt(x,z,4))return 0;if(TR.sea!=null){const hh=H(x,z),sl=TR.sea;if(e.z=='sea'?hh>sl-1.2:e.z=='shore'?hh<sl-.4||hh>sl+1.2:hh<sl+(e.z=='land'?1:.35))return 0}for(const o of EX)if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return 0;return d};
+  for(let k=0;k<(e.cl||0);k++)for(let t=0;t<60;t++){let x,z;if(e.road){const s=SM[Math.floor((k+sr())*N/e.cl)%N],o=(sr()<.5?-1:1)*srn(...e.road);x=s.x+s.nx*o;z=s.z+s.nz*o}else{x=srn(-300,300);z=srn(-300,300)}if(ok(x,z)){cs.push([x,z]);break}}
   let tries=0;while(L.length<n&&tries++<n*30){let x,z,r=sr()*TAU;
    if(e.cl===0){const j=Math.floor(sr()*N),s=SM[j],sg=sr()<.5?-1:1,o=sg*srn(e.min,e.max)*wk(j);x=s.x+s.nx*o;z=s.z+s.nz*o;r=Math.atan2(sg*s.nz,-sg*s.nx)}
    else if(cs.length){const c=cs[Math.floor(sr()*cs.length)],rr=Math.sqrt(-2*Math.log(sr()+1e-6))*(e.sp||22),a=sr()*TAU;x=c[0]+Math.cos(a)*rr;z=c[1]+Math.sin(a)*rr}else{x=srn(-310,310);z=srn(-310,310)}
@@ -1325,8 +1335,8 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
    if(!onR&&distAt(p.x,p.z)<RW+1)continue;const y=H(p.x,p.z)+(onR?.2:.08);nr.set(H(p.x-1,p.z)-H(p.x+1,p.z),2,H(p.x,p.z-1)-H(p.x,p.z+1)).normalize();
    Q.setFromUnitVectors(UP,nr).multiply(Q2.setFromAxisAngle(UP,sr()*TAU));const s=srn(.7,1.5);M4.compose(V.set(p.x,y,p.z),Q,SC.set(s,1,s));m.setMatrixAt(k++,M4)}
   m.count=k;m.receiveShadow=true;world.add(m)}
- const rm=new THREE.MeshBasicMaterial({color:E.rut[0],transparent:true,opacity:E.rut[1],depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});ribbon(-2.6,-1.4,.18,rm,9);ribbon(1.4,2.6,.18,rm,9);
- const e0=TR.road=='asphalt'?RW+1.3:RW,em=mL(dustC(TR.off),{alphaMap:fadeTex(),transparent:true,depthWrite:false,flatShading:false,polygonOffset:true,polygonOffsetFactor:-1});ribbon(e0,e0+3,.1,em,9);ribbon(-e0,-e0-3,.1,em,9);
+ const rm=new THREE.MeshBasicMaterial({color:E.rut[0],transparent:true,opacity:E.rut[1],depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});const dry=TR.lake&&(i=>!onLake(i));ribbon(-2.6,-1.4,.18,rm,9,dry);ribbon(1.4,2.6,.18,rm,9,dry);
+ const e0=TR.road=='asphalt'?RW+1.3:RW,em=mL(dustC(TR.off),{alphaMap:fadeTex(),transparent:true,depthWrite:false,flatShading:false,polygonOffset:true,polygonOffsetFactor:-1});ribbon(e0,e0+3,.1,em,9,dry);ribbon(-e0,-e0-3,.1,em,9,dry);
  ambMeshes();
  // 6 ambient life (q>0)
  if(Ev.night)for(const a of AMB)if(a.fx=='lamp'){const p=new THREE.Mesh(new THREE.CircleGeometry(9,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTex,color:0xffc070,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));p.position.set(a.x,H(a.x,a.z)+.3,a.z);world.add(p)}
@@ -1682,8 +1692,8 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.sea!=null)buildSea();
  // road ribbon (+start line stripes)
  {const rm=t=>mL(0xffffff,{map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'&&!TR.pave?.75:.95}),
-   bz=TR.badge!=null?i=>{const c=Math.abs(i-TR.badge);return Math.min(c,N-c)*TR.sp<BDG.r+8}:null;
-  ribbon(-RW,RW,.12,rm(roadTex(TR.pave||TR.road)),20,bz&&(i=>!bz(i)));if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge(bz)}}
+   offLake=TR.lake&&(i=>!onLake(i)),bz=TR.badge!=null?i=>{const c=Math.abs(i-TR.badge);return Math.min(c,N-c)*TR.sp<BDG.r+8}:null;
+  ribbon(-RW,RW,.12,rm(roadTex(TR.pave||TR.road)),20,bz?i=>!bz(i):offLake);if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge(bz)}}
  if(TR.road=='asphalt'){const km=mL(0xffffff,{map:TR.pave=='slab'?hazKerbTex():kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});ribbon(-RW-1.3,-RW,.16,km,4);ribbon(RW,RW+1.3,.16,km,4)}
  {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const g=new THREE.PlaneGeometry(RW*2,2.6,14,2).rotateX(-Math.PI/2).rotateY(s.a),pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.16);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
@@ -1730,6 +1740,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.leap)leapDeck();   // before the scenery so nothing is placed on the deck
  if(TR.shrine)roadShrine(at);
  if(TR.pcb)boardClear();
+ if(TR.lake)frozenLake();
  if(TR.ram)ramSticks(at);
  if(TR.slots)ramSlots(at);
  if(TR.cpu)cpuChip();
@@ -2315,7 +2326,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  const cpn=Math.floor(bi/50);if(cpn==(t.cp+1)%8){t.cp=cpn;if(cpn==0)lapDone(t);else if(CPI.includes(cpn))cpHit(t,cpn)}
  t.score=t.lap*N+bi+(t.cp==7&&bi<50?N:0)-(t.cp==0&&bi>350?N:0);
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
-const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,coal:0x232326,wetsand:0xa89070,wood:0x9b7a52})[s];
+const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,lake:0xffffff,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,coal:0x232326,wetsand:0xa89070,wood:0x9b7a52})[s];
 function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.lap==2&&!G.ev)evStart(t);if(t.lap==2&&!G.bty&&btyOn(G.cfg))G.bty={t:null,v:0,held:0,wait:0,hide:0,m:null};if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
   if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.key];if(!b||lt<b.t){S.best[TR.key]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
@@ -3067,6 +3078,25 @@ function cutRails(pt,L){const hw=TR.cut.hw,b=[],v=[],c=[],cl=TR.neon.map(k=>new 
 function cutHit(t){const {L,pt,loc}=TR.scF,{s,o}=loc(t.x,t.z),hw=TR.cut.hw,lim=hw-t.st.sz[0]/2,m=Math.abs(o),g=Math.sign(o);
  if(s<0||s>L||m<=lim||m>hw+1.2)return;const e=pt(s/L,g*hw);if(distAt(e.x,e.z)<TR.wall)return;
  const nx=e.tz*g,nz=-e.tx*g,vn=t.vx*nx+t.vz*nz;t.x-=nx*(m-lim);t.z-=nz*(m-lim);if(vn>0){t.vx-=nx*vn*1.2;t.vz-=nz*vn*1.2;if(vn>4)sfx('scrape',t.x,t.z)}}
+// frozen lake (TR.lake): a cracked ice sheet that thins out to snow at the shore, with red lines dyed into it to mark the road
+const iceTex=()=>cvTex('ice',1024,1024,(c,S)=>{let q=0;const R=()=>th(q++,3,41),wrap=f=>{for(const x of[-S,0,S])for(const y of[-S,0,S]){c.save();c.translate(x,y);f();c.restore()}};
+ c.fillStyle='#8fc8e2';c.fillRect(0,0,S,S);
+ for(let k=0;k<46;k++){const x=R()*S,y=R()*S,r=60+R()*150,l=R()<.5;wrap(()=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,l?'rgba(226,244,252,.5)':'rgba(96,172,212,.5)');g.addColorStop(1,l?'rgba(226,244,252,0)':'rgba(96,172,212,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)})}
+ const crack=(x,y,a,n,w)=>{const p=[[x,y]],kids=[];for(let k=0;k<n;k++){a+=(R()-.5)*.9;const l=22+R()*40;x+=Math.cos(a)*l;y+=Math.sin(a)*l;p.push([x,y]);if(w>1.6&&R()<.4)kids.push([x,y,a+(R()<.5?-1:1)*(.6+R()*.6)])}
+  wrap(()=>{for(const [m,s] of[[5,'rgba(70,150,196,.28)'],[1.2,'rgba(255,255,255,1)']]){c.strokeStyle=s;c.lineWidth=w*m;c.lineJoin='round';c.beginPath();p.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.stroke()}});
+  for(const k of kids)crack(...k,3+Math.floor(R()*4),w*.5)};
+ for(let k=0;k<9;k++)crack(R()*S,R()*S,R()*TAU,9+Math.floor(R()*8),2.2+R()*2)});
+function frozenLake(){const [cx,cz,a,b,r,y]=TR.lake,m=TR.mir?-1:1,c=Math.cos(r),s=Math.sin(r),RN=30,SG=96,v=[],uv=[],col=[],ix=[],far=1.04;
+ for(let i=0;i<=RN;i++)for(let j=0;j<=SG;j++){const t=j/SG*TAU,e=far*i/RN*(1+.05*Math.sin(3*t+1)+.035*Math.sin(5*t)),u=Math.cos(t)*e*a,w=Math.sin(t)*e*b,x=cx+u*c+w*s,z=cz-u*s+w*c,
+   n=.5+.5*Math.sin(x*.11+Math.sin(z*.09)*2)*Math.sin(z*.13+x*.05),q=i/RN;   // n: snow blown over the ice in drifts
+  v.push(x*m,y+.15,z);uv.push(x/LAKE.tile,z/LAKE.tile);const k=.8+.2*q;col.push(k,k,k,clamp((1-q)/.12,0,1)*(1-.5*n*n*(.35+.65*q)));
+  if(i<RN&&j<SG){const p=i*(SG+1)+j;const f=m>0?[p,p+1,p+SG+1,p+1,p+SG+2,p+SG+1]:[p,p+SG+1,p+1,p+1,p+SG+1,p+SG+2];ix.push(...f)}}
+ const g=new THREE.BufferGeometry(),t=iceTex();t.wrapS=t.wrapT=THREE.RepeatWrapping;g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));g.setIndex(ix);
+ g.setAttribute('normal',new THREE.Float32BufferAttribute(v.map((_,i)=>i%3==1?1:0),3));
+ const ice=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,vertexColors:true,transparent:true,depthWrite:false,roughness:.22,metalness:.05,polygonOffset:true,polygonOffsetFactor:-4}));ice.receiveShadow=true;ice.renderOrder=-1;world.add(ice);
+ const dye=new THREE.MeshStandardMaterial({color:0xd23a2a,transparent:true,opacity:.75,depthWrite:false,roughness:.4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6});
+ for(const o of[-RW,RW-.45])ribbon(o,o+.45,.18,dye,9,onLake);
+ for(let x=-a;x<=a;x+=8)for(let z=-a;z<=a;z+=8)if(lakeE((cx+x)*m,cz+z)<1.06)EX.push({x:(cx+x)*m,z:cz+z,r:6})}
 // motherboard floor (TR.pcb). Repeating board texture: solder mask with etched trace bundles, plated holes and reference marks
 const pcbTex=()=>{const t=cvTex('pcb',1024,1024,(c,w)=>{c.fillStyle='#0a2420';c.fillRect(0,0,w,w);const wrap=f=>{for(const x of[-w,0,w])for(const y of[-w,0,w]){c.save();c.translate(x,y);f();c.restore()}};
   c.lineJoin='round';for(let b=0;b<15;b++){const n=3+Math.floor(th(b,1,2)*5),x=th(b,2,3)*w,y=th(b,3,4)*w,l1=120+th(b,4,5)*260,l2=40+th(b,5,6)*110,l3=90+th(b,6,7)*240,v=b%2,e=th(b,7,8)>.5?1:-1,g=11;
@@ -3235,7 +3265,7 @@ const evPatch=(x,z,r,t)=>{const p={x,z,r,t,sh:[[2,.16],[3,.12],[4,.08],[5,.06],[
 // first stretch of len indices at least EV.ahead past i that is clear of the start, decks, ramps, the shortcut, bridges, creeks, rails and fallen trees
 function evSpot(i,len){const near=(j,k,m)=>k!=null&&Math.min((j-k+N)%N,(k-j+N)%N)<m;
  for(let k=0;k<N;k++){const a=(i+EV.ahead+k)%N;let ok=1;for(let j=a;j<a+len&&ok;j++){const q=j%N,s=SM[q];
-  if(q<10||q>N-10||TR.gz?.[q]||CV?.[q]||TR.ramps.some(r=>near(q,r,8))||near(q,TR.bridge,12)||near(q,TR.creek,12)||(TR.blk||[]).some(b=>near(q,b.i,10))||TR.rl&&railD(s.x,s.z)<14||TR.hb&&Math.abs(s.x-TR.hb.cx)<30)ok=0;
+  if(q<10||q>N-10||TR.gz?.[q]||CV?.[q]||TR.ramps.some(r=>near(q,r,8))||near(q,TR.bridge,12)||near(q,TR.creek,12)||onLake(q)||(TR.blk||[]).some(b=>near(q,b.i,10))||TR.rl&&railD(s.x,s.z)<14||TR.hb&&Math.abs(s.x-TR.hb.cx)<30)ok=0;
   if(TR.sc){const[sa,sb]=TR.sc;if((q-sa+6+N)%N<(sb-sa+12+N)%N)ok=0}for(const r of TR.span||[])if((q-r[0]+N)%N<(r[1]-r[0]+N)%N+6)ok=0}if(ok)return a}return(i+EV.ahead)%N}
 function evStart(t){const d=EVT[TR.id];if(!d||!EV.modes.includes(G.cfg.mode)||G.cfg.laps<2||G.tut)return;
  G.ev={d,t0:G.t+EV.delay,on:0,acc:0,imp:[],tmp:[],i:t.idx};toastAll(`⚠ ${d.n}! ${d.d}`);sfx('rumble')}
