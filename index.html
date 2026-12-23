@@ -468,13 +468,17 @@ const TRACKS=[
  ramps:[],patch:[[60,2.5,4.5,'oil'],[250,-2,5,'puddle']],rocks:[]},
 {id:'desert',name:'Red Mesa Canyon',road:'asphalt',off:'sand',sky:0xf0c38e,gc:0xc68b4e,amp:5,can:.35,deco:'cactus',env:{horizon:{type:'mesa',c:0xa0583a,h:70},scatter:[{k:'cactus',n:200,min:9,max:260,cl:14,t:[0xffffff,0xd8e8c0]},{k:'shrub',n:260,min:8,max:200,cl:20,t:[0xffffff,0xd8c890]},{k:'spire',n:24,min:35,max:280,cl:5,t:[0xffffff,0xe0c0a0]},{k:'deadtree',n:36,min:12,max:200,cl:6,t:[0xffffff]},{k:'rockpile',n:110,min:9,max:160,cl:16,t:[0xd8a878,0xc89868]},{k:'cairn',n:24,min:12,max:200,cl:8,t:[0xd8a878,0xc89868]},{k:'billboard',n:5,min:18,max:20,cl:0,t:[0xd8c8a8,0xc8b090]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'arch',i:120,s:-1,d:50,c:0xb4683e},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:200,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-200],[140,-190],[220,-90],[170,10],[230,120],[120,210],[-20,170],[-120,220],[-220,120],[-180,-20],[-230,-130],[-120,-210]],
- sc:[78,112],ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
+ sc:[78,112],
+ sq:[['fast',384],['slow',319]],   // run to the line and the first ramp; the corner before the boulders
+ ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
 {id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x8ea4bc,h:110},scatter:[{k:'pine',n:280,min:9,max:280,cl:16,t:[0xffffff,0xd0e0d8]},{k:'deadtree',n:40,min:10,max:200,cl:6,t:[0xe0e0e8]},{k:'boulder',n:90,min:10,max:250,cl:10,t:[0xffffff,0xd8dce4]},{k:'drift',n:80,min:8,max:120,cl:12,t:[0xffffff]},{k:'rockpile',n:70,min:9,max:180,cl:12,t:[0xe8eef4,0xd0d8e0]},{k:'stump',n:40,min:9,max:120,cl:8,t:[0xffffff,0xe0e4ea]},{k:'cone',n:30,min:9.5,max:11,cl:0,t:[0xffffff]},{k:'cairn',n:24,min:12,max:200,cl:8,t:[0xd8dce4]},{k:'barrels',n:8,min:14,max:100,cl:4,t:[0xffffff]}],trackside:{bar:'logs',stands:0x4a6fa5,signs:1},decals:[{k:'drift',n:60},{k:'scorch',n:12}],landmarks:[{k:'dome',i:100,s:1,d:50,c:0xf0f4f8},{k:'tower',i:240,s:-1,d:30,c:0x7a5a3a},{k:'arch',i:360,s:1,d:50,c:0xcfe2ee},{k:'cabin',i:300,s:1,d:38,c:0x7a5a3a}],ambient:[{fx:'dust',r:4,c:0xffffff},{fx:'birds',n:6,c:0x222222}],weather:{type:'snow',r:90},sound:{type:'wind',vol:.06},rut:[0x3a4652,.22]},
  pts:[[-230,-60],[-150,-200],[0,-230],[130,-170],[230,-180],[250,-40],[150,30],[220,150],[100,230],[-40,160],[-110,230],[-230,150],[-170,40]],
  sc:[180,214],ramps:[45,330],patch:[[70,0,10,'ice'],[160,3,9,'ice'],[260,0,10,'ice'],[355,-2,9,'ice']],rocks:[110,290]},
 {id:'city',name:'Rustworks Ruins',road:'asphalt',off:'dirt',sky:0x9a9ea6,gc:0x6b6a62,amp:2,can:0,deco:'bldg',env:{horizon:{type:'skyline',c:0x3a3f4e,h:90},scatter:[{k:'bldg',n:110,min:25,max:300,cl:10,t:[0xffffff,0xd8c8b8,0xb8c0c8]},{k:'wreck',n:40,min:9,max:120,cl:8,t:[0xffffff,0x9aa0a8,0xc89070]},{k:'lamp',n:40,min:9,max:10.5,cl:0,t:[0xffffff]},{k:'rubble',n:90,min:8,max:150,cl:14,t:[0xffffff,0xd0c8c0]},{k:'cratepile',n:50,min:9,max:90,cl:10,t:[0xffffff,0xc8c0b0]},{k:'bush',n:90,min:9,max:200,cl:14,t:[0x9aa080,0xb0b890]},{k:'tuft',n:140,min:8,max:120,cl:20,sp:12,t:[0xa0a070,0xb8b088]},{k:'cone',n:40,min:9.5,max:14,cl:0,t:[0xffffff]},{k:'barrels',n:30,min:11,max:140,cl:10,t:[0xffffff,0xc8c0b0]},{k:'billboard',n:8,min:18,max:24,cl:0,t:[0x9a8a80,0x8a9aa0,0xa88a70]}],trackside:{bar:'jersey',stands:0x6a6f7a,signs:1},decals:[{k:'crack',n:60},{k:'scorch',n:40},{k:'puddle',n:30}],landmarks:[{k:'chimney',i:60,s:1,d:55,c:0x8a5a48},{k:'crane',i:200,s:-1,d:40,c:0xd8a030},{k:'wtower',i:300,s:1,d:35,c:0x9a9a8a},{k:'mast',i:130,s:-1,d:35,c:0x8a8e94}],ambient:[{fx:'dust',r:3,c:0x888888},{fx:'birds',n:8,c:0x1a1a1a}],weather:null,sound:{type:'hum',vol:.04},rut:[0,.14]},barrels:1,
  pts:[[-200,-200],[0,-215],[200,-200],[215,-40],[90,-20],[80,100],[210,120],[200,210],[0,215],[-200,200],[-215,40],[-100,0],[-215,-60]],
- sc:[340,374],ramps:[20,240],patch:[[100,2,6,'oil'],[200,-3,6,'oil'],[290,2,6,'puddle'],[40,-2,5,'puddle']],rocks:[]},
+ sc:[340,374],
+ sq:[['fast',234],['slow',63]],   // into the ramp; the end of the start straight
+ ramps:[20,240],patch:[[100,2,6,'oil'],[200,-3,6,'oil'],[290,2,6,'puddle'],[40,-2,5,'puddle']],rocks:[]},
 {id:'jungle',name:'Viridian Crossing',road:'dirt',off:'grass',sky:0x9cc7a0,gc:0x3f6b2e,amp:4,can:0,deco:'tree',env:{horizon:{type:'canopy',c:0x2d4a2a,h:45},scatter:[{k:'tree',n:200,min:9,max:280,cl:14,t:[0xffffff,0xc8e0b0]},{k:'palm',n:110,min:9,max:220,cl:10,t:[0xffffff,0xe0f0c0]},{k:'fern',n:280,min:8,max:150,cl:24,sp:14,t:[0xffffff,0xc0d8a0]},{k:'ruin',n:36,min:12,max:200,cl:6,t:[0xffffff,0xd8d8c0]},{k:'bush',n:160,min:8,max:180,cl:22,t:[0xffffff,0xc8e0a8]},{k:'mossrock',n:50,min:10,max:200,cl:8,t:[0xffffff,0xd8e0c8]},{k:'log',n:30,min:9,max:120,cl:8,t:[0xffffff]},{k:'flowers',n:140,min:9,max:160,cl:20,sp:10,t:[0xffffff]},{k:'mushroom',n:60,min:9,max:140,cl:14,sp:8,t:[0xffffff]}],trackside:{bar:'logs',stands:0x5a7a3a,signs:1},decals:[{k:'puddle',n:50},{k:'leaves',n:70}],landmarks:[{k:'zig',i:150,s:-1,d:60,c:0x9a9a80},{k:'falls',i:260,s:1,d:55,c:0x6a6a5a},{k:'plane',i:360,s:-1,d:45,c:0x5a6a4a},{k:'camp',i:60,s:1,d:40,c:0x6a7a4a}],ambient:[{fx:'birds',n:12,c:0x1a1a1a},{fx:'leaves',r:6,c:[0x5a7a2a,0x8a7a2a,0x4a6a22]}],weather:{type:'rain',r:220},sound:{type:'insects',vol:.035},rut:[0x2a1a0a,.2]},bridge:200,
  pts:[[0,-220],[180,-200],[240,-60],[140,0],[230,90],[180,220],[30,170],[-60,230],[-210,190],[-160,60],[-240,-40],[-190,-190]],
  sc:[90,124],ramps:[40,300],patch:[[70,2,9,'mud'],[320,-3,9,'mud'],[250,2,5.5,'puddle']],rocks:[]},
@@ -508,6 +512,7 @@ const TRACKS=[
   landmarks:[{k:'chimney',i:150,s:-1,d:45,c:0x8a5a48},{k:'crane',i:235,s:1,d:40,c:0xd8a030},{k:'wtower',i:300,s:-1,d:35,c:0x8a9aa0},{k:'mast',i:330,s:1,d:35,c:0x8a8e94}],
   ambient:[{fx:'dust',r:3,c:0x888888},{fx:'birds',n:6,c:0x1a1a1a}],weather:null,sound:{type:'hum',vol:.04},rut:[0,.14]},
  pts:[[150,212],[40,218],[-70,218],[-160,205],[-220,140],[-212,60],[-205,-30],[-235,-120],[-170,-200],[-70,-195],[-20,-130],[40,-190],[140,-212],[225,-140],[212,-40],[205,60],[225,150]],
+ sq:[['fast',311],['slow',221]],   // to clear the oil behind the hump; the hairpin the mine tunnel skips
  ramps:[322],hump:1,spill:[322],patch:[[200,2,6,'oil'],[80,-2,5,'oil'],[300,2,5.5,'puddle'],[360,-3,5,'puddle']],rocks:[]},
 // hb = harbour: basin beyond z>q, canal |x-cx|<cw (drawbridges where the road meets it), dk = x-range of the dock run (sea wall
 // a few metres off the road, dense buildings inland); cranes = [x, z, side] swinging loads (side 1 = outer, -1 = inner)
@@ -518,6 +523,7 @@ const TRACKS=[
   landmarks:[{k:'ship',i:30,s:0,d:70,c:0x3a2a2a},{k:'lighthouse',i:60,s:0,d:40,c:0xffffff},{k:'crane',i:250,s:0,d:40,c:0xd8a030},{k:'chimney',i:160,s:0,d:50,c:0x5a4a48}],
   ambient:[{fx:'dust',r:2,c:0x8090a0}],weather:null,sound:{type:'surf',vol:.05},rut:[0,.1]},
  pts:[[150,195],[40,198],[-80,195],[-185,180],[-225,110],[-200,30],[-120,0],[-60,-40],[-110,-110],[-205,-160],[-150,-218],[-40,-205],[60,-210],[170,-200],[225,-120],[190,-40],[120,0],[200,60],[230,140]],
+ sq:[['fast',219],['slow',290]],   // run at the drawbridge; the bend after the dock
  ramps:[],patch:[[170,2,6,'oil'],[250,-2,5,'oil'],[330,-2,6,'puddle'],[60,2,5.5,'puddle']],rocks:[]},
 // bobby-pin layout: a gentle straight, a tight closed hairpin, a long wavy return, then a wide flared turn; banked walls throughout
 {id:'grid',name:'Gridline Hairpin',sc:[332,372],road:'asphalt',off:'asphalt',sky:0x14324a,gc:0x1c5a74,amp:.4,can:0,deco:'pylon',bank:.22,wall:10,
@@ -536,11 +542,12 @@ const TRACKS=[
   landmarks:[{k:'arch',i:60,s:1,d:50,c:0x4a3a34},{k:'station',i:200,s:1,d:35,c:0xd8402e},{k:'mast',i:320,s:1,d:40,c:0x8a8e94}],
   ambient:[{fx:'dust',r:4,c:0xff7a30},{fx:'dust',r:2,c:0x555555}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-230],[150,-210],[235,-110],[200,-10],[240,90],[170,200],[40,225],[-40,150],[-120,215],[-225,150],[-240,20],[-170,-60],[-220,-160],[-120,-225]],
+ sq:[['fast',360],['slow',331]],   // the run home after the oily corner; the corner itself
  ramps:[40,250],patch:[[170,2,7,'oil'],[340,-3,7,'oil']],rocks:[130,300]},
 // double spiral: a flat outer half-turn (start/finish), a climb of one and a half turns anticlockwise to an S-bend summit, then
 // back down the interleaved arm (the point mirror of the climb) and a hairpin onto the start; 3rd pt value = elevation.
 // cyber = neon city build (cyberCity); gates = single torii over the road, senbon = a row of torii, alley = facades walled in close,
-// hang = [pt, side] billboards hung over the road from a tower; sq = [kind, pt, offset] speed / slow squares on the road,
+// hang = [pt, side] billboards hung over the road from a tower; sq = [kind, pt, offset] speed / slow squares on the road (no offset: as wide as the road),
 // leap.sq = [kind, metres along the roof] squares as wide as the rooftop, leap.torii = metres along the roof to its neon torii
 {id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13,wide:[12,14,1.5],badge:12.6,shrine:[12.6,1],
  leap:{p:[[19.6,-5,46.8,5],[20.4,13,46.8,5.8],[22.6,28,46.8,7.8],[30,36,46.6,8],[42,30.5,45.5,6.8],[52,13,43.6,5.8],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[12.9,13.75,1],[17.8,18.8,1]],
@@ -559,7 +566,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>q[2]=-q[2]);if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -1389,18 +1396,18 @@ function gwPt(i,o,y){const s=SM[i],k=wk(i),c=Math.sign(o)*(RW+TR.guard)*k;o*=k;r
 
 // speed and slow squares: glowing road panels that give a tank driving over them a short boost or a short drag. t = seconds the effect
 // lasts after leaving the square, v / a = top speed and acceleration factors meanwhile. The latest square wins.
-// size = side of a road square; a rooftop square is as wide as the roof, less a rim of edge metres each side, and as long as it is wide
+// size = side of a road square with an offset; one without is as wide as the road less edge metres each side. A rooftop square is as wide as the roof, less a rim of edge metres each side, and as long as it is wide
 const SQR={size:8,edge:1.1,lift:.2,fast:{t:.8,v:1.35,a:2.4},slow:{t:.8,v:.55,a:.7}};
-let SQS=null; // {l: [road {k, x, z, c, s} | roof {k, m, r}], m: {kind: material}} for the current track; m, r = metres along the roof, half-length
+let SQS=null; // {l: [road {k, x, z, c, s, w = side} | roof {k, m, r}], m: {kind: material}} for the current track; m, r = metres along the roof, half-length
 const squareTex=k=>cvTex('sq'+k,256,256,(c,S)=>{const fast=k=='fast',m=30,w=S-2*m,g=c.createLinearGradient(0,S-m,0,m),[a,b,e]=fast?['#0018c8','#0040ff','#ffc400']:['#5a10c8','#8a1cff','#ff2840'];
  g.addColorStop(0,a);g.addColorStop(1,b);c.shadowColor=e;c.shadowBlur=28;c.fillStyle=e;c.fillRect(m,m,w,w);c.fillRect(m,m,w,w);c.shadowBlur=0;c.fillStyle=g;c.fillRect(m+15,m+15,w-30,w-30);
  if(fast){c.lineWidth=17;c.lineJoin='miter';c.strokeStyle='#ffffff';for(const y of[78,122,166]){c.beginPath();c.moveTo(76,y+32);c.lineTo(S/2,y-8);c.lineTo(S-76,y+32);c.stroke()}}
  else{c.fillStyle=e;for(const y of[68,103,138,173])c.fillRect(m+28,y,w-56,15)}});
-function roadSquares(at){const L=[...(TR.sq||[]).map(([k,i,o])=>({k,...at(i,o),c:Math.cos(SM[i].a),s:Math.sin(SM[i].a)})),...(TR.leap?.sq||[]).map(([k,m])=>({k,m,r:deckHw(m)-SQR.edge}))];
+function roadSquares(at){const L=[...(TR.sq||[]).map(([k,i,o])=>({k,...at(i,o||0),c:Math.cos(SM[i].a),s:Math.sin(SM[i].a),w:o==null?2*(RW*wk(i)-SQR.edge):SQR.size})),...(TR.leap?.sq||[]).map(([k,m])=>({k,m,r:deckHw(m)-SQR.edge}))];
  SQS=null;if(!L.length)return;SQS={l:L,m:{}};
  // surface point at (a, f) from the middle of square q, both -.5 to .5 across the texture, which has a margin for the glow
- const M=256/196,D=SQR.size*M,pt=(q,a,f)=>{if(q.m!=null){const m=q.m+f*2*q.r*M;return dkPt(m,a*2*(deckHw(m)-SQR.edge)*M)}
-  const x=q.x-q.c*a*D+q.s*f*D,z=q.z+q.s*a*D+q.c*f*D;return{x,z,y:H(x,z)}};
+ const M=256/196,pt=(q,a,f)=>{if(q.m!=null){const m=q.m+f*2*q.r*M;return dkPt(m,a*2*(deckHw(m)-SQR.edge)*M)}
+  const D=q.w*M,x=q.x-q.c*a*D+q.s*f*D,z=q.z+q.s*a*D+q.c*f*D;return{x,z,y:H(x,z)}};
  for(const k of['fast','slow']){const v=[],uv=[],ix=[],n=10;
   for(const q of L){if(q.k!=k)continue;const b=v.length/3,sg=q.m!=null?-1:1;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const p=pt(q,(i/n-.5)*sg,j/n-.5);v.push(p.x,p.y+SQR.lift,p.z);uv.push(i/n,j/n);
    if(i<n&&j<n){const e=b+j*(n+1)+i;ix.push(e,e+n+1,e+1,e+1,e+n+1,e+n+2)}}}
@@ -1409,8 +1416,8 @@ function roadSquares(at){const L=[...(TR.sq||[]).map(([k,i,o])=>({k,...at(i,o),c
 // gentle pulse; the speed squares beat faster
 function squareGlow(){for(const k in SQS.m)SQS.m[k].color.setScalar(.86+.14*Math.sin(AT*(k=='fast'?9:4)))}
 // a tank on the ground over a square takes its effect; t.sq = the active effect, t.sqt = seconds left
-function squareHit(t,dt){if(t.sqt>0)t.sqt-=dt;if(t.air||t.dead>0)return;const r=SQR.size/2+.3;let on=null;const d=TR.dk&&deckAt(t.x,t.z);
- for(const q of SQS.l){if(q.m!=null){if(d&&Math.abs(d.s-q.m)<q.r){on=q;break}continue}const dx=t.x-q.x,dz=t.z-q.z;if(Math.abs(dx*q.c-dz*q.s)<r&&Math.abs(dx*q.s+dz*q.c)<r){on=q;break}}
+function squareHit(t,dt){if(t.sqt>0)t.sqt-=dt;if(t.air||t.dead>0)return;let on=null;const d=TR.dk&&deckAt(t.x,t.z);
+ for(const q of SQS.l){if(q.m!=null){if(d&&Math.abs(d.s-q.m)<q.r){on=q;break}continue}const dx=t.x-q.x,dz=t.z-q.z,r=q.w/2+.3;if(Math.abs(dx*q.c-dz*q.s)<r&&Math.abs(dx*q.s+dz*q.c)<r){on=q;break}}
  if(on){if(t.sqOn!=on&&t.pi>=0)sfx(on.k=='fast'?'sqFast':'sqSlow',t.x,t.z);t.sq=SQR[on.k];t.sqt=t.sq.t}t.sqOn=on}
 
 // rooftop leap (TR.leap): a raised deck beside the summit, reached by jumping the fold ramp at an angle through the breach
