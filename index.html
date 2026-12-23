@@ -541,10 +541,10 @@ const TRACKS=[
 // back down the interleaved arm (the point mirror of the climb) and a hairpin onto the start; 3rd pt value = elevation.
 // cyber = neon city build (cyberCity); gates = single torii over the road, senbon = a row of torii, alley = facades walled in close,
 // hang = [pt, side] billboards hung over the road from a tower; sq = [kind, pt, offset] speed / slow squares on the road,
-// leap.sq = [kind, metres along the roof] squares as wide as the rooftop
+// leap.sq = [kind, metres along the roof] squares as wide as the rooftop, leap.torii = metres along the roof to its neon torii
 {id:'spire',name:'Sakura Spire',road:'asphalt',off:'asphalt',sky:0x1a0a2e,gc:0x2a2438,amp:.6,pu:1,os:.08,lat:.08,cyber:1,guard:2.6,fold:13,wide:[12,14,1.5],badge:12.6,shrine:[12.6,1],
  leap:{p:[[19.6,-5,46.8,5],[20.4,13,46.8,5.8],[22.6,28,46.8,7.8],[30,36,46.6,8],[42,30.5,45.5,6.8],[52,13,43.6,5.8],[63,-8,41,5.5],[70,-24,37.4,5.5],[73,-36,34.8,5.5]],g:[[12.9,13.75,1],[17.8,18.8,1]],
-  sq:[['slow',10.5],['slow',22.5],['fast',62]]},
+  sq:[['slow',10.5],['slow',22.5],['fast',62]],torii:29},
  sq:[['slow',13.3,-3],['slow',13.65,3],['slow',14,-3],['slow',14.6,3]],
  gates:[2.5,6,9.6,19.5,24.4,28.6],senbon:[[15.5,17.6]],hang:[[3.2,1],[8,-1],[11,1],[18.7,-1],[26,1],[29.4,-1]],alley:[[1.3,2.2],[20.5,22.4],[27.2,28.2]],
  env:{horizon:{type:'skyline',c:0x1c0c34,h:130},scatter:[{k:'sakura',n:120,min:11,max:70,cl:16,sp:12,t:[0xffffff,0xfff0f4]},{k:'lamp',n:46,min:10.4,max:11.2,cl:0,t:[0xffffff]},
@@ -1327,14 +1327,14 @@ function cyBodies(L){const P=[],U=[],C=[],c=new THREE.Color();
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:cyFacade(),emissiveMap:cyGlow(),normalMap:cyNorm(),normalScale:new THREE.Vector2(1.2,1.2),emissive:0xffffff,vertexColors:true,roughness:.5,metalness:.4}));m.castShadow=m.receiveShadow=S.q>0;return m}
 // torii: lit body (stone bases, pillars with top collars, tie beam with wedges, curved lintel, plaque, straw rope with paper streamers)
-// and an unlit part (purple neon tubes, paper lanterns); x runs across the road
-function cyTorii(tw){const V=0xc8302a,K=0x1a1418,a=[],n=[],W=tw*2;
+// and an unlit part (neon tubes, paper lanterns); x runs across the road. V, K, T = main, dark and tube colours
+function cyTorii(tw,V=0xc8302a,K=0x1a1418,T=0xc040ff){const a=[],n=[],W=tw*2;
  for(const sg of[-1,1])a.push(part(C7(.5,.6,11,10),V,sg*tw,5.5),part(C7(.78,.88,1.2,10),K,sg*tw,1.6),part(C7(.62,.62,.5,10),K,sg*tw,10.1),part(box(.25,.62,.72),K,sg*(tw+.72),8.6),
   part(box(2.6,.62,1.3),K,sg*(tw+2.15),11.42,0,sg*.16),part(box(2.6,.5,1.05),V,sg*(tw+1.9),10.66,0,sg*.1));
  a.push(part(box(W+3.2,.5,.55),V,0,8.6),part(box(W+1.4,.55,1.05),V,0,10.6),part(box(W+1.6,.62,1.3),K,0,11.22),part(box(1.3,1.9,.35),K,0,9.6),part(box(.95,1.5,.42),0xd8b040,0,9.6));
  const sag=x=>8.1-.55*(1-(x/(tw-1))**2);for(let k=0;k<8;k++){const x0=-tw+1+k*(W-2)/8,x1=x0+(W-2)/8,dy=sag(x1)-sag(x0),l=Math.hypot(x1-x0,dy);a.push(part(C7(.17,.17,l,6),0xc8b070,(x0+x1)/2,(sag(x0)+sag(x1))/2,0,Math.PI/2+Math.atan2(dy,x1-x0)))}
  for(const x of[-tw/2,0,tw/2])for(let k=0;k<3;k++)a.push(part(box(.32,.3,.05),0xf4f4f0,x+(k%2?.12:-.12),sag(x)-.35-k*.3));
- for(const f of[-1,1])n.push(part(box(W+3.4,.25,.25),0xc040ff,0,10.2,f*.62),...[-1,1].map(sg=>part(box(.22,8,.22),0xc040ff,sg*tw-f*.62,4.5,f*.3)));
+ for(const f of[-1,1])n.push(part(box(W+3.4,.25,.25),T,0,10.2,f*.62),...[-1,1].map(sg=>part(box(.22,8,.22),T,sg*tw-f*.62,4.5,f*.3)));
  for(const sg of[-1,1])n.push(part(C7(.36,.36,.85,10),0xff5a2a,sg*(tw-2.2),7.45),part(C7(.22,.22,.12,10),0x200a10,sg*(tw-2.2),7.92),part(C7(.22,.22,.12,10),0x200a10,sg*(tw-2.2),6.98),part(box(.04,.5,.04),0x200a10,sg*(tw-2.2),8.25));
  return{g:merge(a),n:merge(n)}}
 function cyberCity(at,loc){const T=[[],[],[]],BL=[],SG=[],AD=[],FR=[],ok=(x,z,r)=>Math.abs(x)<318&&Math.abs(z)<318&&!EX.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+r)**2);
@@ -1468,7 +1468,20 @@ function foldBoards(){const i=TR.fold,s=SM[i],up=new THREE.Vector3(0,1,0),fm=mL(
   // fallen: board length rises along the road like a ramp, its top edge points across the road and its centre lies over that half of the deck
   const fi=new THREE.Vector3(-sg*dz,0,sg*dx);if(fl)fi.addScaledVector(up,FRL).addScaledVector(xr,-xr.y*FRL).normalize();const q1=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xr,fi,new THREE.Vector3().crossVectors(xr,fi))),cp=rampPt(br,-5,0),p1=new THREE.Vector3(cp.x,cp.y+1.4+(fl?FRL*br.hw:0),cp.z).addScaledVector(fi,-C);
   g.position.copy(p0);g.quaternion.copy(q0);world.add(g);B.push({g,p0,q0,p1,q1});EX.push({x:hx,z:hz,r:7})}
- if(TR.dk)leapBoard(fm)}
+ if(TR.dk){leapBoard(fm);if(TR.leap.torii)leapTorii()}}
+// neon torii across the roof (TR.leap.torii): dim until the signs fall, then it flickers on to show the shortcut is open.
+// sy = height against the red torii, off = brightness while dim, warm = seconds of flicker
+const NTR={sy:1.35,off:.13,warm:1.1};
+function leapTorii(){const m=TR.leap.torii,p=dkPt(m),q=dkPt(m+1),tw=deckHw(m)+.75,h=Math.atan2(q.x-p.x,q.z-p.z),t=cyTorii(tw,0x00e010,0x006a08,0x58ff50),
+  mt=new THREE.MeshBasicMaterial({vertexColors:true,fog:false}),g=new THREE.Group(),hm=new THREE.SpriteMaterial({map:haloTex(),color:0x00ff18,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false});
+ for(const k of[t.g,t.n])g.add(new THREE.Mesh(k,mt));
+ for(const [x,y,w,hh] of[[0,10.8,tw*3.2,9],[-tw,5.5,6,15],[tw,5.5,6,15]]){const s=new THREE.Sprite(hm);s.position.set(x,y,0);s.scale.set(w,hh,1);g.add(s)}
+ g.position.set(p.x,p.y-.6,p.z);g.rotation.y=h;g.scale.y=NTR.sy;world.add(g);TR.fb.tg={mt,hm,t:0};
+ // footings down to the ground. The pillars stand just outside the roof and are not solid, so they never catch a tank steering on
+ for(const sg of[-1,1]){const e=dkPt(m,sg*tw),y=H(e.x,e.z,1)-1,f=new THREE.Mesh(box(1.9,p.y-y,1.9),mL(0x2c2a38,{metalness:.2,roughness:.8}));f.position.set(e.x,(p.y+y)/2,e.z);f.rotation.y=h;f.receiveShadow=true;world.add(f)}
+ toriiGlow(0)}
+function toriiGlow(dt){const F=TR.fb,G=F.tg;if(F.done)G.t+=dt;const k=!F.done?NTR.off:G.t<NTR.warm?(Math.sin(G.t*41)+Math.sin(G.t*67)>.2?1:.3):.94+.06*Math.sin(AT*3);
+ G.mt.color.setScalar(k);G.hm.opacity=F.done?k*.5:0}
 // rooftop sign at the deck's far end: stands facing the deck, then falls back onto it face down as the kicker (wedge revealed on landing)
 function leapBoard(fm){const D=TR.dk,P=D.P[D.P.length-1],up=new THREE.Vector3(0,1,0),t=new THREE.Vector3(P.tx,0,P.tz),c=new THREE.Vector3(-P.tz,0,P.tx),g=new THREE.Group(),C=7.9,W=P.hw*2-.4,posts=[];
  for(const x of[-W/2+.6,W/2-.6]){const p=new THREE.Mesh(box(.5,4,.5),fm);p.position.set(x,2,0);g.add(p);posts.push(p)}
@@ -2366,7 +2379,7 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
- ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(RUNA)runStep(dt);if(HARB)harborStep(dt);
+ ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(RUNA)runStep(dt);if(HARB)harborStep(dt);
  stepBoxes(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);stepBolts(dt);cpStep(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
