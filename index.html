@@ -3340,11 +3340,18 @@ function qCab(w,h,d,x,y,z){const g=[qBox(w,h,d,QC.g,x,y,z),qBox(w+.16,.16,d+.3,Q
  g.push(qBox(.3,.14,.12,QC.l,x-w*.3,y+h/2+.2,z+d/2+.1),qBox(.3,.14,.12,QC.l,x+w*.3,y+h/2+.2,z+d/2+.1));return g}
 // hydraulic ram: thick barrel, thin bright rod
 const qRam=(a,b)=>{const m=a.map((v,i)=>lerp(v,b[i],.58));return[beam(a,m,.3,QC.d),beam(m,b,.16,0xd0d4d8)]};
-// gravel cone r wide, h high: slumped facets with loose stones round the foot
-function qGravel(r,h,sd){const v=[],c=[],col=new THREE.Color(),G=16,K=5,P=(i,j)=>{const t=(j%G)/G*TAU,q=i/K,R=r*q*(1+.1*(th(i,j%G,sd)-.5)*(i?2:0));return[Math.cos(t)*R,h*(1-q)**1.08+(i&&i<K?.25*(th(j%G,i,sd+1)-.5):0),Math.sin(t)*R]};
- for(let i=0;i<K;i++)for(let j=0;j<G;j++)for(const T of[[[i,j],[i+1,j+1],[i+1,j]],[[i,j],[i,j+1],[i+1,j+1]]]){for(const q of T)v.push(...P(...q));col.set(th(i*3+T[0][0],j,sd+2)<.5?0xb87450:0xa8643f).multiplyScalar(.9+.2*th(i,j,sd+3));for(let k=0;k<3;k++)c.push(col.r,col.g,col.b)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();const a=[g];
- for(let k=0;k<r*3;k++){const t=TAU*th(k,1,sd+4),q=r*(.55+.55*th(k,2,sd+4));a.push(part(DO(.25+.35*th(k,3,sd+4)),k%2?QC.r1:QC.r2,Math.cos(t)*q,Math.max(.15,h*(1-q/r)+.1),Math.sin(t)*q))}return a}
+// crushed stone: odd chips of two sizes lying in fine grit (tiles; near white, so vertex colours tint it). GRV = metres per tile
+const GRV=5,gravelTex=()=>tex('gravel',256,256,(u,v)=>{const chip=(n,sd,keep)=>{const x=u*n,y=v*n,cx=Math.floor(x),cy=Math.floor(y);let g=0;
+  for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const p=(cx+i+n)%n,q=(cy+j+n)%n;if(th(p,q,sd)>keep)continue;const t=th(p,q,sd+1)*Math.PI,ex=x-cx-i-.5-.5*(th(p,q,sd+2)-.5),ey=y-cy-j-.5-.5*(th(p,q,sd+3)-.5),a=Math.abs(ex*Math.cos(t)+ey*Math.sin(t)),b=Math.abs(ey*Math.cos(t)-ex*Math.sin(t)),
+   r=.36+.22*th(p,q,sd+4),d=Math.max(a/r,b/r*1.35,(a+b*1.2)/r*.74);if(d<1)g=(175+75*th(p,q,sd+5))*(1-.12*(ex+ey)/r)*(d>.8?.78:1);else if(d<1.22&&!g)g=-1}return g};
+ const px=th(Math.floor(u*256),Math.floor(v*256),144),big=chip(20,150,.42),small=big>0?0:chip(44,160,.75),k=big>0?big:(small>0?small*.92:120+75*px)*(big<0?.62:small<0?.8:1),n=k+22*(px-.5);return[n,n*.97,n*.93].map(c=>clamp(c,0,255))});
+// gravel cones [x, z, radius, height, seed] about (0, 0) in one mesh: softly shaded slumped sides under the gravel texture, stones scattered down them as painted parts
+function gravelMesh(L){const v=[],c=[],uv=[],nr=[],col=new THREE.Color();for(const [x0,z0,r,h,sd] of L){const G=28,K=8,P=(i,j)=>{const t=(j%G)/G*TAU+.08*i,q=i/K,R=r*q*(1+.05*Math.sin(t*3+sd)+.04*Math.sin(t*7+sd*2)+.03*(th(i,j%G,sd)-.5));return[Math.cos(t)*R,h*(1-q)**1.12*(i?1:.95)+(i&&i<K?.22*(th(j%G,i,sd+1)-.5):0),Math.sin(t)*R]};
+  for(let i=0;i<K;i++)for(let j=0;j<G;j++)for(const T of[[[i,j],[i+1,j+1],[i+1,j]],[[i,j],[i,j+1],[i+1,j+1]]])for(const q of T){const p=P(...q),l=Math.hypot(p[0],p[2])||1,e=(k)=>.45*(th(q[0],q[1]%G,sd+k)-.5),n=[p[0]/l*h+e(5)*r,r,p[2]/l*h+e(6)*r],m=Math.hypot(...n);
+    v.push(x0+p[0],p[1],z0+p[2]);nr.push(n[0]/m,n[1]/m,n[2]/m);uv.push((x0+p[0])/GRV,(z0+p[2])/GRV);col.set(0xf0bc98).lerp(tc2.set(0xd09a78),th(q[0],q[1]%G,sd+2)).multiplyScalar(.86+.14*Math.min(1,p[1]/h*3+.2));c.push(col.r,col.g,col.b)}}
+ const g=new THREE.BufferGeometry();for(const [k,A,n] of[['position',v,3],['normal',nr,3],['uv',uv,2],['color',c,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,n));
+ const m=new THREE.Mesh(g,mL(0xffffff,{map:gravelTex(),vertexColors:true,flatShading:false,roughness:1,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;return m}
+const qStones=(r,h,sd,k=3)=>Array.from({length:Math.round(r*k)},(_,i)=>{const t=TAU*th(i,1,sd+4),q=r*(.5+.62*th(i,2,sd+4));return part(DO(.16+.34*th(i,3,sd+4)**2),i%2?QC.r1:QC.r2,Math.cos(t)*q,Math.max(.1,h*(1-q/r)+.05),Math.sin(t)*q)});
 function qExcavator(){const g=[];
  for(const e of[-1,1]){g.push(qBox(.9,.9,4.2,QC.k,e*1.6,.6,0));for(const f of[-1,1])g.push(part(C7(.55,.55,.92,10).rotateZ(Math.PI/2),QC.k,e*1.6,.6,f*2.1),part(C7(.3,.3,.98,8).rotateZ(Math.PI/2),QC.s,e*1.6,.6,f*2.1));
   for(let k=0;k<4;k++)g.push(part(C7(.2,.2,.98,8).rotateZ(Math.PI/2),QC.s,e*1.6,.38,-1.2+k*.8));for(let k=0;k<11;k++)g.push(qBox(1.02,.1,.26,QC.d,e*1.6,1.08,-2.2+k*.44),qBox(1.02,.1,.26,QC.d,e*1.6,.1,-2.2+k*.44))}
@@ -3376,15 +3383,16 @@ function qConveyor(A,B){const g=[],mix=(t,x=0,y=0)=>[lerp(A[0],B[0],t)+x*ux,lerp
  const [x,,z]=A,Y4=Math.PI/4+Math.atan2(ux,uz);g.push(part(new THREE.CylinderGeometry(2.5,.9,2.2,4,1,true).rotateY(Y4),QC.y,x,3.7,z),part(new THREE.CylinderGeometry(2.4,.85,2.15,4,1,true).rotateY(Y4).scale(.96,1,.96),QC.y2,x,3.72,z),part(new THREE.CylinderGeometry(2.62,2.62,.2,4).rotateY(Y4),QC.y2,x,4.7,z),part(new THREE.CylinderGeometry(2.2,2.2,.25,4).rotateY(Y4),QC.r2,x,4.75,z));
  for(const e of[-1,1])for(const f of[-1,1])g.push(beam([x+e*1.7,0,z+f*1.7],[x+e*1.2,3.6,z+f*1.2],.24,QC.d));for(let k=0;k<6;k++)g.push(part(DO(.5),k%2?QC.r1:QC.r2,x+(th(k,9,93)-.5)*2,5,z+(th(k,10,93)-.5)*2));return g}
 function quarryPlant(){const [qx,qz,r]=TR.quarry,m=TR.mir?-1:1,a=[],put=(gs,x,z,yaw=0)=>{const g=merge(gs);g.rotateY(yaw);g.translate(x,0,z);a.push(g)},sol=(x,z,r)=>solids.push({x:qx+x*m,z:qz+z,r});
- put(qConveyor([7,1.5,5],[-5.5,6.6,-3]),0,0);put(qGravel(5.2,4.2,110),-7.2,-4);put(qGravel(3.2,2.2,120),-11.4,-.8);put(qExcavator(),9.5,-7.5,.75);put(qTruck(),-2,-11,1.9);
+ put(qConveyor([7,1.5,5],[-5.5,6.6,-3]),0,0);put(qStones(5.2,4.2,110),-7.2,-4);put(qStones(3.2,2.2,120),-11.4,-.8);put(qExcavator(),9.5,-7.5,.75);put(qTruck(),-2,-11,1.9);
  for(const [x,h,z,t] of[[1,.8,9,.2],[-2.6,.8,9.6,-.1],[-.8,2.4,9.3,.1],[-6,.8,8,.5]])put([qBox(3,1.6,1.9,h>1?0xd08a5c:0xc0744a,0,h,0),qBox(3.04,.06,1.94,0x8a4a30,0,h-.25,0),...[-1,0,1].map(k=>part(C7(.09,.09,1.62,6),0x5a3020,k*.9,h,.95))],x,z,t);
  const o=new THREE.Mesh(merge(a),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}));o.position.set(qx,H(qx,qz)-.05,qz);o.scale.x=m;o.castShadow=o.receiveShadow=true;world.add(o);
+ {const w=gravelMesh([[-7.2,-4,5.2,4.2,110],[-11.4,-.8,3.2,2.2,120]]);w.position.copy(o.position);w.scale.x=m;world.add(w)}
  for(const [x,z,q] of[[7,5,2.3],[3,2.2,1],[-2,-1,1],[-7.2,-4,4.6],[-11.4,-.8,2.6],[9.5,-7.5,2.6],[13,-3.6,1.4],[-2,-11,2.2],[-4.4,-10.2,1.9],[.6,-11.8,1.9],[-.8,9.3,2.7],[-6,8,1.6]])sol(x,z,q);EX.push({x:qx,z:qz,r:r+3})}
 // gravel pile between a mesa and the trail (TR.pile = [metres up the trail, metres across to its middle, radius, height]) with a loader working its foot; the loader
 // stands on the uphill half of the trail, and the AI keeps to the other half
 function gravelPile(pt,L){const [d,u,r,h]=TR.pile,e=roadSide(TR.hill[0],TR.hill[1]),m=mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}),P=(s,o)=>pt(s/L,o*e),c=P(d,u),lo=Math.min(...[...Array(12)].map((_,k)=>H(c.x+Math.cos(k/12*TAU)*r*.9,c.z+Math.sin(k/12*TAU)*r*.9))),q=P(d,5.4),top=H(P(d,u-r).x,P(d,u-r).z)+h,
   add=(g,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;world.add(o);return o};
- add(merge(qGravel(r*(top-lo)/h,top-lo,130)),c.x,lo,c.z);solids.push({x:c.x,z:c.z,r:r*.93});EX.push({x:c.x,z:c.z,r:r+3});
+ {const R=r*(top-lo)/h,w=gravelMesh([[0,0,R,top-lo,130]]);w.position.set(c.x,lo,c.z);world.add(w);add(merge(qStones(R,top-lo,130,5)),c.x,lo,c.z)}solids.push({x:c.x,z:c.z,r:r*.93});EX.push({x:c.x,z:c.z,r:r+3});
  const o=add(merge(qLoader()),q.x,H(q.x,q.z)+.05,q.z),f=P(d,5.4+5),b=P(d,5.4-4);o.rotation.set(-Math.atan2(H(f.x,f.z)-H(b.x,b.z),9),Math.atan2(c.x-q.x,c.z-q.z),0,'YXZ');
  for(const [k,w] of[[-2.2,1.7],[0,1.7],[2.2,1.7]]){const p=P(d,5.4+k);solids.push({x:p.x,z:p.z,r:w});EX.push({x:p.x,z:p.z,r:4})}TR.scB.push({f:d/L,o:e,b:{on:1}})}
 // glacier (TR.glacier): a river of ice coming down from the peaks to a broken blue front; dark moraine along both edges
