@@ -473,7 +473,7 @@ const TRACKS=[
   {k:'bush',n:80,min:11,max:80,cl:20,sp:8,road:[15,32],t:[0xc8d8a8,0xa8b890]},{k:'tuft',n:200,min:9,max:60,cl:34,sp:8,road:[13,26],t:[0xe0d890,0xc8d088]},{k:'flowers',n:70,min:9,max:50,cl:14,sp:6,road:[13,22],t:[0xffffff]},{k:'oak',n:12,min:18,max:60,cl:3,sp:7,road:[24,34],t:[0xe8f0b8,0xd0e0a0]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'rockarch',i:120,s:-1,d:50},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:64,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-200],[140,-190],[220,-90],[170,10],[230,120],[120,210],[-20,170],[-120,220],[-220,120],[-180,-20],[-230,-130],[-120,-210]],
  sq:[['fast',384],['slow',309,-2.8,7],['slow',314,2.8,7],['slow',319,-2.8,7]],   // run to the line and the first ramp; a slalom into the corner
- sc:[58,134],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[240,60],[234,85],[224,109]],gate:140,lock:[76,70],pit:[92,142,8],pile:[107,18.5,11.5,8.5],boost:[172,5.5],hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
+ sc:[58,134],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[240,60],[234,85],[224,109]],gate:140,lock:[76,70],pit:[92,142,8],pile:[113,18.5,11.5,8.5],boost:[172,5.5],hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
 {id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x6f8894,h:130},scatter:[
   {k:'spruce',n:420,min:13,max:44,cl:48,sp:6.5,road:[18,27],t:[0xffffff,0xd0e0d8,0xb8d0c4]},{k:'spruce',n:560,min:28,max:100,cl:64,sp:11,road:[36,66],t:[0xffffff,0xc8dcd4,0xa8c4bc]},{k:'pine',n:70,min:13,max:60,cl:14,sp:9,road:[16,34],t:[0xd8f0d8,0xb8d8b8]},
   {k:'fern',n:240,min:9,max:60,cl:34,sp:9,road:[14,30],z:'moss',t:[0xc0d0a8,0x9cb488]},{k:'bush',n:70,min:10,max:60,cl:18,sp:8,road:[15,30],z:'moss',t:[0xc8d8b0,0xa8c098]},
@@ -3388,8 +3388,24 @@ function qConveyor(A,B){const g=[],mix=(t,x=0,y=0)=>[lerp(A[0],B[0],t)+x*ux,lerp
  // hopper on legs over the tail, motor house beside it
  const [x,,z]=A,Y4=Math.PI/4+Math.atan2(ux,uz);g.push(part(new THREE.CylinderGeometry(2.5,.9,2.2,4,1,true).rotateY(Y4),QC.y,x,3.7,z),part(new THREE.CylinderGeometry(2.4,.85,2.15,4,1,true).rotateY(Y4).scale(.96,1,.96),QC.y2,x,3.72,z),part(new THREE.CylinderGeometry(2.62,2.62,.2,4).rotateY(Y4),QC.y2,x,4.7,z),part(new THREE.CylinderGeometry(2.2,2.2,.25,4).rotateY(Y4),QC.r2,x,4.75,z));
  for(const e of[-1,1])for(const f of[-1,1])g.push(beam([x+e*1.7,0,z+f*1.7],[x+e*1.2,3.6,z+f*1.2],.24,QC.d));for(let k=0;k<6;k++)g.push(part(DO(.5),k%2?QC.r1:QC.r2,x+(th(k,9,93)-.5)*2,5,z+(th(k,10,93)-.5)*2));return g}
+// building skins, near white so vertex colours tint them: ribbed sheet metal with rust runs, and painted boards with grime. SKIN = metres per tile
+const SKIN=2.6,sheetTex=()=>tex('sheet',128,128,(u,v)=>{const r=.5+.5*Math.sin(u*9*TAU),k=168+70*r+10*(th(Math.floor(u*128),Math.floor(v*128),180)-.5),b=clamp((fbm(u,v,5,2,21,4)-.52)*5,0,1)*(.55+.45*fbm(u,v,24,3,5,2)),seam=v<.02?.62:1,c=k*seam;return[lerp(c,150*seam,b),lerp(c*.99,86*seam,b),lerp(c*.97,52*seam,b)]}),
+ boardTex=()=>tex('board',128,128,(u,v)=>{const y=fr(v*8),id=Math.floor(v*8),gap=y<.08?.55:y<.16?.82:1,g=fbm(u,v,6,3,33,4),run=clamp((fbm(u,v,20,2,9,3)-.55)*4,0,1),k=(226+16*th(id,2,181)-34*g-46*run+8*(th(Math.floor(u*128),Math.floor(v*128),182)-.5))*gap*(fr(u*2+id*.5)<.012?.7:1);return[k,k*.97,k*(.92-.08*run)]});
+// textured box and triangle: like part(), with texture coordinates in metres so the skin keeps its scale; skinMerge joins them
+function skinBox(w,h,d,c,x,y,z,rx=0){const g=box(w,h,d).toNonIndexed(),q=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let i=0;i<q.count;i++){const [a,b]=D[i/6|0];q.setXY(i,q.getX(i)*a/SKIN,q.getY(i)*b/SKIN)}if(rx)g.rotateX(rx);return part(g,c,x,y,z)}
+function skinTri(P,c){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P.flat(),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(P.flatMap(q=>[(q[0]+q[2])/SKIN,q[1]/SKIN]),2));g.computeVertexNormals();return part(g,c)}
+function skinMerge(L){const g=merge(L),u=[];for(const q of L)for(const v of q.attributes.uv.array)u.push(v);g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));return g}
+// open-fronted warehouse, front along +z: WH = width, depth, height to the eaves and to the ridge. Painted frame, then its sheet-metal skin
+const WH={w:13,d:9.4,h:5.6,top:7.8};
+function qShed(){const {w,d,h,top}=WH,g=[qBox(w+.8,.3,d+1,0x9a948a,0,.08,0)],X=[-w/2,-w/6,w/6,w/2];for(const x of X){for(const z of[-d/2+.15,d/2-.15])g.push(qBox(.3,h,.3,QC.d,x,h/2,z),qBox(.6,.3,.6,0x8a8478,x,.35,z));
+  for(const e of[-1,1]){g.push(beam([x,h,e*d/2],[x,top-.2,0],.24,QC.d),beam([x,h,e*d/4],[x,(h+top)/2-.1,e*d/4],.14,QC.d),beam([x,h,e*d/4],[x,top-.2,0],.14,QC.d))}g.push(beam([x,h,-d/2],[x,h,d/2],.22,QC.d))}
+ g.push(qBox(w+.3,.36,.26,QC.y,0,h+.05,d/2),qBox(w+.3,.2,.2,QC.d,0,h,-d/2));for(const e of[-1,1])for(const y of[.5,1.1,1.7])g.push(qBox(.34,.3,.34,y==1.1?QC.k:QC.y,e*w/2,y+.3,d/2-.15));
+ for(const x of[-w/3,0,w/3])g.push(qBox(.9,.16,.4,QC.d,x,h-.25,d/2-.7),qBox(.8,.06,.32,QC.l,x,h-.36,d/2-.7));return g}
+function qShedSkin(){const {w,d,h,top}=WH,a=Math.atan2(top-h,d/2),l=Math.hypot(top-h,d/2)+.7,c=0xb4b8b4,g=[skinBox(w,h-.3,.12,c,0,h/2+.2,-d/2)];for(const e of[-1,1]){g.push(skinBox(.12,h-.3,d,c,e*w/2,h/2+.2,0),skinTri([[e*w/2,h,-d/2],[e*w/2,h,d/2],[e*w/2,top,0]],c));
+  g.push(skinBox(w+1,.12,l,0xc87858,0,(h+top)/2+.06-.12,e*(d/4+.2),e*a))}g.push(skinBox(w+1,.16,.7,0xa05c40,0,top+.08,0));return g}
 // site cabin, lighting mast, fuel tank on its stand, traffic cone
-function qCabin(){const g=[qBox(2.6,2.5,6,0xd8d4c8,0,1.75,0),qBox(2.8,.2,6.2,QC.d,0,3.1,0),qBox(2.7,.3,6.1,0x3a6a8a,0,.65,0),qBox(.08,1.9,.95,QC.d,1.32,1.6,1.7),qBox(.1,.2,.2,QC.y,1.38,1.6,1.4),qBox(.7,.25,1.3,QC.s,1.8,.25,1.7),qBox(.7,.9,1,0xb8bcc0,-1.6,2.2,-1.6)];
+const qCabinSkin=()=>[[skinBox(2.6,2.5,6,0xf0ead8,0,1.75,0)],[skinBox(3,.16,6.4,0x9aa4ac,0,3.12,0)]];   // boards, then the sheet roof
+function qCabin(){const g=[...[-1.3,1.3].flatMap(x=>[-3,3].map(z=>qBox(.14,2.5,.14,0x3a6a8a,x,1.75,z))),qBox(2.9,.12,6.3,QC.d,0,3.01,0),part(C7(.12,.12,.9,8),QC.s,-.6,3.6,1.6),qBox(2.7,.3,6.1,0x3a6a8a,0,.65,0),qBox(.08,1.9,.95,QC.d,1.32,1.6,1.7),qBox(.1,.2,.2,QC.y,1.38,1.6,1.4),qBox(.7,.25,1.3,QC.s,1.8,.25,1.7),qBox(.7,.9,1,0xb8bcc0,-1.6,2.2,-1.6)];
  for(const z of[-1.9,-.2])g.push(qBox(.08,.9,1.2,QC.g,1.32,2,z),qBox(.1,.1,1.4,0xf0ece0,1.34,2.5,z),qBox(.1,.1,1.4,0xf0ece0,1.34,1.5,z));g.push(qBox(1.2,.9,.08,QC.g,0,2,3.02));for(const x of[-1,1])for(const z of[-2.4,2.4])g.push(qBox(.4,.5,.4,0x8a8478,x,.25,z));return g}
 function qMast(){const g=[qBox(2,.3,2,QC.d,0,.25,0),part(C7(.14,.2,8.6,8),QC.y,0,4.5,0),qBox(2.4,.14,.14,QC.d,0,8.6,0)];for(const e of[-1,1])g.push(beam([e*1.3,.15,1.3],[0,1.6,0],.12,QC.d),beam([e*1.3,.15,-1.3],[0,1.6,0],.12,QC.d));for(const x of[-.95,-.32,.32,.95])g.push(qBox(.5,.45,.25,QC.d,x,8.95,0,.35),qBox(.42,.36,.06,QC.l,x,8.9,.15,.35));return g}
 function qTank(){const g=[part(C7(1,1,3.6,14).rotateX(Math.PI/2),0xc03a28,0,2.1,0),qBox(.5,.05,1.6,0xf0ece0,0,3.1,0),part(C7(.2,.2,.25,8),QC.d,0,3.2,1.2),part(C7(.08,.08,1.6,6),QC.k,.95,1.1,1.5)];for(const z of[-1.2,1.2]){g.push(part(C7(1.03,1.03,.12,14).rotateX(Math.PI/2),QC.d,0,2.1,z));for(const x of[-.8,.8])g.push(qBox(.16,1.6,.16,QC.d,x,.8,z))}return g}
@@ -3397,11 +3413,11 @@ const qCone=()=>[part(CO(.26,.8,8),0xe8641c,0,.46,0),part(C7(.15,.19,.16,8),0xf4
 const qBlock=(c=0xc0744a)=>[qBox(3,1.6,1.9,c,0,.8,0),qBox(3.04,.06,1.94,0x8a4a30,0,.55,0),...[-1,0,1].map(k=>part(C7(.09,.09,1.62,6),0x5a3020,k*.9,.8,.95))];
 // quarry on the shortcut (TR.pit): a horseshoe of benches cut into the foot of the mesa, and the works on the floor below them, either side of the trail: an excavator
 // at the face, a hopper and conveyor feeding the gravel pile (TR.pile), a haul truck, cut stone, a cabin, a fuel tank and lights
-// PIT.bench, step, n = height and depth of a bench and how many; line = foot of the pit wall, [metres up the trail, metres across]
-const PIT={bench:3.7,step:3.4,n:3,line:[[97,28],[101,30.5],[108,31.5],[118,30],[130,27.5],[141,23],[149,16],[153,8.6]]};
-function quarryYard(pt,L){const [s0,s1]=TR.pit,e=roadSide(TR.hill[0],TR.hill[1]),mm=TR.mir?-1:1,P=(d,u)=>pt(d/L,u*e),c=P((s0+s1)/2,0),a=[],y0=H(c.x,c.z),
+// PIT.shed = the warehouse, [metres up the trail, metres across]; bench, step, n = height and depth of a bench and how many; line = foot of the pit wall, [metres up the trail, metres across]
+const PIT={shed:[93.5,14.2],bench:3.7,step:3.4,n:3,line:[[97,28],[101,30.5],[108,31.5],[118,30],[130,27.5],[141,23],[149,16],[153,8.6]]};
+function quarryYard(pt,L){const [s0,s1]=TR.pit,e=roadSide(TR.hill[0],TR.hill[1]),mm=TR.mir?-1:1,P=(d,u)=>pt(d/L,u*e),c=P((s0+s1)/2,0),a=[],skins=[[],[]],y0=H(c.x,c.z),   // skins = boards, sheet metal
   // place a machine d metres up the trail and u across, facing turn radians to the right of straight on; circles = its solid parts [ahead, across, radius]
-  put=(gs,d,u,turn=0,circles=[],dy=0)=>{const q=P(d,u),g=merge(gs),yaw=Math.atan2(q.tx,q.tz)-turn*e,sn=Math.sin(yaw),cs=Math.cos(yaw);g.rotateY(yaw);g.translate(q.x-c.x,H(q.x,q.z)-y0+dy-.04,q.z-c.z);a.push(g);
+  put=(gs,d,u,turn=0,circles=[],dy=0,skin=null)=>{const q=P(d,u),yaw=Math.atan2(q.tx,q.tz)-turn*e,sn=Math.sin(yaw),cs=Math.cos(yaw),set=(g,L)=>{g.rotateY(yaw);g.translate(q.x-c.x,H(q.x,q.z)-y0+dy-.04,q.z-c.z);L.push(g)};set(merge(gs),a);skin?.forEach((L,i)=>L.length&&set(skinMerge(L),skins[i]));
    for(const [f,x,r] of circles)solids.push({x:q.x+sn*f+cs*x,z:q.z+cs*f-sn*x,r})},R=Math.PI/2;
  // pit wall: benches stepping up and away from the floor, plain at the back, sinking to nothing at both ends
  {const W=new THREE.CatmullRomCurve3(PIT.line.map(([d,u])=>{const q=P(d,u);return new THREE.Vector3(q.x,0,q.z)}),false,'centripetal'),n=Math.round(W.getLength()/2.8),Q=[],F=[];
@@ -3412,15 +3428,20 @@ function quarryYard(pt,L){const [s0,s1]=TR.pit,e=roadSide(TR.hill[0],TR.hill[1])
   for(let i=0;i<n;i++)for(const f of[0,.5])solids.push({x:lerp(F[i][0],F[i+1][0],f),z:lerp(F[i][1],F[i+1][1],f),r:1.6});
   for(let i=0;i<=n;i+=2){const q=W.getPointAt(i/n),t=W.getTangentAt(i/n);for(const o of[3,10])EX.push({x:q.x+t.z*e*o,z:q.z-t.x*e*o,r:6})}}
  // works
- put(qExcavator(),134,15.5,-R,[[0,0,2.5],[5.5,-.4,1.3]]);
- {const T=P(123,13.5),B=P(107,17),g=qConveyor([T.x-c.x,1.5,T.z-c.z],[B.x-c.x,TR.pile[3]+1.6,B.z-c.z]),m=merge(g);m.translate(0,H(T.x,T.z)-y0,0);a.push(m);solids.push({x:T.x,z:T.z,r:2.3});for(const f of[.3,.55])solids.push({x:lerp(T.x,B.x,f),z:lerp(T.z,B.z,f),r:1})}
- put(qTruck(),112,-9.5,.06,[[2.6,0,2.1],[0,0,2.1],[-2.6,0,2.1]]);
- for(const [d,u,t,y,k] of[[128,-9,.1,0,0],[131.4,-9.4,-.05,0,0],[129.6,-9.2,.2,1.6,1],[134.8,-8.6,.4,0,1],[143.5,12,.9,0,0]])put(qBlock(k?0xd08a5c:0xc0744a),d,u,R+t,y?[]:[[0,0,1.8]],y);
- put(qCabin(),95,-10.5,(e>0?0:Math.PI)+.1,[[-1.9,0,1.7],[0,0,1.7],[1.9,0,1.7]]);put(qTank(),103,-11,.1,[[-.9,0,1.2],[.9,0,1.2]]);
- put(qMast(),90.5,9.5,-2.4,[[0,0,.9]]);put(qMast(),140,-9,2.6,[[0,0,.9]]);
- for(const [d,u] of[[99,4.6],[100.6,3.4],[102.2,2.2],[114,2.4],[116,3.6],[118,4.8]])put(qCone(),d,u);
+ put(qExcavator(),139,14,-R,[[0,0,2.5],[5.5,-.4,1.3]]);
+ {const T=P(129,13.5),B=P(113,17),g=qConveyor([T.x-c.x,1.5,T.z-c.z],[B.x-c.x,TR.pile[3]+1.6,B.z-c.z]),m=merge(g);m.translate(0,H(T.x,T.z)-y0,0);a.push(m);solids.push({x:T.x,z:T.z,r:2.3});for(const f of[.3,.55])solids.push({x:lerp(T.x,B.x,f),z:lerp(T.z,B.z,f),r:1})}
+ put(qTruck(),114,-9.5,.06,[[2.6,0,2.1],[0,0,2.1],[-2.6,0,2.1]]);
+ for(const [d,u,t,y,k] of[[128,-9,.1,0,0],[131.4,-9.4,-.05,0,0],[129.6,-9.2,.2,1.6,1],[134.8,-8.6,.4,0,1],[147,9.8,.9,0,0]])put(qBlock(k?0xd08a5c:0xc0744a),d,u,R+t,y?[]:[[0,0,1.8]],y);
+ put(qCabin(),95,-10.5,(e>0?0:Math.PI)+.1,[[-1.9,0,1.7],[0,0,1.7],[1.9,0,1.7]],0,qCabinSkin());
+ // warehouse across from the cabin, open towards the trail, gravel heaped inside
+ {const {w,d}=WH,S=[];for(let x=-w/2;x<=w/2+.1;x+=w/9)S.push([-d/2,x,.8]);for(const g of[-1,1])for(let z=-d/2+1.3;z<=d/2;z+=1.3)S.push([z,g*w/2,.7]);S.push([-1.1,0,3],[d/2-.2,-w/6,.4],[d/2-.2,w/6,.4]);put(qShed(),PIT.shed[0],PIT.shed[1],R,S,0,[[],qShedSkin()]);
+  const q=P(PIT.shed[0],PIT.shed[1]+1.1),m=gravelMesh([[0,0,3.5,2.5,190],[2.6,.5,2.1,1.3,196]]),st=merge(qStones(3.6,2.4,190,4));m.position.set(q.x,H(q.x,q.z)+.15,q.z);m.rotation.y=Math.atan2(q.tx,q.tz);world.add(m);st.translate(q.x-c.x,H(q.x,q.z)-y0+.15,q.z-c.z);a.push(st)}
+ put(qTank(),103,-11,.1,[[-.9,0,1.2],[.9,0,1.2]]);
+ put(qMast(),84.5,7.4,-2.4,[[0,0,.9]]);put(qMast(),140,-9,2.6,[[0,0,.9]]);
+ for(const [d,u] of[[105,4.6],[106.6,3.4],[108.2,2.2],[120,2.4],[122,3.6],[124,4.8]])put(qCone(),d,u);
  {const g=[];for(let k=0;k<46;k++){const q=P(lerp(s0-2,s1+3,th(k,1,171)),(th(k,2,171)<.62?1:-1)*(5+16*th(k,3,171)**1.4)),r=.12+.4*th(k,4,171)**2;g.push(part(DO(r),k%3?QC.r1:QC.r2,q.x-c.x,H(q.x,q.z)-y0+r*.4,q.z-c.z))}a.push(merge(g))}
  const o=new THREE.Mesh(merge(a),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}));o.position.set(c.x,y0,c.z);o.castShadow=o.receiveShadow=true;world.add(o);
+ skins.forEach((L,i)=>{const o=new THREE.Mesh(skinMerge(L),mL(0xffffff,{map:i?sheetTex():boardTex(),vertexColors:true,side:THREE.DoubleSide,roughness:i?.6:.9}));o.position.set(c.x,y0,c.z);o.castShadow=o.receiveShadow=true;world.add(o)});
  for(let d=s0-6;d<=s1+6;d+=7)for(let u=-13;u<=33;u+=7.5){const q=P(d,u);EX.push({x:q.x,z:q.z,r:6})}}
 // gravel pile (TR.pile = [metres up the trail, metres across to its middle, radius, height]) with a loader working its foot; the loader
 // stands on the uphill half of the trail, and the AI keeps to the other half
