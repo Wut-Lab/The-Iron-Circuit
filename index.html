@@ -3296,7 +3296,7 @@ function aniStep(dt){const A=TR.env.animals;if(!A||!G||G.t<2||G.tut)return;const
 /* ---------- ammo: finite rounds per race (st.am), a slow trickle refill, and crates on the track. Off in the tutorial and free roam ----------
    n / nOval = crates per lap, o = metres off the centre line, give = share of max ammo a crate restores, cd = crate respawn (s),
    trk = seconds for the trickle to refill an empty tank, lo = HUD low warning, seek = AI detours for a crate below this share */
-const AMO={n:4,nOval:2,o:3,r:2.8,give:.4,cd:20,trk:200,lo:.25,seek:.3};let AMG=null;
+const AMO={n:4,nOval:2,o:3,r:2.8,give:.4,cd:20,trk:300,lo:.25,seek:.3};let AMG=null;
 const amoOn=()=>!G.tut&&!G.fr;
 const amoGeo=()=>AMG??={box:new THREE.BoxGeometry(1.5,.9,1),band:new THREE.BoxGeometry(1.54,.22,1.04),bm:mL(0x56622e,{emissive:0x1a2008}),yb:mL(0xf2c230,{emissive:0x6a5000})};
 function stepAmmo(dt){const on=amoOn();
