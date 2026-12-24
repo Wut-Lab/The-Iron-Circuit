@@ -457,7 +457,7 @@ function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(ap
 const tkIdx=id=>Math.max(0,TANKS.findIndex(t=>t.id==id));
 if(!S.lo){S.lo={};for(const t of TANKS)S.lo[t.id]={p:S.paint||LOD.p,d:S.decal||LOD.d}}delete S.paint;delete S.decal;S.own=S.own||[];for(const id in S.lo)normEq(S.lo[id]);
 if(!S.lastTank||!S.tanks.includes(S.lastTank))S.lastTank=S.tanks[0];save();
-const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},lake:{g:.3,s:1,c:0xbfe4f5},log:{g:.55,s:.66,c:0x587238},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},coal:{g:.55,s:.72,c:0x1b1b1f},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236},drift:{g:.45,s:.5,c:0xf4f8fc}};
+const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},haul:{g:.8,s:1,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},lake:{g:.3,s:1,c:0xbfe4f5},log:{g:.55,s:.66,c:0x587238},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},coal:{g:.55,s:.72,c:0x1b1b1f},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236},drift:{g:.45,s:.5,c:0xf4f8fc}};
 const HSC={},HSURF=k=>HSC[k]??={g:SURF[k].g<.3?.5:.85,s:k=='log'?.72:Math.max(.95,SURF[k].s)};
 const TRACKS=[
 // bank = max banking slope in the turns; wall = concrete wall offset from the centreline (both sides, impassable)
@@ -473,7 +473,7 @@ const TRACKS=[
   {k:'bush',n:80,min:11,max:80,cl:20,sp:8,road:[15,32],t:[0xc8d8a8,0xa8b890]},{k:'tuft',n:200,min:9,max:60,cl:34,sp:8,road:[13,26],t:[0xe0d890,0xc8d088]},{k:'flowers',n:70,min:9,max:50,cl:14,sp:6,road:[13,22],t:[0xffffff]},{k:'oak',n:12,min:18,max:60,cl:3,sp:7,road:[24,34],t:[0xe8f0b8,0xd0e0a0]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'rockarch',i:120,s:-1,d:50},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:64,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-200],[140,-190],[220,-90],[170,10],[230,120],[120,210],[-20,170],[-120,220],[-220,120],[-180,-20],[-230,-130],[-120,-210]],
  sq:[['fast',384],['slow',309,-2.8,7],['slow',314,2.8,7],['slow',319,-2.8,7]],   // run to the line and the first ramp; a slalom into the corner
- sc:[58,134],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[240,60],[234,85],[224,109]],gate:140,lock:[76,70],pit:[92,142,8],pile:[113,18.5,11.5,8.5],boost:[172,5.5],hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
+ sc:[58,134],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[240,60],[234,85],[224,109]],gate:140,lock:[76,70],pit:[92,142,8],pile:[113,18.5,11.5,8.5],boost:[160,5.5],hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
 {id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x6f8894,h:130},scatter:[
   {k:'spruce',n:420,min:13,max:44,cl:48,sp:6.5,road:[18,27],t:[0xffffff,0xd0e0d8,0xb8d0c4]},{k:'spruce',n:560,min:28,max:100,cl:64,sp:11,road:[36,66],t:[0xffffff,0xc8dcd4,0xa8c4bc]},{k:'pine',n:70,min:13,max:60,cl:14,sp:9,road:[16,34],t:[0xd8f0d8,0xb8d8b8]},
   {k:'fern',n:240,min:9,max:60,cl:34,sp:9,road:[14,30],z:'moss',t:[0xc0d0a8,0x9cb488]},{k:'bush',n:70,min:10,max:60,cl:18,sp:8,road:[15,30],z:'moss',t:[0xc8d8b0,0xa8c098]},
@@ -1083,7 +1083,7 @@ function redAt(x,z){const X=TR.mir?-x:x,n=.56+.34*Math.sin(X*.031+1.6*Math.sin(z
 // at its rim. The trail (TR.trail, the shortcut) climbs onto the hill and runs along its crest to the cliff edge: level for bed metres either side of its
 // middle, up to top = the share at the edge; start = metres of trail before the climb. On the way it crosses the quarry floor (TR.pit = [from, to metres up the trail,
 // height of the floor]), then ramps up to lip of the top height by crest metres from the edge. shelf = metres over which the ground falls from the trail to the cliff top, back = fall on the other side, over run metres
-const HILL={verge:2.4,face:3.6,rim:.36,fade:42,bed:7,top:.54,start:44,lip:.9,crest:28,floor:32,out:15,shelf:20,back:.2,run:44};
+const HILL={verge:2.4,face:3.6,rim:.36,fade:42,bed:7,top:.48,start:44,lip:.9,crest:28,floor:32,out:15,shelf:20,back:.2,run:44};
 // share of the hill's height the trail has reached s metres up it; pitSpan = 1 along the quarry floor, easing to 0 over HILL.out metres past its ends
 const pitSpan=s=>{const [a,b]=TR.pit;return ease01((s-a+HILL.out)/HILL.out)*ease01((b+HILL.out-s)/HILL.out)};
 function trailRise(s){const [a,b,y]=TR.pit,L=TR.scF.L,f=y/TR.hill[3],c=L-HILL.crest,m=HILL.top*HILL.lip;return s<b?f*ease01((s-HILL.start)/(a-HILL.start)):s<c?lerp(f,m,ease01((s-b)/(c-b))):lerp(m,HILL.top,clamp((s-c)/HILL.crest,0,1))}
@@ -1150,7 +1150,7 @@ function inPatch(p,x,z,m=0){if(p.t=='burnt')return 0;const dx=x-p.x,dz=z-p.z,d2=
 function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
  if(TR.gz&&d<RW&&TR.gz[idxAt(x,z)])return'wood';
  if(TR.sea!=null){const h=H(x,z);if(h<TR.seaL-.05)return'water';if(h<TR.seaL+.6)s='wetsand'}
- if(TR.scS){if(scD(x,z)<cutW())s=TR.cut?TR.cut.road:'dirt'}
+ if(TR.scS){if(scD(x,z)<cutW())s=TR.cut?TR.cut.road:TR.trail?'haul':'dirt'}   // haul = dirt packed hard by the quarry trucks
  if(TR.tk&&trunkAt(x,z)?.h>.3)return'log';
  if(TR.lake&&lakeE(x,z)<1)s='lake';
  for(const p of TR.pt)if(inPatch(p,x,z))s=p.t;
@@ -2418,7 +2418,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  const cpn=Math.floor(bi/50);if(cpn==(t.cp+1)%8){t.cp=cpn;if(cpn==0)lapDone(t);else if(CPI.includes(cpn))cpHit(t,cpn)}
  t.score=t.lap*N+bi+(t.cp==7&&bi<50?N:0)-(t.cp==0&&bi>350?N:0);
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
-const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,lake:0xffffff,log:0x6a5a40,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,grass:0x7a8a50,oil:0x333333,coal:0x232326,wetsand:0xa89070,wood:0x9b7a52})[s];
+const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,lake:0xffffff,log:0x6a5a40,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,haul:0x9b7a52,grass:0x7a8a50,oil:0x333333,coal:0x232326,wetsand:0xa89070,wood:0x9b7a52})[s];
 function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.lap==2&&!G.ev)evStart(t);if(t.lap==2&&!G.bty&&btyOn(G.cfg))G.bty={t:null,v:0,held:0,wait:0,hide:0,m:null};if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
   if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.key];if(!b||lt<b.t){S.best[TR.key]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
