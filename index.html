@@ -473,7 +473,7 @@ const TRACKS=[
   {k:'bush',n:80,min:11,max:80,cl:20,sp:8,road:[15,32],t:[0xc8d8a8,0xa8b890]},{k:'tuft',n:200,min:9,max:60,cl:34,sp:8,road:[13,26],t:[0xe0d890,0xc8d088]},{k:'flowers',n:70,min:9,max:50,cl:14,sp:6,road:[13,22],t:[0xffffff]},{k:'oak',n:12,min:18,max:60,cl:3,sp:7,road:[24,34],t:[0xe8f0b8,0xd0e0a0]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'rockarch',i:120,s:-1,d:50},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:64,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-200],[140,-190],[220,-90],[170,10],[230,120],[120,210],[-20,170],[-120,220],[-220,120],[-180,-20],[-230,-130],[-120,-210]],
  sq:[['fast',384],['slow',309,-2.8,7],['slow',314,2.8,7],['slow',319,-2.8,7]],   // run to the line and the first ramp; a slalom into the corner
- sc:[58,128],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[237,62],[233,88],[231,115]],gate:140,hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
+ sc:[58,128],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[237,62],[233,88],[231,115]],gate:140,lock:[76,70],hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
 {id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x6f8894,h:130},scatter:[
   {k:'spruce',n:420,min:13,max:44,cl:48,sp:6.5,road:[18,27],t:[0xffffff,0xd0e0d8,0xb8d0c4]},{k:'spruce',n:560,min:28,max:100,cl:64,sp:11,road:[36,66],t:[0xffffff,0xc8dcd4,0xa8c4bc]},{k:'pine',n:70,min:13,max:60,cl:14,sp:9,road:[16,34],t:[0xd8f0d8,0xb8d8b8]},
   {k:'fern',n:240,min:9,max:60,cl:34,sp:9,road:[14,30],z:'moss',t:[0xc0d0a8,0x9cb488]},{k:'bush',n:70,min:10,max:60,cl:18,sp:8,road:[15,30],z:'moss',t:[0xc8d8b0,0xa8c098]},
@@ -1721,7 +1721,7 @@ function easeBank(a,b,k){const E=12,W=8;for(let i=a-E;i<=b+E;i++)TR.bk[(i+N)%N]*
  for(let n=0;n<3;n++){const q=TR.bk.slice();for(let i=0;i<N;i++){let t=0;for(let j=-W;j<=W;j++)t+=q[(i+j+N)%N];TR.bk[i]=t/(2*W+1)}}}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.tk=TR.cg=null;TR.pt=[];solids=[];obst=[];pickups=[];ammoC=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;LED=null;BORE=null;RUNA=null;HARB=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.tk=TR.cg=null;TR.pt=[];solids=[];obst=[];pickups=[];ammoC=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;LED=null;BORE=null;RUNA=null;HARB=null;GATE=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1788,6 +1788,7 @@ function buildWorld(ti,mir){const rnd=srn;
   if(TR.cut){const [f,o,w]=TR.cut.sq,q=pt(f,o);TR.cut.at={k:'slow',x:q.x,z:q.z,c:q.tz,s:q.tx,w};TR.scB.push({f,o,b:{on:1}})}   // the AI steers round the slow square as it does round a barrel
   else if(!TR.mine&&!TR.trail)TR.pt.push({...pt(.55,0),r:TR.mud??4,t:'mud'});
   if(TR.trail)trailTracks(pt,L);
+  if(TR.lock)trailGate(at,pt,L);
   if(TR.trunk){const K=fallenTrunk(pt,L),C=cragWall(pt,L);trailRuts(pt,L);rock=[K,C]}}   // a mine tunnel is dry
  for(const p of TR.pt)mkPatch(p);
  if(rock)[TR.tk,TR.cg]=rock;
@@ -2192,7 +2193,7 @@ function fitCam(c){const sp=G&&G.hum.length>1,a=innerWidth/(sp?2:1)/innerHeight;
 function startRace(cfg){
  if(G)for(const t of G.tanks)scene.remove(t.g);for(const s of shells){s.on=0;s.m.visible=false}for(const p of P)p.l=0;mkA.fill(99);
  if(G?.ghost)scene.remove(G.ghost);G?.ret?.forEach(m=>scene.remove(m));if(G?.fr)scene.remove(G.fr.g);
- buildWorld(cfg.track,cfg.mir);BARS=[];if(cfg.dly?.tw=='barrels')dlyBarrels();
+ buildWorld(cfg.track,cfg.mir);if(GATE&&cfg.mode=='free')gateOpen();BARS=[];if(cfg.dly?.tw=='barrels')dlyBarrels();
  const tanks=[],hum=[];
  cfg.p.forEach((ci,k)=>{const l0=LO(TANKS[ci].id),lo=k?{...l0,p:'#3f8fd2',d:'band',dm:0,dc:null}:l0,t=newTank(ci,{col:lo.p,decal:lo.d,lo,name:k?'Player 2':'Player 1',pi:k,up:true});tanks.push(t);hum.push(t)});
  const nai=['trial','free','tut'].includes(cfg.mode)?0:cfg.ai,used=new Set();
@@ -2307,7 +2308,7 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(TR.mine&&!a.inSc)while(look>4){const q=SM[(t.idx+look)%N];if(distAt((t.x+q.x)/2,(t.z+q.z)/2)<RW-1)break;look--}
  const ti=(t.idx+look)%N,s=SM[ti];let off=(a.lane+Math.sin(G.t*a.wf+a.ph)*a.d.er)*(TR.gz&&[0,4,8,12].some(k=>TR.gz[(t.idx+k)%N])?0:1);
  const dj=aiDodge(t,off,look),sj=SM[dj.i??ti];off=dj.o;let tx=sj.x+sj.nx*off,tz=sj.z+sj.nz*off;if(WND.f){const k=WND.f*(t.st.wind||1)*1.2;tx-=WND.x*k;tz-=WND.z*k}
- if(TR.sc&&a.useSc&&!t.fin){const [sa,sb]=TR.sc,r=(t.idx-sa+N)%N;if(r>N-12||r<3)a.inSc=1;if(a.inSc){// follow the strip: aim 14 m ahead of our spot along it, then on past the exit along the road
+ if(TR.sc&&a.useSc&&!t.fin&&!(GATE&&GATE.on<2)){const [sa,sb]=TR.sc,r=(t.idx-sa+N)%N;if(r>N-12||r<3)a.inSc=1;if(a.inSc){// follow the strip: aim 14 m ahead of our spot along it, then on past the exit along the road
   const e=TR.scS[1],{L,pt,loc}=TR.scF,k=Math.max(6,loc(t.x,t.z).s+14),d=Math.hypot(e.x-t.x,e.z-t.z);
   let lo=0;for(const q of TR.scB||[])if(q.b.on){const g=q.f*L-(k-14);if(g>-2&&g<24)lo=q.o>0?-SCB-.4:SCB+.4}
   if(k<L)({x:tx,z:tz}=pt(k/L,lo));else if(TR.trail)({x:tx,z:tz}=SM[sb]);   // off the cliff edge: straight for the landing spot
@@ -2539,7 +2540,7 @@ function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
- ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(SKYP)plumeStep();if(ARCH)archGlow();if(CHIP)chipGlow();if(LED)ledBlink();if(RUNA)runStep(dt);if(HARB)harborStep(dt);
+ ambStep(dt);aniStep(dt);if(SQS)squareGlow();if(TR.fb?.tg)toriiGlow(dt);if(TRAIN)trainStep(dt);if(COAL)coalStep(dt);if(SKYP)plumeStep();if(ARCH)archGlow();if(CHIP)chipGlow();if(LED)ledBlink();if(RUNA)runStep(dt);if(HARB)harborStep(dt);if(GATE)gateStep(dt);
  stepBoxes(dt);stepAmmo(dt);stepBettys(dt);stepAnvils(dt);stepCrates(dt);stepBolts(dt);cpStep(dt);stepHooks(dt);
  G.mines=G.mines.filter(m=>{m.arm-=dt;m.age=(m.age||0)+dt;if(m.dead||m.age>60){world.remove(m.m);return false}return true});
  G.smokes=G.smokes.filter(s=>{s.t-=dt;if(Math.random()<.6)emit(s.x+rnd(-s.r,s.r)*.6,H(s.x,s.z)+1,s.z+rnd(-s.r,s.r)*.6,1,{c:0xbbbbbb,v:.6,up:1.5,l:3,s:7,gr:1,a:.6});return s.t>0});
@@ -3278,6 +3279,50 @@ function redRock(at){const m=mL(0xffffff,{vertexColors:true,side:THREE.DoubleSid
  // natural arch over the road
  {const s=SM[TR.arch],o=add(rockArch(16.5,17));o.position.set(s.x,H(s.x,s.z),s.z);o.rotation.y=s.a;for(const e of[-1,1]){const p=at(TR.arch,e*16.5);solids.push({x:p.x,z:p.z,r:5});EX.push({x:p.x,z:p.z,r:8})}}
  world.add(inst(merge([part(IC(1),0x6f8a42,0,.6),part(IC(.75),0x5f7a38,.8,.45,.3),part(IC(.65),0x82984e,-.6,.4,-.4)]),mL(0xffffff,{vertexColors:true}),top))}
+// locked trail (TR.lock = [metres up the trail to the gate, road sample where the boulder ends up]): a steel gate across the trail that nothing a tank
+// does can open, a boulder plugging the gap to the cliff and a line of rocks from the gate to the nearest mesa. The track event sets the boulder
+// rolling (gateGo): it flattens the gate, runs down the trail and stops on the far half of the main road. Free roam starts with it open (gateOpen).
+// GK.hw = gate half-width, r = boulder radius, acc / dec / v = its pace, lane = where it stops, metres from the middle of the road, dmg = to a tank in its way
+const GK={hw:4.9,h:4.4,r:3.8,acc:7,dec:8,v:15,lane:3.8,dmg:35,fall:.7};let GATE=null; // {on: 0 shut, 1 rolling, 2 open, ...}
+const gateSign=()=>cvTex('gsign',512,96,(c,W,h)=>{c.fillStyle='#b3261c';c.fillRect(0,0,W,h);c.strokeStyle='#f4ece0';c.lineWidth=8;c.strokeRect(8,8,W-16,h-16);c.fillStyle='#f4ece0';c.font='bold 58px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('TRAIL CLOSED',W/2,h/2+3)});
+function trailGate(at,pt,L){const [s0,ib]=TR.lock,e=roadSide(TR.hill[0],TR.hill[1]),P=(d,u)=>{const q=pt(d/L,u*e);return new THREE.Vector3(q.x,0,q.z)},c=pt(s0/L,0),yaw=Math.atan2(c.tx,c.tz),vm=mL(0xffffff,{vertexColors:true}),st=0x5c6066,dkc=0x3c4046,B=[],sol=[],X=GK.hw,
+  // a part of the gate: geometry about its own middle, where it stands (x across the gate towards the hill, y up) and where it ends up lying (metres up the trail, metres across, turn)
+  piece=(geo,x,y,[d,u,r,lie,lift])=>{const g=new THREE.Group(),m=new THREE.Mesh(geo,vm),q=P(s0,x),w=P(d,u);m.castShadow=m.receiveShadow=true;g.add(m);world.add(g);g.position.set(q.x,H(c.x,c.z)+y,q.z);g.rotation.y=yaw;const p1=new THREE.Vector3(w.x,H(w.x,w.z)+lift,w.z);
+   B.push({g,p0:g.position.clone(),q0:g.quaternion.clone(),p1,q1:new THREE.Quaternion().setFromEuler(new THREE.Euler(lie[0],yaw+r,lie[1],'YXZ'))});return g},
+  leaf=()=>{const a=[],w=X-.75,h=GK.h;for(const y of[-h/2+.2,0,h/2-.2])a.push(part(box(w,.36,.3),st,0,y));for(let k=0;k<=6;k++)a.push(part(box(.2,h,.2),k%6?dkc:st,-w/2+.1+(w-.2)*k/6,0));a.push(beam([-w/2,-h/2+.3,.12],[w/2,h/2-.3,.12],.26,0xb3261c),beam([-w/2,h/2-.3,.12],[w/2,-h/2+.3,.12],.26,0xb3261c));return merge(a)},
+  post=()=>merge([part(box(1.1,6.4,1.1),st,0,0),part(box(1.35,.5,1.35),dkc,0,3.1),part(box(1.5,.9,1.5),0x8a4a30,0,-2.9),...[-1,.6].map(y=>part(box(1.16,.5,1.16),0xe0a828,0,y))]);
+ piece(leaf(),X/2,GK.h/2+.3,[s0-8,X+4.5,.5,[Math.PI/2,0],.35]);piece(leaf(),-X/2,GK.h/2+.3,[s0-9.5,-X-1.6,-.4,[Math.PI/2,0],.3]);piece(post(),-X,3.2,[s0-3,-X-3,.9,[0,Math.PI/2],.6]);
+ {const g=piece(merge([part(box(X*2+1.2,.5,.6),dkc,0,.75),part(box(7.6,1.5,.24),dkc,0,-.1)]),0,5.7,[s0-14,X+3.8,1.1,[Math.PI/2-.1,0],.45]),m=new THREE.Mesh(new THREE.PlaneGeometry(7.4,1.3),new THREE.MeshStandardMaterial({map:gateSign(),roughness:.7}));m.rotation.y=Math.PI;m.position.set(0,-.1,-.14);g.add(m)}
+ {const m=new THREE.Mesh(post(),vm),q=P(s0,X);m.position.set(q.x,H(c.x,c.z)+3.2,q.z);m.rotation.y=yaw;m.castShadow=true;world.add(m);solids.push({x:q.x,z:q.z,r:.9})}
+ for(let u=-X;u<X-.8;u+=1.4){const q=P(s0,u),o={x:q.x,z:q.z,r:1};sol.push(o);solids.push(o)}
+ // boulder and its run: across the gate, down the trail and over the near lane
+ const g=new THREE.IcosahedronGeometry(GK.r,2).toNonIndexed(),pa=g.attributes.position,cl=[],col=new THREE.Color();for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i),k=.93+.09*Math.sin(x*1.1+1)*Math.cos(z*.9)+.06*Math.sin(y*1.5+x*.6);pa.setXYZ(i,x*k,y*k,z*k)}
+ for(let i=0;i<pa.count;i+=3){col.set(ROCK.C[[0,2,1,3][Math.floor((pa.getY(i)+pa.getY(i+1)+pa.getY(i+2))/3+GK.r+.3*th(i,1,90))%4]]).multiplyScalar(.85+.2*th(i,2,90));for(let k=0;k<3;k++)cl.push(col.r,col.g,col.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();const m=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,roughness:.95}));m.castShadow=m.receiveShadow=true;world.add(m);
+ const r=(i,o)=>{const q=at(i,o*e);return new THREE.Vector3(q.x,0,q.z)},line=new THREE.CatmullRomCurve3([P(s0+1,-X-4.2),P(s0-1,-2),P(s0-8,1),P(s0-17,-1.5),r(ib+1,4),r(ib,-GK.lane)],false,'centripetal'),so={x:0,z:0,r:GK.r-.2};solids.push(so);
+ GATE={on:0,e,ib,B,sol,m,so,line,len:line.getLength(),s:0,v:0,ft:0};gatePose();
+ for(const o of[-X-4,0,X])for(const d of[-4,2]){const q=P(s0+d,o);EX.push({x:q.x,z:q.z,r:5})}for(let k=0;k<=8;k++){const q=line.getPointAt(k/8);EX.push({x:q.x,z:q.z,r:4.5})}
+ // rocks from the gate to the mesa
+ const q0=P(s0,X+2.4),M=TR.mesas.reduce((a,b)=>Math.hypot(a[0]-q0.x,a[1]-q0.z)<Math.hypot(b[0]-q0.x,b[1]-q0.z)?a:b),D=Math.hypot(M[0]-q0.x,M[1]-q0.z),R=[],n=Math.ceil((D-M[2]*.9)/3.6);
+ for(let k=0;k<=n;k++){const f=k*(D-M[2]*.9)/n/D,j=1.4*(th(k,1,91)-.5),x=lerp(q0.x,M[0],f)+j*(M[1]-q0.z)/D,z=lerp(q0.z,M[1],f)-j*(M[0]-q0.x)/D,w=2.1+.7*th(k,2,91);R.push({x,z,y:H(x,z)+w*.3,sx:w,sy:w*(.8+.5*th(k,3,91)),sz:w,r:6*th(k,4,91)});solids.push({x,z,r:w*.95});EX.push({x,z,r:w+1})}
+ for(const [d,u,w] of[[0,-X-8.8,1.7],[2.5,-X-10.4,2],[5.5,-X-12.2,2]]){const q=P(s0+d,u);R.push({x:q.x,z:q.z,y:H(q.x,q.z)+w*.3,sx:w,sy:w,sz:w,r:u});solids.push({x:q.x,z:q.z,r:w})}   // and three on the lip of the cliff
+ world.add(inst(DO(1),mL(0xa84e30,{roughness:1}),R))}
+// boulder at s metres along its run
+function gatePose(ds=0){const G=GATE,p=G.line.getPointAt(clamp(G.s/G.len,0,1)),t=G.line.getTangentAt(clamp(G.s/G.len,0,1));G.dx=t.x;G.dz=t.z;G.so.x=p.x;G.so.z=p.z;G.m.position.set(p.x,H(p.x,p.z)+GK.r*.86,p.z);if(ds)G.m.quaternion.premultiply(Q.setFromAxisAngle(V.set(t.z,0,-t.x),ds/GK.r))}
+function gateGo(){if(GATE.on)return;GATE.on=1;sfx('rumble',GATE.so.x,GATE.so.z)}
+// the gate gives way: solids go at once, the pieces are thrown to where they lie
+function gateSmash(){const G=GATE;G.hit=1;solids=solids.filter(o=>!G.sol.includes(o))}
+function gateParts(f){const k=1-(1-f)**2;for(const b of GATE.B){b.g.position.lerpVectors(b.p0,b.p1,k);b.g.position.y+=Math.sin(f*Math.PI)*2.2;b.g.quaternion.copy(b.q0).slerp(b.q1,k)}}
+// at rest on the road: the AI keeps to the open lane
+function gateRest(){const G=GATE,o=-GK.lane*G.e,w=GK.r+.4;G.on=2;(TR.blk??=[]).push({i:G.ib,a:o-w,b:o+w,o:4.9*G.e,f:2})}
+function gateOpen(){const G=GATE;gateSmash();G.ft=GK.fall;gateParts(1);G.s=G.len;gatePose();gateRest()}
+function gateStep(dt){const K=GATE;if(K.hit&&K.ft<GK.fall){K.ft=Math.min(GK.fall,K.ft+dt);gateParts(K.ft/GK.fall)}if(K.on!=1)return;
+ const left=K.len-K.s;K.v=K.v*K.v/2/GK.dec>=left?Math.max(1,K.v-GK.dec*dt):Math.min(GK.v,K.v+GK.acc*dt);const ds=Math.min(left,K.v*dt);K.s+=ds;gatePose(ds);const {x,z}=K.so,y=H(x,z);
+ if(!K.hit&&K.s>2.2){gateSmash();sfx('crash',x,z);sfx('boomS',x,z);blastShake(x,z,SHK.impact,45);emit(x,y+2,z,24,{c:0xffcc66,v:8,up:5,l:.5,s:.8})}
+ if(Math.random()<dt*30)emit(x-K.dx*2+rnd(-2,2),y+.4,z-K.dz*2+rnd(-2,2),1,{c:0xd8a878,v:2,up:2,l:1,s:2.2});
+ for(const b of obst)if(b.on&&Math.hypot(b.x-x,b.z-z)<GK.r+1.2)hitOb(b,999,null);
+ for(const t of G.tanks){const dx=t.x-x,dz=t.z-z;if(t.dead>0||Math.hypot(dx,dz)>GK.r+2.2||K.v<3||G.t-(t.trT??-9)<1.2)continue;t.trT=G.t;t.vx=K.dx*K.v*.8+dx;t.vz=K.dz*K.v*.8+dz;damage(t,GK.dmg,null,dx,dz);sfx('crash',t.x,t.z);if(t.pi>=0)toast(t,'Hit by the boulder!')}
+ if(left-ds<.05){gateRest();sfx('boomS',x,z);blastShake(x,z,SHK.impact,35);emit(x,y+.5,z,20,{c:0xd8a878,v:5,up:3,l:1,s:2.2})}}
 // glacier (TR.glacier): a river of ice coming down from the peaks to a broken blue front; dark moraine along both edges
 function glacier(){const [cx,cz,hw,len]=TR.glacier,m=TR.mir?-1:1,U=36,V=18,v=[],c=[],P=[],K=[],col=new THREE.Color(),ice=new THREE.Color(0xe4f0f5),blue=new THREE.Color(0x3f9fd0),rock=new THREE.Color(0x4a4e50),jag=(i,j)=>th(i,j,57)-.5;
  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const u=i/U*2-1,w=j/V,cr=th(j,i>>2,67)<.34?1:0,x=cx+u*hw*(1+.15*w)+jag(i,j)*2.5,z=cz-len*w+u*u*-26+jag(i+99,j)*5*(1-w),g=H(clamp(x*m,-328,328),clamp(z,-328,328)),top=(18+w*34)*(1-Math.pow(Math.abs(u),2.6));
@@ -3352,7 +3397,7 @@ function fallenTrees(at){TR.blk=[...(TR.rail?TR.yb:[])];const bark=0x5a4330,vm=m
   const lo=RW+3-len-.8,a=sd>0?lo:-(RW+3),b=sd>0?RW+3:-lo;TR.blk.push({i,a,b,o:sd>0?(-RW+1.5+a-2.5)/2:(b+2.5+RW-1.5)/2})}}
 // AI lane choice near obstacles: line up in the open lane before a fallen tree (aim just short of the trunk, then just past
 // it, so the steering line never cuts across it), and give an animal on the road a wide berth. Returns {o: offset, i: target index}
-function aiDodge(t,off,look){let i;for(const b of [...TR.blk||[]].sort((p,q)=>(q.i-t.idx+N)%N-(p.i-t.idx+N)%N)){const g=(b.i+2-t.idx+N)%N;if(g>=48)continue;if(off>b.a-3&&off<b.b+3)off=b.o;if(g<=look+3){off=b.o;i=(b.i+(g>8?-1:5)+N)%N}}
+function aiDodge(t,off,look){let i;for(const b of [...TR.blk||[]].sort((p,q)=>(q.i-t.idx+N)%N-(p.i-t.idx+N)%N)){const g=(b.i+2-t.idx+N)%N;if(g>=48)continue;if(off>b.a-3&&off<b.b+3)off=b.o;if(g<=look+3){off=b.o;i=(b.i+(g>8?-1:b.f??5)+N)%N}}
  for(const q of BARS){if(!q.b.on)continue;const g=(q.i-t.idx+N)%N;if(g<16*t.ai.d.lk&&Math.abs(off-q.lat)<3.4)off=clamp(q.lat+(off<q.lat?-3.6:3.6),-RW+1.5,RW-1.5)}
  for(const a of G.anim||[]){if(Math.abs(a.lat)>RW+2)continue;const g=(a.i-t.idx+N)%N;if(g<10*t.ai.d.lk&&Math.abs(off-a.lat)<4)off=clamp(a.lat+(off<a.lat?-4:4),-RW+1.5,RW-1.5)}return{o:off,i}}
 /* wildlife (env.animals): now and then a deer, fox or boar wanders across the road ahead of a player. Harmless: a tank
@@ -3460,7 +3505,7 @@ function cpStep(dt){for(const c of CPG){if(!c.on)continue;c.fl=Math.max(0,c.fl-d
    flood - water covers the road ahead for EV.flood s
    sky   - fog, darkness and heavy weather for EV.dur s ---------- */
 const EVT={
- desert:{k:'bomb',n:'Rockslide',d:'Boulders are tumbling off the mesas',fx:'rock'},
+ desert:{k:'bomb',n:'Rockslide',d:'Boulders are tumbling off the mesas and the hill trail is opening',fx:'rock'},
  caldera:{k:'bomb',n:'Eruption',d:'The volcano is raining lava bombs',fx:'lava'},
  grid:{k:'bomb',n:'Power surge',d:'Lightning is striking the grid',fx:'zap'},
  snow:{k:'block',n:'Avalanche',d:'Snow has buried the road ahead',fx:'drift'},
@@ -3483,6 +3528,7 @@ function evSpot(i,len){const near=(j,k,m)=>k!=null&&Math.min((j-k+N)%N,(k-j+N)%N
 function evStart(t){const d=EVT[TR.id];if(!d||!EV.modes.includes(G.cfg.mode)||G.cfg.laps<2||G.tut)return;
  G.ev={d,t0:G.t+EV.delay,on:0,acc:0,imp:[],tmp:[],i:t.idx};toastAll(`⚠ ${d.n}! ${d.d}`);sfx('rumble')}
 function evBegin(e){const d=e.d;e.on=1;
+ if(GATE)gateGo();
  if(d.k=='train')runBegin();
  else if(d.k=='block'){const a=evSpot(e.i,EV.gap*2+4),sd=Math.random()<.5?1:-1;
   for(const [k,g] of[[0,sd],[EV.gap,-sd]]){const i=(a+k)%N,s=SM[i];
