@@ -469,11 +469,12 @@ const TRACKS=[
   ambient:[{fx:'birds',n:6,c:0x2a2a2a},{fx:'dust',r:2,c:0xcccccc}],weather:null,sound:{type:'wind',vol:.03},rut:[0,.1]},
  pts:[[0,-165],[90,-142],[165,-122],[236,-84],[262,0],[236,84],[165,120],[0,122],[-165,120],[-236,84],[-262,0],[-236,-84],[-165,-122],[-90,-142]],
  ramps:[],patch:[[60,2.5,4.5,'oil'],[250,-2,5,'puddle']],rocks:[]},
-{id:'desert',name:'Red Mesa Canyon',road:'asphalt',off:'sand',sky:0xf0c38e,gc:0xc68b4e,amp:5,can:.35,deco:'cactus',env:{horizon:{type:'mesa',c:0xa0583a,h:70},scatter:[{k:'cactus',n:200,min:9,max:260,cl:14,t:[0xffffff,0xd8e8c0]},{k:'shrub',n:260,min:8,max:200,cl:20,t:[0xffffff,0xd8c890]},{k:'spire',n:24,min:35,max:280,cl:5,t:[0xffffff,0xe0c0a0]},{k:'deadtree',n:36,min:12,max:200,cl:6,t:[0xffffff]},{k:'rockpile',n:110,min:9,max:160,cl:16,t:[0xd8a878,0xc89868]},{k:'cairn',n:24,min:12,max:200,cl:8,t:[0xd8a878,0xc89868]},{k:'billboard',n:5,min:18,max:20,cl:0,t:[0xd8c8a8,0xc8b090]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'arch',i:120,s:-1,d:50,c:0xb4683e},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:200,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
+{id:'desert',name:'Red Mesa Canyon',road:'asphalt',off:'sand',sky:0xf0c38e,gc:0xc68b4e,amp:5,can:.35,deco:'cactus',env:{horizon:{type:'mesa',c:0xa84a2a,h:95},scatter:[{k:'cactus',n:200,min:9,max:260,cl:14,t:[0xffffff,0xd8e8c0]},{k:'shrub',n:260,min:8,max:200,cl:20,t:[0xffffff,0xd8c890]},{k:'spire',n:24,min:35,max:280,cl:5,t:[0xffffff,0xe0c0a0]},{k:'deadtree',n:36,min:12,max:200,cl:6,t:[0xffffff]},{k:'rockpile',n:110,min:9,max:160,cl:16,t:[0xd8a878,0xc89868]},{k:'cairn',n:24,min:12,max:200,cl:8,t:[0xd8a878,0xc89868]},{k:'billboard',n:5,min:18,max:20,cl:0,t:[0xd8c8a8,0xc8b090]},{k:'joshua',n:46,min:13,max:70,cl:16,sp:9,road:[16,34],t:[0xffffff,0xe0e8c0]},{k:'agave',n:110,min:10,max:70,cl:26,sp:7,road:[14,28],t:[0xffffff,0xd8e8d0]},
+  {k:'bush',n:80,min:11,max:80,cl:20,sp:8,road:[15,32],t:[0xc8d8a8,0xa8b890]},{k:'tuft',n:200,min:9,max:60,cl:34,sp:8,road:[13,26],t:[0xe0d890,0xc8d088]},{k:'flowers',n:70,min:9,max:50,cl:14,sp:6,road:[13,22],t:[0xffffff]},{k:'oak',n:12,min:18,max:60,cl:3,sp:7,road:[24,34],t:[0xe8f0b8,0xd0e0a0]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'rockarch',i:120,s:-1,d:50},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:64,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-200],[140,-190],[220,-90],[170,10],[230,120],[120,210],[-20,170],[-120,220],[-220,120],[-180,-20],[-230,-130],[-120,-210]],
  sc:[78,112],
  sq:[['fast',384],['slow',309,-2.8,7],['slow',314,2.8,7],['slow',319,-2.8,7]],   // run to the line and the first ramp; a slalom into the corner
- ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
+ canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[295,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
 {id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x6f8894,h:130},scatter:[
   {k:'spruce',n:420,min:13,max:44,cl:48,sp:6.5,road:[18,27],t:[0xffffff,0xd0e0d8,0xb8d0c4]},{k:'spruce',n:560,min:28,max:100,cl:64,sp:11,road:[36,66],t:[0xffffff,0xc8dcd4,0xa8c4bc]},{k:'pine',n:70,min:13,max:60,cl:14,sp:9,road:[16,34],t:[0xd8f0d8,0xb8d8b8]},
   {k:'fern',n:240,min:9,max:60,cl:34,sp:9,road:[14,30],z:'moss',t:[0xc0d0a8,0x9cb488]},{k:'bush',n:70,min:10,max:60,cl:18,sp:8,road:[15,30],z:'moss',t:[0xc8d8b0,0xa8c098]},
@@ -591,7 +592,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;if(m.post)m.post[0]=-m.post[0];m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);for(const k of['cpu','gpu','ssd'])if(m[k])m[k][0]=-m[k][0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];m.caps?.forEach(q=>q[1]=-q[1]);if(m.cut){m.cut.sq[1]=-m.cut.sq[1];m.cut.bow=-m.cut.bow}if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;if(m.post)m.post[0]=-m.post[0];m.mesas?.forEach(q=>q[0]=-q[0]);m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);for(const k of['cpu','gpu','ssd'])if(m[k])m[k][0]=-m[k][0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];m.caps?.forEach(q=>q[1]=-q[1]);if(m.cut){m.cut.sq[1]=-m.cut.sq[1];m.cut.bow=-m.cut.bow}if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -1076,6 +1077,14 @@ function distAt(x,z){const fx=clamp((x-GO)/GS,0,GW-1.001),fz=clamp((z-GO)/GS,0,G
 // moss cover of the forest floor, 0 (snow) to 1; none on the road verge, the lake shore or the open snow far from the road
 function mossAt(x,z){const X=TR.mir?-x:x,d=distAt(x,z),n=.5+.3*Math.sin(X*.061+2*Math.sin(z*.027))+.3*Math.sin(z*.073+1.7*Math.sin(X*.033)+1);
  return clamp((n-.33)*3,0,1)*clamp((d-RW-2)/5,0,1)*clamp((120-d)/50,0,1)*(TR.lake?clamp((lakeE(x,z)-1.12)*4,0,1):1)}
+// red rock country (TR.red): share of red earth in the ground, 0 (pale sand) to 1; the road verge stays pale
+function redAt(x,z){const X=TR.mir?-x:x,n=.56+.34*Math.sin(X*.031+1.6*Math.sin(z*.017))+.3*Math.sin(z*.037+1.4*Math.sin(X*.021)+2);return clamp(n*1.5-.2,0,1)*clamp((distAt(x,z)-RW-3)/7,0,1)}
+// canyon (TR.canyon = [first, last sample]): metres from the centre line to the foot of the wall on side e, its height and the width of its top.
+// The mouths flare open over CAN.ease samples. canyonIn = is (x, z) inside a wall?
+const CAN={foot:12.6,ease:9,flare:17,face:7.6,back:8};
+function canyonAt(i,e){const [a,b]=TR.canyon,k=clamp(Math.min(i-a,b-i)/CAN.ease,0,1),m=k*k*(3-2*k),q=e*(TR.mir?-1:1)>0?0:40,w=.5+.5*Math.sin(i*.43+q)*Math.sin(i*.19+q*2);
+ return{foot:CAN.foot+(1-m)*CAN.flare+2.4*w+.9*th(Math.round(i),q,61),h:(21+6*Math.sin(i*.27+q)*Math.sin(i*.11+q)+5*w)*(.45+.55*m),top:7+6*(1-w)}}
+function canyonIn(x,z){const i=idxAt(x,z),[a,b]=TR.canyon;if(i<a||i>b)return 0;const s=SM[i],c=canyonAt(i,(x-s.x)*s.nx+(z-s.z)*s.nz>0?1:-1),d=distAt(x,z);return d>c.foot-.6&&d<c.foot+c.top+CAN.face+CAN.back}
 // fallen spruce (TR.tk): a round log, radius r0 at the foot to r1 at the roots, drivable over the middle hw of its width. trunkAt = position
 // along (u) and across (l) and the height of its curved top above the ground, null off it. roll = sideways pull per metre off the crest
 const TRUNK={r0:2.5,r1:3.2,hw:.82,roll:2.6};
@@ -1157,6 +1166,8 @@ const us=(a,b)=>()=>{const s=srn(a,b);return[s,s,s]};
 const NEON=()=>new THREE.MeshBasicMaterial({vertexColors:true});
 // prop kinds: g=geometry (vertex colors), s=scale fn, sol=collision radius factor (near track only)
 const PK={
+ joshua:()=>{const w=0x7a6248,a=[part(C7(.28,.42,3.2,6),w,0,1.6)];for(const [x,y,z] of[[1.3,4.6,.3],[-1.2,4.9,-.2],[.1,5.6,-.9],[.5,4.2,1.3],[2,5.7,-.3]]){a.push(beam([x*.1,2.8,z*.1],[x,y,z],.34,w),part(DO(.62),0x55743a,x,y+.25,z));for(let k=0;k<7;k++){const t=k/7*TAU;a.push(part(CO(.17,1.1,4).rotateZ(-1).rotateY(t),k%2?0x6c8c46:0x5d7d3e,x+Math.cos(t)*.6,y+.45,z-Math.sin(t)*.6))}}return{g:merge(a),s:us(.7,1.25),sol:.6}},
+ agave:()=>{const a=[];for(let k=0;k<14;k++){const t=k*2.4,l=k<8?1:.45;a.push(part(CO(.17,1.5,4).rotateZ(-l).rotateY(t),k%2?0x6f9a7a:0x5f8a6a,Math.cos(t)*l*.55,.62,-Math.sin(t)*l*.55))}return{g:merge(a),s:us(.7,1.4)}},
  cactus:()=>{const c=0x5a8a3c;return{g:merge([part(C7(.45,.55,5),c,0,2.5),part(C7(.3,.3,1.4,6),c,.8,2.2,0,Math.PI/2),part(C7(.3,.3,1.6,6),c,1.4,3),part(C7(.28,.28,1.1,6),c,-.7,3.1,0,Math.PI/2),part(C7(.28,.28,1.3,6),c,-1.2,3.7),part(new THREE.SphereGeometry(.45,7,4,0,TAU,0,Math.PI/2),c,0,5)]),s:us(.7,1.4),sol:.9}},
  pine:()=>{const f=0x2c5a3e;return{g:merge([part(C7(.3,.4,2,6),0x5a3d22,0,1),part(CO(2.4,3.2),f,0,3.1),part(CO(1.8,2.8),f,0,4.7),part(CO(1.2,2.4),f,0,6.2),part(CO(.62,1.1),0xf1f5f8,0,7.1)]),s:()=>{const s=srn(.8,1.8);return[s,s*srn(.9,1.2),s]},sol:1.3}},
  tree:()=>({g:merge([part(C7(.3,.45,4.5,6),0x5b3f26,0,2.25),part(IC(2.3),0x2f6e2c,0,5.4),part(IC(1.6),0x3d8236,1.2,4.6,.5),part(IC(1.4),0x275c26,-1,4.8,-.6)]),s:us(.8,1.6),sol:1.1}),
@@ -1242,7 +1253,7 @@ const PK={
   return{g:merge(a),m:selfLit(mL(0xffffff,{vertexColors:true,flatShading:false}),.32),s:us(.75,1.2),sol:.7}},
  ruin:()=>({g:merge([part(C7(1,1.1,6,8),0x9a9a84,0,3),part(box(2.6,.8,2.6),0x8a8a72,0,.4),part(IC(1).scale(1.1,.4,1.1),0x4f7a3a,0,6.1)]),s:us(.8,1.4),sol:1.2})};
 // footprint radius per prop kind at scale 1 (overlap test); grasses and ferns have none and may sit anywhere
-const FP={spruce:2.2,ic:3.6,choke:3.2,smd:2.6,led:1,sakura:4,billboard:.6,tirestack:.9,cone:.4,barrels:1.4,flowers:1,mushroom:.6,cairn:.9,parasol:1.7,pallet:1.6,crystal:1.1,ring:3.2,pine:1.8,tree:1.8,oak:2,bentpine:1.7,palm:1.4,birch:1.1,cactus:1.1,deadtree:1,spire:3.6,boulder:2.1,wreck:2.6,lamp:.6,hut:2.4,tiderock:2,rockpile:1.4,stump:.8,mossrock:2,cratepile:1.8,datacube:1.8,prism:2.2,pylon:.8,ruin:1.4,cstack:3.3,log:3.1,drift:3.5,bldg:.72,warehouse:13.5,shrub:1,bush:1.2,rubble:1.6,dwood:2,buoy:.8};
+const FP={spruce:2.2,ic:3.6,choke:3.2,smd:2.6,led:1,sakura:4,billboard:.6,tirestack:.9,cone:.4,barrels:1.4,flowers:1,mushroom:.6,cairn:.9,parasol:1.7,pallet:1.6,crystal:1.1,ring:3.2,pine:1.8,tree:1.8,oak:2,bentpine:1.7,palm:1.4,birch:1.1,cactus:1.1,joshua:1.2,agave:1,deadtree:1,spire:3.6,boulder:2.1,wreck:2.6,lamp:.6,hut:2.4,tiderock:2,rockpile:1.4,stump:.8,mossrock:2,cratepile:1.8,datacube:1.8,prism:2.2,pylon:.8,ruin:1.4,cstack:3.3,log:3.1,drift:3.5,bldg:.72,warehouse:13.5,shrub:1,bush:1.2,rubble:1.6,dwood:2,buoy:.8};
 // barrier kinds (one segment ≈3.8m along local x)
 const BAR={rail:()=>merge([part(box(3.8,.32,.1),0xc0c4c8,0,.72),part(box(3.8,.06,.12),0x8a8e92,0,.58),part(box(.14,.85,.14),0x5a5e62,-1.4,.42),part(box(.14,.85,.14),0x5a5e62,1.4,.42)]),
  tires:()=>{const a=[];for(const j of[-1.2,0,1.2])for(let k=0;k<3;k++)a.push(part(new THREE.TorusGeometry(.5,.22,4,7).rotateX(Math.PI/2),k==1?0xd8d8d8:0x222222,j,.22+k*.42));return merge(a)},
@@ -1275,6 +1286,7 @@ const LMK={
  ship:c=>({g:merge([part(box(14,7,70),c,0,1),part(box(14.2,.6,70.2),0xb03a2a,0,-1.8),part(box(12,8,8),0xe8e8e0,0,8.5,-28),part(box(13,1,9),0x9a9a9a,0,13,-28),part(box(2,6,2),0x3a3a3a,0,15,-30),
   ...[-18,-6,6,18].flatMap(z=>[part(box(11,5.2,10),[0x9a3a2a,0x2a5a8a,0x3a7a4a,0xc8a030][Math.abs(z/6|0)%4],0,7.1,z)])]),r:36,sol:[],fl:1}),
  boat:c=>({g:merge([part(tb(3.2,1.4,9,{ft:2.5,fb:3.2,bx:.6}),c,0,.5),part(box(3,.12,7.4),0x9a7a5a,0,1.2,-.6),part(box(2,1.6,2.2),0xf0f0ea,0,2,-1.5),part(box(2.2,.15,2.4),c,0,2.85,-1.5),part(C7(.08,.08,6,4),0x777777,0,4,1)]),r:8,sol:[[0,0,3]],fl:1}),
+ rockarch:()=>({g:rockArch(15,20),r:20,sol:[[-15,0,5],[15,0,5]]}),
  arch:c=>({g:merge([part(C7(4,5.5,24,7),c,-11,12),part(C7(4,5.5,24,7),dk(c,.9),11,12),part(box(30,6,9),dk(c,.82),0,25),part(DO(3),dk(c,.7),-5,1),part(DO(2),dk(c,.75),6,.8,3)]),r:18,sol:[[-11,0,5],[11,0,5]]}),
  wtower:c=>{const a=[];for(const x of[-2.5,2.5])for(const z of[-2.5,2.5])a.push(part(box(.5,14,.5),0x55504a,x,7,z));a.push(part(C7(4,4,5,12),c,0,16.5),part(CO(4.3,2,12),dk(c,.7),0,20),part(C7(4.05,4.05,.5,12),dk(c,.6),0,15));return{g:merge(a),r:6,sol:[[0,0,4]]}},
  plane:c=>({g:merge([part(C7(2,2,26,10),c,0,2,0,Math.PI/2),part(CO(2,4,10),dk(c,.8),15,2,0,-Math.PI/2),part(box(6,.5,28),dk(c,.9),2,1.6),part(box(5,.5,9).rotateY(.6),dk(c,.85),-6,.4,-16),part(box(3,5,.4),c,-12,4.5),part(DO(1.6),0x3a3a3a,6,.6,4)]).rotateZ(.08).translate(0,-.6,0),r:15,sol:[[0,0,8],[10,0,4],[-10,0,4]]}),
@@ -1720,7 +1732,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.coal)sootSpots();
  // ground
  const g=new THREE.PlaneGeometry(660,660,165,165).rotateX(-Math.PI/2),pa=g.attributes.position,cols=new Float32Array(pa.count*3),gc=new THREE.Color(TR.gc);
- for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
+ for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();
  const gt=TR.pcb?pcbTex():groundTex(TR.id);gt.repeat.set(TR.pcb?9:60,TR.pcb?9:60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
  if(TR.sea!=null)buildSea();
@@ -1779,6 +1791,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.pcb)boardClear();
  if(TR.lake)frozenLake();
  if(TR.glacier)glacier();
+ if(TR.mesas)redRock(at);
  if(TR.mist)mistBanks(at);
  if(TR.ram)ramSticks(at);
  if(TR.slots)ramSlots(at);
@@ -3191,6 +3204,39 @@ function frozenLake(){const [cx,cz,a,b,r,y]=TR.lake,m=TR.mir?-1:1,c=Math.cos(r),
  const dye=new THREE.MeshStandardMaterial({color:0xd23a2a,transparent:true,opacity:.75,depthWrite:false,roughness:.4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6});
  for(const o of[-RW,RW-.45])ribbon(o,o+.45,.18,dye,9,onLake);
  for(let x=-a;x<=a;x+=8)for(let z=-a;z<=a;z+=8)if(lakeE((cx+x)*m,cz+z)<1.06)EX.push({x:(cx+x)*m,z:cz+z,r:6})}
+// layered red rock, shared by the canyon, mesas and arches. ROCK.STEP = the ledged face, [metres in, share of the height]; faces are cut into
+// bands about ROCK.band metres high, each one colour along the whole rock; ledges and tops carry pale sand
+const ROCK={STEP:[[0,0],[1.5,.07],[2,.3],[3.1,.33],[3.5,.6],[5,.63],[5.4,.86],[6.8,.88],[7.2,1]],band:1.9,C:[0xb8552f,0x9a412a,0xc4683e,0xa84a2c,0xdc9a68,0xb04e2e,0x8c3a26,0xcc7446]};
+// skin over rows of points; wrap joins the last row to the first, tone = one colour in place of the bands
+function rockSkin(P,wrap,tone){const v=[],c=[],col=new THREE.Color(),n=P.length,J=P[0].length,tri=(A,B,D,k,s)=>{v.push(...A,...B,...D);col.set(k).multiplyScalar(s);for(let q=0;q<3;q++)c.push(col.r,col.g,col.b)},cut=[...Array(J-1)].map((_,j)=>tone?1:Math.max(1,Math.round(P.reduce((a,p)=>a+Math.abs(p[j+1][1]-p[j][1]),0)/n/ROCK.band))),mix=(A,B,t)=>A.map((x,q)=>lerp(x,B[q],t));
+ for(let i=0;i<(wrap?n:n-1);i++)for(let j=0;j<J-1;j++){const A=P[i][j],B=P[(i+1)%n][j],D=P[i][j+1],E=P[(i+1)%n][j+1],dy=Math.max(Math.abs(D[1]-A[1]),Math.abs(E[1]-B[1])),run=Math.min(Math.hypot(D[0]-A[0],D[2]-A[2]),Math.hypot(E[0]-B[0],E[2]-B[2])),flat=!tone&&dy<run*.9,m=flat?1:cut[j];
+  for(let k=0;k<m;k++){const a=mix(A,D,k/m),b=mix(B,E,k/m),d=mix(A,D,(k+1)/m),e=mix(B,E,(k+1)/m),r=th(i,j*9+k,63),h=tone||(flat?(r<.72?0xe2b27c:0xc98452):ROCK.C[(j*3+k)%8]),s=(tone?.84:.94)+(tone?.26:.1)*th(i,j*9+k,64);tri(a,b,d,h,s);tri(b,e,d,h,s*.96)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g}
+// natural arch on two broad feet, half metres either side of the middle and h metres to the crown's centre line
+function rockArch(half,h){const P=[],S=22,G=9;for(let i=0;i<=S;i++){const t=Math.PI*i/S,x=-Math.cos(t)*half,y=Math.sin(t)**.75*h-1,w=Math.abs(Math.cos(t)),R=2.5+3*w**3+.5*th(i,1,65),nx=-Math.cos(t),ny=Math.sin(t);
+  P.push(Array.from({length:G+1},(_,j)=>{const a=j%G/G*TAU,q=R*(1+.22*(th(i,j%G,66)-.5));return[x+nx*Math.cos(a)*q,y+ny*Math.cos(a)*q,Math.sin(a)*q*1.25]}))}return rockSkin(P,0,0xc0653c)}
+function redRock(at){const m=mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95}),add=g=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;world.add(o);return o},top=[],
+  plant=(x,y,z,k)=>top.push({x,y,z,sx:k,sy:k*.9,sz:k,r:x});
+ // canyon walls: ledged face to the road, plain face behind, solid foot on both
+ {const [a,b]=TR.canyon;for(const e of[-1,1]){const P=[],edge=[],back=[];
+  for(let i=a;i<=b;i++){const c=canyonAt(i,e),q=e*(TR.mir?-1:1),end=Math.min(i-a,b-i),k=[.03,.62,.9][end]??1,f=at(i,e*c.foot),y0=H(f.x,f.z)-.4,W=CAN.face+c.top,
+    pt=(o,y,j)=>{let p=at(i,e*o);while(o>c.foot&&distAt(p.x,p.z)<o-1.5)p=at(i,e*(o-=.5));return[p.x,y,p.z]};
+   P.push([...ROCK.STEP.map(([u,s],j)=>pt(c.foot+u+(j?.7*(th(i,j+q*20,67)-.5):0),y0+s*c.h*k+(j>1?.5*(th(i,j+q*20,68)-.5):0))),pt(c.foot+W*.6,y0+(c.h+.8)*k),pt(c.foot+W,y0+c.h*k*.97),pt(c.foot+W+1.6,y0+c.h*k*.5),pt(c.foot+W+3.4,y0+c.h*k*.46)]);
+   {const o=c.foot+W+CAN.back,g=pt(o,0);P[P.length-1].push([g[0],H(g[0],g[2])-1,g[2]]);edge.push(at(i,e*(c.foot+1.1)));back.unshift({x:pt(o-1.6,0)[0],z:pt(o-1.6,0)[2]});
+    for(const u of[6,17,26]){const p=at(i,e*(c.foot+u));EX.push({x:p.x,z:p.z,r:8})}}
+   if(end>2&&th(i,q,69)<.5){const w=th(i,q,70),p=pt(c.foot+8.4+w*3,0);plant(p[0],y0+c.h+.1,p[2],.8+w*.7)}
+   if(end>2&&th(i,q,71)<.22){const p=pt(c.foot+4.3,0);plant(p[0],y0+c.h*.62,p[2],.6+.4*th(i,q,72))}}
+  // solid outline every 2 m, all the way round the wall
+  const O=[...edge,...back];O.forEach((A,n)=>{const B=O[(n+1)%O.length],q=Math.ceil(Math.hypot(B.x-A.x,B.z-A.z)/2);for(let k=0;k<q;k++)solids.push({x:lerp(A.x,B.x,k/q),z:lerp(A.z,B.z,k/q),r:1.5})});
+  add(rockSkin(P))}}
+ // mesas: the same ledged face all the way round, on a skirt of fallen stone
+ for(const [x,z,r,h] of TR.mesas){const G=30,P=[],m=TR.mir?-1:1,R=j=>r*(1+.13*Math.sin(j/G*TAU*3+r)+.08*Math.sin(j/G*TAU*5+h)+.07*th(j,r,73)),D=j=>{const t=j%G/G*TAU;return[Math.cos(t)*m,Math.sin(t)]},yc=H(x,z),lo=Math.min(...Array.from({length:G},(_,j)=>H(x+D(j)[0]*(r*1.2+5),z+D(j)[1]*(r*1.2+5))))-1;
+  for(let j=0;j<G;j++){const [c,s]=D(j),q=R(j),K=(u,y)=>[x+c*(q-u),y,z+s*(q-u)];P.push([...ROCK.STEP.map(([u,f],n)=>K(u*1.25+(n?.8*(th(j,n,74)-.5):-5),n?lo+f*(yc+h-lo):lo-2)),K(q*.6,yc+h+.6),K(q,yc+h+.8)]);
+   if(j%2==0)solids.push({x:x+c*q*.72,z:z+s*q*.72,r:q*.29});if(j%6==0)plant(...K(11+4*th(j,1,75),yc+h+.3),.9+.8*th(j,2,75))}
+  solids.push({x,z,r:r*.6});EX.push({x,z,r:r*1.2+4});add(rockSkin(P,1))}
+ // natural arch over the road
+ {const s=SM[TR.arch],o=add(rockArch(16.5,17));o.position.set(s.x,H(s.x,s.z),s.z);o.rotation.y=s.a;for(const e of[-1,1]){const p=at(TR.arch,e*16.5);solids.push({x:p.x,z:p.z,r:5});EX.push({x:p.x,z:p.z,r:8})}}
+ world.add(inst(merge([part(IC(1),0x6f8a42,0,.6),part(IC(.75),0x5f7a38,.8,.45,.3),part(IC(.65),0x82984e,-.6,.4,-.4)]),mL(0xffffff,{vertexColors:true}),top))}
 // glacier (TR.glacier): a river of ice coming down from the peaks to a broken blue front; dark moraine along both edges
 function glacier(){const [cx,cz,hw,len]=TR.glacier,m=TR.mir?-1:1,U=36,V=18,v=[],c=[],P=[],K=[],col=new THREE.Color(),ice=new THREE.Color(0xe4f0f5),blue=new THREE.Color(0x3f9fd0),rock=new THREE.Color(0x4a4e50),jag=(i,j)=>th(i,j,57)-.5;
  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const u=i/U*2-1,w=j/V,cr=th(j,i>>2,67)<.34?1:0,x=cx+u*hw*(1+.15*w)+jag(i,j)*2.5,z=cz-len*w+u*u*-26+jag(i+99,j)*5*(1-w),g=H(clamp(x*m,-328,328),clamp(z,-328,328)),top=(18+w*34)*(1-Math.pow(Math.abs(u),2.6));
@@ -3608,11 +3654,13 @@ function frame(now){requestAnimationFrame(frame);let rdt=Math.min(.1,(now-lastT)
  const sp=G.hum.length>1,w=innerWidth/(sp?2:1);R.setScissorTest(sp);
  G.hum.forEach((t,k)=>{const c=cams[k],cm=c.cam;c.ch=c.init?c.ch+wrapA(t.h-c.ch)*Math.min(1,rdt*4):t.h;c.init=1;c.sh*=Math.pow(.02,rdt);
   const sx=(Math.random()-.5)*c.sh,sy=(Math.random()-.5)*c.sh;
-  cm.fov=lerp(cm.fov,c.base+Math.min(12,Math.hypot(t.vx,t.vz)*.3),Math.min(1,rdt*3));cm.updateProjectionMatrix();if(c.mode==0){const fx=Math.sin(c.ch),fz=Math.cos(c.ch),cd=c.port?17:13,tx=t.x-fx*cd,tz=t.z-fz*cd,ty=Math.min(Math.max(H(tx,tz)+2,t.y+(c.port?8.5:6)),Math.min(roofAt(t.x,t.z,2),roofAt(tx,tz,4))-1.1);
+  cm.fov=lerp(cm.fov,c.base+Math.min(12,Math.hypot(t.vx,t.vz)*.3),Math.min(1,rdt*3));cm.updateProjectionMatrix();if(c.mode==0){const fx=Math.sin(c.ch),fz=Math.cos(c.ch),cd=camGap(t,fx,fz,c.port?17:13),tx=t.x-fx*cd,tz=t.z-fz*cd,ty=Math.min(Math.max(H(tx,tz)+2,t.y+(c.port?8.5:6)),Math.min(roofAt(t.x,t.z,2),roofAt(tx,tz,4))-1.1);
    c.px=lerp(c.px||tx,tx,Math.min(1,rdt*8));c.py=lerp(c.py||ty,ty,Math.min(1,rdt*6));c.pz=lerp(c.pz||tz,tz,Math.min(1,rdt*8));cm.position.set(c.px+sx,c.py+sy,c.pz);cm.lookAt(t.x+fx*7,t.y+2.2,t.z+fz*7)}
   else{const fx=Math.sin(t.tw),fz=Math.cos(t.tw),hy=t.y+t.st.sz[1]+1.7;cm.position.set(t.x-fx*1+sx,hy+sy,t.z-fz*1);cm.lookAt(t.x+fx*20,hy-.8,t.z+fz*20)}
   R.setViewport(k*w,0,w,innerHeight);R.setScissor(k*w,0,w,innerHeight);if(k==0){sun.position.set(t.x+sunDir.x*200,t.y+sunDir.y*200,t.z+sunDir.z*200);sun.target.position.set(t.x,t.y,t.z)}sky.position.copy(cm.position);R.render(scene,cm);xhair(t,cm,w)});
  hudT-=rdt;if(hudT<=0){hudT=.05;updHud()}}
+// chase distance, shortened where the camera would end up inside a canyon wall
+function camGap(t,fx,fz,d){if(TR.canyon)while(d>5&&canyonIn(t.x-fx*d,t.z-fz*d))d-=.5;return d}
 function shake(t,a){if(t.pi>=0&&cams[t.pi])cams[t.pi].sh=Math.min(1.5,cams[t.pi].sh+a)}
 // an explosion shakes each player by distance: full strength at the blast, nothing beyond r m
 function blastShake(x,z,a,r=SHK.r){for(const h of G.hum){const d=Math.hypot(h.x-x,h.z-z);if(d<r)shake(h,a*(1-d/r))}}
