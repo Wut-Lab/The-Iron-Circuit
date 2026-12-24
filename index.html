@@ -371,10 +371,10 @@ const TANKS=[
 {id:'medium',name:'Bastion',d:'Balanced all-rounder',spd:31.5,acc:19,turn:2.3,arm:115,mass:1.6,trav:3.2,rel:1.1,heat:100,hps:22,am:40,dmg:18,sp:120,rng:90,sz:[2.6,1,4],bl:2.8,br:.15,tw:.6},
 {id:'heavy',name:'Goliath',d:'Slow fortress, brutal rams',spd:30.5,acc:16.5,turn:2,arm:185,mass:2.6,trav:2.2,rel:1.5,heat:120,hps:24,am:40,dmg:24,sp:115,rng:90,sz:[3.1,1.2,4.8],bl:3,br:.2,tw:.68},
 {id:'arty',name:'Longbow',d:'Long-range gun, half damage under 25 m',spd:32,acc:18,turn:2.2,arm:85,mass:1.4,trav:2.4,rel:2,heat:80,hps:30,am:25,dmg:34,sp:175,rng:160,sz:[2.5,.9,4],bl:4.4,br:.13,tw:.5,close:.5},
-{id:'wisp',name:'Wisp',d:'Hover scout: rapid-fire, drifts, skims water at full speed',spd:33,acc:22,turn:2.6,arm:65,mass:.9,trav:4.6,rel:.3,heat:110,hps:10,am:110,dmg:5,sp:150,rng:75,sz:[2.3,.75,3.5],bl:1.7,br:.09,tw:.5,hov:.6,hg:.36,wind:2},
+{id:'wisp',name:'Wisp',d:'Hover scout: rapid-fire, drifts, skims water at full speed',spd:33,acc:22,turn:2.6,arm:65,mass:.9,trav:4.6,rel:.3,heat:110,hps:10,am:95,dmg:5,sp:150,rng:75,sz:[2.3,.75,3.5],bl:1.7,br:.09,tw:.5,hov:.6,hg:.36,wind:2},
 {id:'tempest',name:'Tempest',d:'Heavy hover gunship: charged rail shot',spd:31,acc:17,turn:2,arm:140,mass:2.2,trav:2.4,rel:2.4,heat:100,hps:34,am:20,dmg:40,sp:230,rng:140,sz:[3,1.05,4.6],bl:3.6,br:.14,tw:.62,hov:.5,hg:.48,wind:2,chg:.6},
 // fix: turretless, the rifle points where the hull points; light recoil and muzzle effects
-{id:'rabbit',name:'Jack Rabbit',d:'Turretless sprinter: fixed rapid-fire rifle, aim with the hull',spd:34.5,acc:24,turn:2.8,arm:60,mass:.85,trav:0,rel:.2,heat:100,hps:7,am:140,dmg:3,sp:170,rng:70,sz:[1.5,.95,3.3],bl:1.8,br:.04,tw:.34,fix:1},
+{id:'rabbit',name:'Jack Rabbit',d:'Turretless sprinter: fixed rapid-fire rifle, aim with the hull',spd:34.5,acc:24,turn:2.8,arm:60,mass:.85,trav:0,rel:.2,heat:100,hps:7,am:120,dmg:3,sp:170,rng:70,sz:[1.5,.95,3.3],bl:1.8,br:.04,tw:.34,fix:1},
 // $ = Shop price (tank is bought instead of unlocked); fix:2 = heavy fixed cannon; fa = share of damage the front armor stops; ram = damage multiplier when ramming blade-first
 {id:'dozer',name:'Breacher',d:'Dozer-blade assault gun: the blade stops half of frontal damage and hits hard in rams; fixed heavy cannon, aim with the hull',spd:30,acc:15,turn:1.85,arm:160,mass:2.7,trav:0,rel:1.9,heat:100,hps:30,am:30,dmg:30,sp:140,rng:105,sz:[3.1,1.15,4.6],bl:3,br:.21,tw:.62,fix:2,fa:.5,ram:1.8,$:4500},
 // flame = fixed flamethrower: each tick (rel) hits every tank in the cone (FL) and sets it burning; dmg falls to 60% at max range
@@ -2309,7 +2309,7 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
    else if(Math.random()<D.lt&&(it=='repair'?t.hp<t.st.arm*(sharp?.35:.55):it=='mine'?(sharp?tail:behind):it=='smoke'?behind:it=='shield'?t.hp<t.st.arm*(sharp?.45:.6)&&(!sharp||foe):it=='emp'?G.tanks.some(o=>o!=t&&Math.hypot(o.x-t.x,o.z-t.z)<35):it=='homing'?!!a.tgt:it=='betty'?G.tanks.some(o=>o!=t&&!(o.dead>0)&&Math.hypot(o.x-t.x,o.z-t.z)<25&&(o.x-t.x)*Math.sin(t.h)+(o.z-t.z)*Math.cos(t.h)<0):it=='harpoon'?!!hookTarget(t):it=='anvil'?!!anvilTarget(t):it=='crate'?!!crateTarget(t):1))I.item=1}}
  I.aim=null;I.fire=0;
  if(a.tgt){const o=a.tgt,d=Math.hypot(o.x-t.x,o.z-t.z),lead=d/t.st.sp;I.aim=Math.atan2(o.x+o.vx*lead-t.x,o.z+o.vz*lead-t.z)+a.er*a.d.sp;
-  if(Math.abs(wrapA(I.aim-t.tw))<(t.st.flame?FL.cone+1.5/Math.max(d,1):t.st.fix?.12:.06)&&t.heat<t.st.heat*a.d.hc&&aiShot(t,o,d)){I.fire=1;a.er=rnd(-1,1)}}else I.aim=t.h}
+  if(Math.abs(wrapA(I.aim-t.tw))<(t.st.flame?FL.cone+1.5/Math.max(d,1):t.st.fix?.12:.06)&&aiHeatOk(t,a)&&aiShot(t,o,d)){I.fire=1;a.er=rnd(-1,1)}}else I.aim=t.h}
 const inSmoke=o=>G.smokes.some(s=>Math.hypot(s.x-o.x,s.z-o.z)<s.r);
 
 /* physics */
@@ -3303,6 +3303,9 @@ function stepAmmo(dt){const on=amoOn();
  for(const c of ammoC){if(c.t>0)c.t-=dt;c.m.visible=on&&c.t<=0;if(!c.m.visible)continue;c.m.rotation.y+=dt;c.m.position.y=c.y+.9+Math.sin(G.t*2+c.ph)*.12;
   for(const t of G.tanks)if(!(t.dead>0)&&t.ammo<t.st.am&&Math.hypot(t.x-c.x,t.z-c.z)<AMO.r){t.ammo=Math.min(t.st.am,t.ammo+Math.ceil(t.st.am*AMO.give));c.t=AMO.cd;
    if(t.pi>=0){sfx('pick');toast(t,'Ammo +'+Math.ceil(t.st.am*AMO.give))}emit(c.x,c.y+1,c.z,12,{c:0xf2c230,v:3,up:3,l:.5,s:.6});break}}}
+// AI bursts: once heat reaches the difficulty cutoff (hc), hold fire until the gun cools to AIH.rest, so fire comes in bursts with gaps
+const AIH={rest:.2};
+function aiHeatOk(t,a){const h=t.heat/t.st.heat;if(h>=a.d.hc)a.cool=1;else if(h<=AIH.rest)a.cool=0;return!a.cool}
 // AI fire discipline: ration ammo over the race. Behind budget (or low), only good shots (close, or a badly hurt target) are taken;
 // sharper AI is pickier, so Easy wastes rounds and Hard makes them count
 function aiShot(t,o,d){if(!amoOn())return 1;const f=t.ammo/t.st.am,L=G.cfg.laps,p=L?clamp(t.score/(L*N),0,1):.5,
