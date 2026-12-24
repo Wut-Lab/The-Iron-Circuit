@@ -1078,18 +1078,19 @@ function mossAt(x,z){const X=TR.mir?-x:x,d=distAt(x,z),n=.5+.3*Math.sin(X*.061+2
  return clamp((n-.33)*3,0,1)*clamp((d-RW-2)/5,0,1)*clamp((120-d)/50,0,1)*(TR.lake?clamp((lakeE(x,z)-1.12)*4,0,1):1)}
 // red rock country (TR.red): share of red earth in the ground, 0 (pale sand) to 1; the road verge stays pale
 function redAt(x,z){const X=TR.mir?-x:x,n=.56+.34*Math.sin(X*.031+1.6*Math.sin(z*.017))+.3*Math.sin(z*.037+1.4*Math.sin(X*.021)+2);return clamp(n*1.5-.2,0,1)*clamp((distAt(x,z)-RW-3)/7,0,1)}
-// hill (TR.hill = [x, z, radius, height]) filling a bend: a cliff stands at the road's edge and the ground climbs on from its top. hillAt = share of
-// the height at (x, z). HILL.verge = metres from the road to the cliff, face = depth of the cliff, rim = its share of the height, run = metres from
-// the trail to the full height, fade = metres over which the hill sinks away at its rim.
-// The trail (TR.trail, the shortcut) climbs across it as a level bench, bed metres either side of its middle, from the road to top = the share at the
-// cliff edge where it ends; start = metres of trail before the climb, shelf = metres over which the ground below it evens out to the cliff top
-const HILL={verge:2.4,face:3.6,rim:.36,run:42,fade:42,bed:6.5,top:.4,start:24,shelf:16};
+// hill (TR.hill = [x, z, radius, height]) filling a bend, with a cliff at the road's edge. hillAt = share of the height at (x, z).
+// HILL.verge = metres from the road to the cliff, face = depth of the cliff, rim = its share of the height, fade = metres over which the hill sinks away
+// at its rim. The trail (TR.trail, the shortcut) climbs onto the hill and runs along its crest to the cliff edge: level for bed metres either side of its
+// middle, up to top = the share at the edge; start = metres of trail before the climb, climb = share of the rest it takes to get up, by which point
+// it has gained up of the height. shelf = metres over which the ground falls from the trail to the cliff top, back = fall on the other side, over run metres
+const HILL={verge:2.4,face:3.6,rim:.36,fade:42,bed:7,top:.54,start:44,climb:.75,up:.84,shelf:20,back:.2,run:44};
 const hillFoot=i=>RW+HILL.verge+.7*th(Math.round(i),4,81),ease01=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
 const roadSide=(x,z)=>{const s=SM[idxAt(x,z)];return(x-s.x)*s.nx+(z-s.z)*s.nz>0?1:-1};   // side of the road (x, z) is on, +1 = left
 // only on the side of the road the hill's centre is on; vis=1: ground mesh, kept below the rock face that covers it
 function hillAt(x,z,vis){const [a,b,r]=TR.hill,D=Math.hypot(x-a,z-b);if(D>r+40)return 0;const e=ease01((r-D)/HILL.fade),sd=roadSide(a,b);if(roadSide(x,z)!=sd)return 0;
- const d=distAt(x,z),o=d-hillFoot(idxAt(x,z));if(o<2.6)return 0;const X=TR.mir?-x:x,{L}=TR.scF,q=TR.scF.loc(x,z),u=q.o*sd,g=clamp((r+40-D)/40,0,1),up=ease01((u-HILL.bed)/HILL.run),bed=HILL.top*ease01((q.s-HILL.start)/(L-HILL.start)*.5)*2*g,
-  h=u>HILL.bed?lerp(bed,e,up):lerp(bed,e*(HILL.rim+.07*Math.sin(X*.09+z*.13)),ease01((-u-HILL.bed)/HILL.shelf))-Math.max(0,d-28)*TR.can/TR.hill[3]*(1-up)*g*ease01(q.s/50);   // takes out the rise of the land (TR.can) along the trail, so it climbs evenly
+ const d=distAt(x,z),o=d-hillFoot(idxAt(x,z));if(o<2.6)return 0;const X=TR.mir?-x:x,q=TR.scF.loc(x,z),u=q.o*sd,t=clamp((q.s-HILL.start)/(TR.scF.L-HILL.start),0,1),bed=e*HILL.top*(HILL.up*ease01(t/HILL.climb)+(1-HILL.up)*t),
+  side=u>0?bed*(1-HILL.back/HILL.top*ease01((u-HILL.bed)/HILL.run)):lerp(bed,Math.min(bed*.9,e*(HILL.rim+.05*Math.sin(X*.09+z*.13))),ease01((-u-HILL.bed)/HILL.shelf)),
+  h=side-Math.max(0,d-28)*TR.can/TR.hill[3]*e*ease01(q.s/50);   // the hill takes the place of the rising land (TR.can)
  return h*(vis?clamp((o-HILL.face-1)/5,0,1):1)}
 // canyon (TR.canyon = [first, last sample]): metres from the centre line to the foot of the wall on side e, its height and the width of its top.
 // The mouths flare open over CAN.ease samples. canyonIn = is (x, z) inside a wall?
@@ -1752,7 +1753,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.coal)sootSpots();
  // ground
  const g=new THREE.PlaneGeometry(660,660,165,165).rotateX(-Math.PI/2),pa=g.attributes.position,cols=new Float32Array(pa.count*3),gc=new THREE.Color(TR.gc);
- for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.hill){const k=hillAt(x,z);if(k>.02){const q=clamp(.5+.9*Math.sin(k*TR.hill[3]*.42),0,1);tc.lerp(tc2.setRGB(lerp(1.02,.82,q)*n,lerp(.86,.47,q)*n,lerp(.7,.36,q)*n),.8*Math.min(1,k*6))}}if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
+ for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.hill&&hillAt(x,z)){const k=y/TR.hill[3];if(k>.02){const q=clamp(.5+.9*Math.sin(k*TR.hill[3]*.42),0,1);tc.lerp(tc2.setRGB(lerp(1.02,.82,q)*n,lerp(.86,.47,q)*n,lerp(.7,.36,q)*n),.8*Math.min(1,k*6))}}if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();
  const gt=TR.pcb?pcbTex():groundTex(TR.id);gt.repeat.set(TR.pcb?9:60,TR.pcb?9:60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
  if(TR.sea!=null)buildSea();
