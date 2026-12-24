@@ -1083,7 +1083,7 @@ function redAt(x,z){const X=TR.mir?-x:x,n=.56+.34*Math.sin(X*.031+1.6*Math.sin(z
 // at its rim. The trail (TR.trail, the shortcut) climbs onto the hill and runs along its crest to the cliff edge: level for bed metres either side of its
 // middle, up to top = the share at the edge; start = metres of trail before the climb. On the way it crosses the quarry floor (TR.pit = [from, to metres up the trail,
 // height of the floor]), then ramps up to lip of the top height by crest metres from the edge. shelf = metres over which the ground falls from the trail to the cliff top, back = fall on the other side, over run metres
-const HILL={verge:2.4,face:3.6,rim:.36,fade:42,bed:7,top:.48,start:44,lip:.9,crest:28,floor:32,out:15,shelf:20,back:.2,run:44};
+const HILL={verge:2.4,face:3.6,rim:.36,fade:42,bed:7,top:.48,start:56,lip:.9,crest:28,floor:32,out:15,shelf:20,back:.2,run:44};
 // share of the hill's height the trail has reached s metres up it; pitSpan = 1 along the quarry floor, easing to 0 over HILL.out metres past its ends
 const pitSpan=s=>{const [a,b]=TR.pit;return ease01((s-a+HILL.out)/HILL.out)*ease01((b+HILL.out-s)/HILL.out)};
 function trailRise(s){const [a,b,y]=TR.pit,L=TR.scF.L,f=y/TR.hill[3],c=L-HILL.crest,m=HILL.top*HILL.lip;return s<b?f*ease01((s-HILL.start)/(a-HILL.start)):s<c?lerp(f,m,ease01((s-b)/(c-b))):lerp(m,HILL.top,clamp((s-c)/HILL.crest,0,1))}
@@ -1093,10 +1093,14 @@ const hillFoot=i=>RW+HILL.verge+.7*th(Math.round(i),4,81),ease01=k=>{k=clamp(k,0
 const roadSide=(x,z)=>{const s=SM[idxAt(x,z)];return(x-s.x)*s.nx+(z-s.z)*s.nz>0?1:-1};   // side of the road (x, z) is on, +1 = left
 // only on the side of the road the hill's centre is on; vis=1: ground mesh, kept below the rock face that covers it
 function hillAt(x,z,vis){const [a,b,r]=TR.hill,D=Math.hypot(x-a,z-b);if(D>r+40)return 0;const e=ease01((r-D)/HILL.fade),sd=roadSide(a,b);if(roadSide(x,z)!=sd)return 0;
- const d=distAt(x,z),o=d-hillFoot(idxAt(x,z));if(o<2.6)return 0;const X=TR.mir?-x:x,q=TR.scF.loc(x,z),u=q.o*sd,bed=e*trailRise(q.s),w=pitSpan(q.s),lv=u>0?lerp(HILL.bed,HILL.floor,w):HILL.bed+w*4,
+ const d=distAt(x,z),o=d-hillFoot(idxAt(x,z)),q=TR.scF.loc(x,z),u=q.o*sd,
+  way=q.s<TR.scF.L/2?(1-ease01((Math.abs(u)-4)/2.5))*ease01((d-RW-1)/4):0;   // the foot of the trail crosses the line of the cliff: there the ground ramps up from the road's edge instead
+ if(o<2.6&&!way)return 0;const X=TR.mir?-x:x,bed=e*trailRise(q.s),w=pitSpan(q.s),lv=u>0?lerp(HILL.bed,HILL.floor,w):HILL.bed+w*4,
   side=u>0?bed*(1-HILL.back/HILL.top*ease01((u-lv)/HILL.run)):lerp(bed,Math.min(bed*.9,e*(HILL.rim+.05*Math.sin(X*.09+z*.13))),ease01((-u-lv)/HILL.shelf)),
   h=side-Math.max(0,d-28)*TR.can/TR.hill[3]*e*ease01(q.s/50);   // the hill takes the place of the rising land (TR.can)
- return h*(vis?clamp((o-HILL.face-1)/5,0,1):1)}
+ return h*Math.max(way,vis?clamp((o-HILL.face-1)/5,0,1):o<2.6?0:1)}
+// height of the trail's dirt above the ground: thin at the road's edge, so tanks and eye meet no lip
+const trailLift=(x,z)=>.1+.2*ease01((distAt(x,z)-RW-1.5)/7);
 // canyon (TR.canyon = [first, last sample]): metres from the centre line to the foot of the wall on side e, its height and the width of its top.
 // The mouths flare open over CAN.ease samples. canyonIn = is (x, z) inside a wall?
 const CAN={foot:12.6,ease:9,flare:17,face:7.6,back:8};
@@ -1773,19 +1777,19 @@ function buildWorld(ti,mir){const rnd=srn;
  // a breakable fence, explosive barrels to weave past and a mud patch
  let rock=null;   // log and cliff; they join the ground once the road-level parts are laid
  if(TR.scS){const SCW=cutW(),{L,pt}=TR.scF,n=Math.ceil(L/1.5),{tx:dx,tz:dz}=pt(0),v=[],uv=[],ix=[],W=6;
-  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const {x,z}=pt(i/n,-SCW+2*SCW*j/W);v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:TR.trail?.3:.14),z);uv.push(j/W,L*i/n/20)}
+  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const {x,z}=pt(i/n,-SCW+2*SCW*j/W);v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:TR.trail?trailLift(x,z):.14),z);uv.push(j/W,L*i/n/20)}
    if(i<n)for(let j=0;j<W;j++){const k=i*(W+1)+j;ix.push(k,k+1,k+W+1,k+1,k+W+2,k+W+1)}}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));sg.setIndex(ix);sg.computeVertexNormals();
   const sm=new THREE.Mesh(sg,mL(TR.cut?0x6f7f98:0xffffff,{map:roadTex(TR.cut?TR.cut.road:'dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3}));sm.receiveShadow=true;world.add(sm);
   // edging: off the main road only, one piece every 2.4 m on each side
   const urb=['city','yard','harbor','grid'].includes(TR.id),ed=[[],[]];
-  if(TR.cut)cutRails(pt,L);else for(let d=0;d<=L;d+=2.4)for(const sd of[-1,1]){const q=pt(d/L,sd*(SCW+.6));if(distAt(q.x,q.z)<RW+2.5||TR.mine&&d>L*.28&&d<L*.86||TR.trunk&&sd==(TR.mir?1:-1)&&d>TR.crag[0]-1&&d<TR.crag[1]||TR.pit&&d>TR.pit[0]-2&&d<TR.pit[1]+2)continue;const k=urb?(Math.round(d/2.4)%2):0,sc=urb?1:rnd(.6,1.1);
+  if(TR.cut)cutRails(pt,L);else for(let d=0;d<=L;d+=2.4)for(const sd of[-1,1]){const q=pt(d/L,sd*(SCW+.6));if(distAt(q.x,q.z)<RW+2.5||TR.mine&&d>L*.28&&d<L*.86||TR.trunk&&sd==(TR.mir?1:-1)&&d>TR.crag[0]-1&&d<TR.crag[1]||TR.pit&&(d<56||d>TR.pit[0]-2&&d<TR.pit[1]+2))continue;const k=urb?(Math.round(d/2.4)%2):0,sc=urb?1:rnd(.6,1.1);
    ed[k].push({x:q.x,y:H(q.x,q.z)+(urb?.3:.1),z:q.z,sx:sc,sy:urb?1:sc*rnd(.6,.9),sz:sc,r:urb?Math.atan2(dx,dz):rnd(0,TAU)})}
   const eg=urb?box(.7,.6,2):DO(.7),em=urb?[mL(0xc8322a),mL(0xe8e4dc)]:[mL(TR.id=='snow'||TR.id=='gale'?0xb8c0c8:TR.id=='caldera'?0x4a3a34:0x8a7a68,{roughness:1})];
   ed.forEach((l,k)=>{if(l.length&&em[k])world.add(inst(eg,em[k],l))});
   // hazard posts either side of the mouth; a shallow shortcut leaves the road later, so its mouth is where it clears the wall.
   // Heatsinks take the place of the post on the open side
-  let mf=.07;if(TR.cut)while(mf<.4&&distAt(pt(mf,0).x,pt(mf,0).z)<TR.wall+1.5)mf+=.01;
+  let mf=.07;if(TR.cut||TR.trail)while(mf<.4&&distAt(pt(mf,0).x,pt(mf,0).z)<(TR.trail?RW+7:TR.wall+1.5))mf+=.01;
   for(const sd of TR.cut?.sink?[Math.sign(TR.cut.bow)]:[-1,1]){const q=pt(mf,sd*(SCW+.9)),m=new THREE.Mesh(box(.35,2.4,.35),mL(0xffffff,{map:hazTex()}));m.position.set(q.x,H(q.x,q.z)+1.2,q.z);m.castShadow=S.q>0;world.add(m)}
   // breakable fence across the mouth, then two explosive barrels on alternate sides, mud between them
   if(!TR.trail){const m=pt(mf+.05,0);for(const o of TR.cut?[-1.4,1.4]:[-2.4,0,2.4])addOb('fence',m.x+m.tz*o,m.z-m.tx*o,Math.atan2(m.tx,m.tz))}
@@ -3212,13 +3216,13 @@ function cragWall(pt,L){const [a,b]=TR.crag,C={sd:TR.mir?1:-1,loc:TR.scF.loc},sd
  const o=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95}));o.castShadow=o.receiveShadow=true;world.add(o);return C}
 // marks worn into a dirt shortcut along line(d) = metres to the left of its middle, from d0 to d1: a pair of bands gauge metres either side, w = half their
 // width; tyre = chevron tyre print in place of tank tread
-function layTracks(pt,L,op,line,d0,d1,{gauge=1.05,w=.28,tyre=0,lift=.17}={}){const t=tyre?cvTex('tyre',32,64,(c,W,h)=>{c.fillStyle='#000';c.fillRect(0,0,W,h);c.fillStyle='#888';c.fillRect(5,0,22,h);c.strokeStyle='#fff';c.lineWidth=4;for(let k=-1;k<5;k++){c.beginPath();c.moveTo(5,k*16);c.lineTo(16,k*16+9);c.lineTo(27,k*16);c.stroke()}}):
+function layTracks(pt,L,op,line,d0,d1,{gauge=1.05,w=.28,tyre=0,lift=()=>.17}={}){const t=tyre?cvTex('tyre',32,64,(c,W,h)=>{c.fillStyle='#000';c.fillRect(0,0,W,h);c.fillStyle='#888';c.fillRect(5,0,22,h);c.strokeStyle='#fff';c.lineWidth=4;for(let k=-1;k<5;k++){c.beginPath();c.moveTo(5,k*16);c.lineTo(16,k*16+9);c.lineTo(27,k*16);c.stroke()}}):
   cvTex('tread',32,64,(c,W,h)=>{c.fillStyle='#000';c.fillRect(0,0,W,h);c.fillStyle='#777';c.fillRect(4,0,24,h);c.fillStyle='#fff';for(let k=0;k<4;k++)c.fillRect(2,k*16+3,28,8)}),v=[],uv=[],ix=[],n=Math.ceil((d1-d0)/1.2);t.wrapT=THREE.RepeatWrapping;
- for(const e of[-1,1]){const o=v.length/3;for(let i=0;i<=n;i++){const d=d0+(d1-d0)*i/n,q=line(d)+e*gauge;for(const u of[-w,w]){const p=pt(d/L,q+u);v.push(p.x,H(p.x,p.z)+lift,p.z);uv.push(u<0?0:1,d/1.6)}if(i<n){const k=o+i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}}
+ for(const e of[-1,1]){const o=v.length/3;for(let i=0;i<=n;i++){const d=d0+(d1-d0)*i/n,q=line(d)+e*gauge;for(const u of[-w,w]){const p=pt(d/L,q+u);v.push(p.x,H(p.x,p.z)+lift(p.x,p.z),p.z);uv.push(u<0?0:1,d/1.6)}if(i<n){const k=o+i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
  world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x2c1c0e,alphaMap:t,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5})))}
 // hill trail: two tank tracks and two sets of tyre tracks weaving across each other up to the edge
-function trailTracks(pt,L){const g=TR.mir?-1:1,tyre={gauge:.8,w:.17,tyre:1,lift:.35},tank={lift:.34};
+function trailTracks(pt,L){const g=TR.mir?-1:1,tyre={gauge:.8,w:.17,tyre:1,lift:(x,z)=>trailLift(x,z)+.06},tank={lift:(x,z)=>trailLift(x,z)+.05};
  layTracks(pt,L,.42,d=>g*(.5*Math.sin(d*.045)+.3),12,L,tank);layTracks(pt,L,.3,d=>g*(-.9+.8*Math.sin(d*.03+2)),12,L,tank);
  layTracks(pt,L,.42,d=>g*(1.1*Math.sin(d*.038+4)+.4),12,L,tyre);layTracks(pt,L,.34,d=>g*(-1.4+.7*Math.sin(d*.052+1)),12,L,tyre)}
 // faint tread marks worn into the log shortcut: one pair past the log, a fainter one peeling off up to its foot
