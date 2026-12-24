@@ -473,7 +473,7 @@ const TRACKS=[
   {k:'bush',n:80,min:11,max:80,cl:20,sp:8,road:[15,32],t:[0xc8d8a8,0xa8b890]},{k:'tuft',n:200,min:9,max:60,cl:34,sp:8,road:[13,26],t:[0xe0d890,0xc8d088]},{k:'flowers',n:70,min:9,max:50,cl:14,sp:6,road:[13,22],t:[0xffffff]},{k:'oak',n:12,min:18,max:60,cl:3,sp:7,road:[24,34],t:[0xe8f0b8,0xd0e0a0]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'rockarch',i:120,s:-1,d:50},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:64,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-200],[140,-190],[220,-90],[170,10],[230,120],[120,210],[-20,170],[-120,220],[-220,120],[-180,-20],[-230,-130],[-120,-210]],
  sq:[['fast',384],['slow',309,-2.8,7],['slow',314,2.8,7],['slow',319,-2.8,7]],   // run to the line and the first ramp; a slalom into the corner
- sc:[58,134],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[240,60],[234,85],[224,109]],gate:140,lock:[76,70],quarry:[270,-82,17,4.5],pile:[108,22,14,10],boost:[172,5.5],hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
+ sc:[58,134],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[240,60],[234,85],[224,109]],gate:140,lock:[76,70],pit:[92,142,8],pile:[107,18.5,11.5,8.5],boost:[172,5.5],hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
 {id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x6f8894,h:130},scatter:[
   {k:'spruce',n:420,min:13,max:44,cl:48,sp:6.5,road:[18,27],t:[0xffffff,0xd0e0d8,0xb8d0c4]},{k:'spruce',n:560,min:28,max:100,cl:64,sp:11,road:[36,66],t:[0xffffff,0xc8dcd4,0xa8c4bc]},{k:'pine',n:70,min:13,max:60,cl:14,sp:9,road:[16,34],t:[0xd8f0d8,0xb8d8b8]},
   {k:'fern',n:240,min:9,max:60,cl:34,sp:9,road:[14,30],z:'moss',t:[0xc0d0a8,0x9cb488]},{k:'bush',n:70,min:10,max:60,cl:18,sp:8,road:[15,30],z:'moss',t:[0xc8d8b0,0xa8c098]},
@@ -591,7 +591,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;if(m.post)m.post[0]=-m.post[0];m.mesas?.forEach(q=>q[0]=-q[0]);if(m.hill)m.hill[0]=-m.hill[0];if(m.quarry)m.quarry[0]=-m.quarry[0];m.trail?.forEach(q=>q[0]=-q[0]);m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);for(const k of['cpu','gpu','ssd'])if(m[k])m[k][0]=-m[k][0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];m.caps?.forEach(q=>q[1]=-q[1]);if(m.cut){m.cut.sq[1]=-m.cut.sq[1];m.cut.bow=-m.cut.bow}if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;if(m.post)m.post[0]=-m.post[0];m.mesas?.forEach(q=>q[0]=-q[0]);if(m.hill)m.hill[0]=-m.hill[0];m.trail?.forEach(q=>q[0]=-q[0]);m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);for(const k of['cpu','gpu','ssd'])if(m[k])m[k][0]=-m[k][0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];m.caps?.forEach(q=>q[1]=-q[1]);if(m.cut){m.cut.sq[1]=-m.cut.sq[1];m.cut.bow=-m.cut.bow}if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -1081,15 +1081,20 @@ function redAt(x,z){const X=TR.mir?-x:x,n=.56+.34*Math.sin(X*.031+1.6*Math.sin(z
 // hill (TR.hill = [x, z, radius, height]) filling a bend, with a cliff at the road's edge. hillAt = share of the height at (x, z).
 // HILL.verge = metres from the road to the cliff, face = depth of the cliff, rim = its share of the height, fade = metres over which the hill sinks away
 // at its rim. The trail (TR.trail, the shortcut) climbs onto the hill and runs along its crest to the cliff edge: level for bed metres either side of its
-// middle, up to top = the share at the edge; start = metres of trail before the climb, climb = share of the rest it takes to get up, by which point
-// it has gained up of the height. shelf = metres over which the ground falls from the trail to the cliff top, back = fall on the other side, over run metres
-const HILL={verge:2.4,face:3.6,rim:.36,fade:42,bed:7,top:.54,start:44,climb:.75,up:.84,shelf:20,back:.2,run:44};
+// middle, up to top = the share at the edge; start = metres of trail before the climb. On the way it crosses the quarry floor (TR.pit = [from, to metres up the trail,
+// height of the floor]), then ramps up to lip of the top height by crest metres from the edge. shelf = metres over which the ground falls from the trail to the cliff top, back = fall on the other side, over run metres
+const HILL={verge:2.4,face:3.6,rim:.36,fade:42,bed:7,top:.54,start:44,lip:.9,crest:28,floor:32,out:15,shelf:20,back:.2,run:44};
+// share of the hill's height the trail has reached s metres up it; pitSpan = 1 along the quarry floor, easing to 0 over HILL.out metres past its ends
+const pitSpan=s=>{const [a,b]=TR.pit;return ease01((s-a+HILL.out)/HILL.out)*ease01((b+HILL.out-s)/HILL.out)};
+function trailRise(s){const [a,b,y]=TR.pit,L=TR.scF.L,f=y/TR.hill[3],c=L-HILL.crest,m=HILL.top*HILL.lip;return s<b?f*ease01((s-HILL.start)/(a-HILL.start)):s<c?lerp(f,m,ease01((s-b)/(c-b))):lerp(m,HILL.top,clamp((s-c)/HILL.crest,0,1))}
+// how much of (x, z) is quarry floor, 0 to 1
+function pitAt(x,z){const q=TR.scF.loc(x,z),u=q.o*roadSide(TR.hill[0],TR.hill[1]);return u<-20||u>45?0:pitSpan(q.s)*ease01((u+17)/6)*ease01((HILL.floor+6-u)/6)}
 const hillFoot=i=>RW+HILL.verge+.7*th(Math.round(i),4,81),ease01=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
 const roadSide=(x,z)=>{const s=SM[idxAt(x,z)];return(x-s.x)*s.nx+(z-s.z)*s.nz>0?1:-1};   // side of the road (x, z) is on, +1 = left
 // only on the side of the road the hill's centre is on; vis=1: ground mesh, kept below the rock face that covers it
 function hillAt(x,z,vis){const [a,b,r]=TR.hill,D=Math.hypot(x-a,z-b);if(D>r+40)return 0;const e=ease01((r-D)/HILL.fade),sd=roadSide(a,b);if(roadSide(x,z)!=sd)return 0;
- const d=distAt(x,z),o=d-hillFoot(idxAt(x,z));if(o<2.6)return 0;const X=TR.mir?-x:x,q=TR.scF.loc(x,z),u=q.o*sd,t=clamp((q.s-HILL.start)/(TR.scF.L-HILL.start),0,1),bed=e*HILL.top*(HILL.up*ease01(t/HILL.climb)+(1-HILL.up)*t),
-  side=u>0?bed*(1-HILL.back/HILL.top*ease01((u-HILL.bed)/HILL.run)):lerp(bed,Math.min(bed*.9,e*(HILL.rim+.05*Math.sin(X*.09+z*.13))),ease01((-u-HILL.bed)/HILL.shelf)),
+ const d=distAt(x,z),o=d-hillFoot(idxAt(x,z));if(o<2.6)return 0;const X=TR.mir?-x:x,q=TR.scF.loc(x,z),u=q.o*sd,bed=e*trailRise(q.s),w=pitSpan(q.s),lv=u>0?lerp(HILL.bed,HILL.floor,w):HILL.bed+w*4,
+  side=u>0?bed*(1-HILL.back/HILL.top*ease01((u-lv)/HILL.run)):lerp(bed,Math.min(bed*.9,e*(HILL.rim+.05*Math.sin(X*.09+z*.13))),ease01((-u-lv)/HILL.shelf)),
   h=side-Math.max(0,d-28)*TR.can/TR.hill[3]*e*ease01(q.s/50);   // the hill takes the place of the rising land (TR.can)
  return h*(vis?clamp((o-HILL.face-1)/5,0,1):1)}
 // canyon (TR.canyon = [first, last sample]): metres from the centre line to the foot of the wall on side e, its height and the width of its top.
@@ -1127,7 +1132,6 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
   if(TR.gz[i]&&(vis||d>RW-1.4))h-=TR.gd*(vis?1:Math.min(1,(d-RW+1.4)*.25));if(vis&&TR.mo[i]&&d>RW+4.5)h+=13*clamp((24-d)/8,0,1)}
  else if(TR.can)h+=Math.max(0,d-28)*TR.can;
  if(TR.hill)h+=TR.hill[3]*hillAt(x,z,vis);
- if(TR.quarry){const [a,b,r,y]=TR.quarry;h=lerp(y,h,ease01((Math.hypot(x-a,z-b)-r)/9))}   // quarry floor: level ground cut into the slope
  if(TR.lake){const k=clamp((lakeE(x,z)-1)*TR.lake[3]/LAKE.bank,0,1);h=lerp(TR.lake[5],h,k*k*(3-2*k))}
  if(TR.bk){const i=idxAt(x,z),s=SM[i],W=TR.wall,o=clamp((x-s.x)*s.nx+(z-s.z)*s.nz,-W,W);let b=TR.bk[i],l=TR.bl[i];
   if(TR.ease){const u=((x-s.x)*s.tx+(z-s.z)*s.tz)/TR.bs,j=(i+(u<0?N-1:1))%N,f=Math.min(1,Math.abs(u));b=lerp(b,TR.bk[j],f);l=lerp(l,TR.bl[j],f)}h+=b*o+l*W}
@@ -1754,7 +1758,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.coal)sootSpots();
  // ground
  const g=new THREE.PlaneGeometry(660,660,165,165).rotateX(-Math.PI/2),pa=g.attributes.position,cols=new Float32Array(pa.count*3),gc=new THREE.Color(TR.gc);
- for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.hill&&hillAt(x,z)){const k=y/TR.hill[3];if(k>.02){const q=clamp(.5+.9*Math.sin(k*TR.hill[3]*.42),0,1);tc.lerp(tc2.setRGB(lerp(1.02,.82,q)*n,lerp(.86,.47,q)*n,lerp(.7,.36,q)*n),.8*Math.min(1,k*6))}}if(TR.quarry){const k=1-ease01((Math.hypot(x-TR.quarry[0],z-TR.quarry[1])-TR.quarry[2]+3)/8);if(k)tc.lerp(tc2.setRGB(.74*n,.68*n,.66*n),.8*k)}if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
+ for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.hill&&hillAt(x,z)){const k=y/TR.hill[3];if(k>.02){const q=clamp(.5+.9*Math.sin(k*TR.hill[3]*.42),0,1);tc.lerp(tc2.setRGB(lerp(1.02,.82,q)*n,lerp(.86,.47,q)*n,lerp(.7,.36,q)*n),.8*Math.min(1,k*6))}}if(TR.pit){const k=pitAt(x,z);if(k)tc.lerp(tc2.setRGB(.8*n,.68*n,.62*n),.9*k)}if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();
  const gt=TR.pcb?pcbTex():groundTex(TR.id);gt.repeat.set(TR.pcb?9:60,TR.pcb?9:60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
  if(TR.sea!=null)buildSea();
@@ -1775,7 +1779,7 @@ function buildWorld(ti,mir){const rnd=srn;
   const sm=new THREE.Mesh(sg,mL(TR.cut?0x6f7f98:0xffffff,{map:roadTex(TR.cut?TR.cut.road:'dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3}));sm.receiveShadow=true;world.add(sm);
   // edging: off the main road only, one piece every 2.4 m on each side
   const urb=['city','yard','harbor','grid'].includes(TR.id),ed=[[],[]];
-  if(TR.cut)cutRails(pt,L);else for(let d=0;d<=L;d+=2.4)for(const sd of[-1,1]){const q=pt(d/L,sd*(SCW+.6));if(distAt(q.x,q.z)<RW+2.5||TR.mine&&d>L*.28&&d<L*.86||TR.trunk&&sd==(TR.mir?1:-1)&&d>TR.crag[0]-1&&d<TR.crag[1])continue;const k=urb?(Math.round(d/2.4)%2):0,sc=urb?1:rnd(.6,1.1);
+  if(TR.cut)cutRails(pt,L);else for(let d=0;d<=L;d+=2.4)for(const sd of[-1,1]){const q=pt(d/L,sd*(SCW+.6));if(distAt(q.x,q.z)<RW+2.5||TR.mine&&d>L*.28&&d<L*.86||TR.trunk&&sd==(TR.mir?1:-1)&&d>TR.crag[0]-1&&d<TR.crag[1]||TR.pit&&d>TR.pit[0]-2&&d<TR.pit[1]+2)continue;const k=urb?(Math.round(d/2.4)%2):0,sc=urb?1:rnd(.6,1.1);
    ed[k].push({x:q.x,y:H(q.x,q.z)+(urb?.3:.1),z:q.z,sx:sc,sy:urb?1:sc*rnd(.6,.9),sz:sc,r:urb?Math.atan2(dx,dz):rnd(0,TAU)})}
   const eg=urb?box(.7,.6,2):DO(.7),em=urb?[mL(0xc8322a),mL(0xe8e4dc)]:[mL(TR.id=='snow'||TR.id=='gale'?0xb8c0c8:TR.id=='caldera'?0x4a3a34:0x8a7a68,{roughness:1})];
   ed.forEach((l,k)=>{if(l.length&&em[k])world.add(inst(eg,em[k],l))});
@@ -1791,6 +1795,7 @@ function buildWorld(ti,mir){const rnd=srn;
   if(TR.trail)trailTracks(pt,L);
   if(TR.lock)trailGate(at,pt,L);
   if(TR.pile)gravelPile(pt,L);
+  if(TR.pit)quarryYard(pt,L);
   if(TR.boost){const [d,w]=TR.boost,q=pt(d/L);TR.boostAt={k:'fast',x:q.x,z:q.z,c:q.tz,s:q.tx,w}}
   if(TR.trunk){const K=fallenTrunk(pt,L),C=cragWall(pt,L);trailRuts(pt,L);rock=[K,C]}}   // a mine tunnel is dry
  for(const p of TR.pt)mkPatch(p);
@@ -1818,7 +1823,6 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.lake)frozenLake();
  if(TR.glacier)glacier();
  if(TR.mesas)redRock(at);
- if(TR.quarry)quarryPlant();
  if(TR.mist)mistBanks(at);
  if(TR.ram)ramSticks(at);
  if(TR.slots)ramSlots(at);
@@ -3252,14 +3256,17 @@ function rockSkin(P,wrap,tone){const v=[],c=[],col=new THREE.Color(),n=P.length,
 function rockArch(half,h){const P=[],S=22,G=9;for(let i=0;i<=S;i++){const t=Math.PI*i/S,x=-Math.cos(t)*half,y=Math.sin(t)**.75*h-1,w=Math.abs(Math.cos(t)),R=2.5+3*w**3+.5*th(i,1,65),nx=-Math.cos(t),ny=Math.sin(t);
   P.push(Array.from({length:G+1},(_,j)=>{const a=j%G/G*TAU,q=R*(1+.22*(th(i,j%G,66)-.5));return[x+nx*Math.cos(a)*q,y+ny*Math.cos(a)*q,Math.sin(a)*q*1.25]}))}return rockSkin(P,0,0xc0653c)}
 // cliff between the road and the hill: solid only from below, so a tank coming off the top drops over it
-function hillCliff(at,add,plant){const [a,b,r]=TR.hill,P=[],T=[0,2,5,8];let n=0;while(Math.hypot(SM[n].x-a,SM[n].z-b)>r)n++;let m=n;while(Math.hypot(SM[m].x-a,SM[m].z-b)<=r)m++;
+function hillCliff(at,add,plant){const [a,b,r]=TR.hill,P=[],T=[0,2,5,8];let n=0;const onTrail=(x,z,m)=>{const q=TR.scF.loc(x,z);return q.s<TR.scF.L/2&&Math.abs(q.o)<cutW()+m};   // near the lower half of the trail, which passes the low end of the cliff
+ while(Math.hypot(SM[n].x-a,SM[n].z-b)>r)n++;let m=n;while(Math.hypot(SM[m].x-a,SM[m].z-b)<=r)m++;
  const e=roadSide(a,b),top0=i=>{const f=hillFoot(i),p=at(i,e*f),q=at(i,e*(f+HILL.face));return H(q.x,q.z)-H(p.x,p.z)};while(top0(n)<.9)n++;while(top0(m)<.9)m--;
  for(let i=n-1;i<=m+1;i++){const F=hillFoot(i),pt=(o,y)=>{const p=at(i,e*(F+o));return[p.x,y??H(p.x,p.z),p.z]},f=pt(0),y0=f[1]-.4,top=pt(HILL.face)[1],h=top-y0;
-  P.push([...ROCK.STEP.map(([u,k],j)=>pt(u/2+(j?.35*(th(i,j,82)-.5):0),y0+k*h+(j>1?Math.min(.5,h*.06)*(th(i,j,83)-.5):0))),...T.slice(1).map((o,j)=>pt(HILL.face+o,pt(HILL.face+o)[1]+(i<n||i>m?-.5:scD(pt(HILL.face+o)[0],pt(HILL.face+o)[2])<cutW()+2.5?-.35:j<T.length-2?.12:-.6)))]);
-  const g=hillFoot(i+1);for(const u of[0,.5]){const p=at(i,e*(F+1.1)),q=at(i+1,e*(g+1.1)),x=lerp(p.x,q.x,u),z=lerp(p.z,q.z,u);if(h>1.6)solids.push({x,z,r:1.4,y:y0+h*.45})}
+  P.push([...ROCK.STEP.map(([u,k],j)=>pt(u/2+(j?.35*(th(i,j,82)-.5):0),y0+k*h+(j>1?Math.min(.5,h*.06)*(th(i,j,83)-.5):0))),...T.slice(1).map((o,j)=>pt(HILL.face+o,pt(HILL.face+o)[1]+(i<n||i>m?-.5:scD(pt(HILL.face+o)[0],pt(HILL.face+o)[2])<cutW()+2.5?-.35:j<T.length-2?.12:-.6)))]);for(const q of P[P.length-1])if(onTrail(q[0],q[2],1.6))q[1]=Math.min(q[1],y0-.5);
+  const g=hillFoot(i+1);for(const u of[0,.5]){const p=at(i,e*(F+1.1)),q=at(i+1,e*(g+1.1)),x=lerp(p.x,q.x,u),z=lerp(p.z,q.z,u);if(h>1.6&&!onTrail(x,z,2.2))solids.push({x,z,r:1.4,y:y0+h*.45})}
   if(h>1.6)for(const o of[2,7]){const p=at(i,e*(F+o));EX.push({x:p.x,z:p.z,r:4})}
   if(h>5&&th(i,3,84)<.4&&scD(...(q=>[q[0],q[2]])(pt(HILL.face+1.5)))>6){const p=pt(HILL.face+1.5);plant(...p,.7+.5*th(i,4,84))}}
  add(rockSkin(P))}
+// radius of a mesa's foot (nominal radius r, height h) at step j of the 30 round it
+const mesaR=(r,h,j)=>r*(1+.13*Math.sin(j/30*TAU*3+r)+.08*Math.sin(j/30*TAU*5+h)+.07*th((j%30+30)%30,r,73));
 function redRock(at){const m=mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95}),add=g=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;world.add(o);return o},top=[],
   plant=(x,y,z,k)=>top.push({x,y,z,sx:k,sy:k*.9,sz:k,r:x});
  // canyon walls: ledged face to the road, plain face behind, solid foot on both
@@ -3276,7 +3283,7 @@ function redRock(at){const m=mL(0xffffff,{vertexColors:true,side:THREE.DoubleSid
   add(rockSkin(P))}}
  if(TR.hill)hillCliff(at,add,plant);
  // mesas: the same ledged face all the way round, on a skirt of fallen stone
- for(const [x,z,r,h] of TR.mesas){const G=30,P=[],m=TR.mir?-1:1,R=j=>r*(1+.13*Math.sin(j/G*TAU*3+r)+.08*Math.sin(j/G*TAU*5+h)+.07*th(j,r,73)),D=j=>{const t=j%G/G*TAU;return[Math.cos(t)*m,Math.sin(t)]},yc=H(x,z),lo=Math.min(...Array.from({length:G},(_,j)=>H(x+D(j)[0]*(r*1.2+5),z+D(j)[1]*(r*1.2+5))))-1;
+ for(const [x,z,r,h] of TR.mesas){const G=30,P=[],m=TR.mir?-1:1,R=j=>mesaR(r,h,j),D=j=>{const t=j%G/G*TAU;return[Math.cos(t)*m,Math.sin(t)]},yc=H(x,z),lo=Math.min(...Array.from({length:G},(_,j)=>H(x+D(j)[0]*(r*1.2+5),z+D(j)[1]*(r*1.2+5))))-1;
   for(let j=0;j<G;j++){const [c,s]=D(j),q=R(j),K=(u,y)=>[x+c*(q-u),y,z+s*(q-u)];P.push([...ROCK.STEP.map(([u,f],n)=>K(u*1.25+(n?.8*(th(j,n,74)-.5):-5),n?lo+f*(yc+h-lo):lo-2)),K(q*.6,yc+h+.6),K(q,yc+h+.8)]);
    if(j%2==0)solids.push({x:x+c*q*.72,z:z+s*q*.72,r:q*.29});if(j%6==0)plant(...K(11+4*th(j,1,75),yc+h+.3),.9+.8*th(j,2,75))}
   solids.push({x,z,r:r*.6});EX.push({x,z,r:r*1.2+4});add(rockSkin(P,1))}
@@ -3328,8 +3335,7 @@ function gateStep(dt){const K=GATE;if(K.hit&&K.ft<GK.fall){K.ft=Math.min(GK.fall
  for(const b of obst)if(b.on&&Math.hypot(b.x-x,b.z-z)<GK.r+1.2)hitOb(b,999,null);
  for(const t of G.tanks){const dx=t.x-x,dz=t.z-z;if(t.dead>0||Math.hypot(dx,dz)>GK.r+2.2||K.v<3||G.t-(t.trT??-9)<1.2)continue;t.trT=G.t;t.vx=K.dx*K.v*.8+dx;t.vz=K.dz*K.v*.8+dz;damage(t,GK.dmg,null,dx,dz);sfx('crash',t.x,t.z);if(t.pi>=0)toast(t,'Hit by the boulder!')}
  if(left-ds<.05){gateRest();sfx('boomS',x,z);blastShake(x,z,SHK.impact,35);emit(x,y+.5,z,20,{c:0xd8a878,v:5,up:3,l:1,s:2.2})}}
-// quarry at a mesa's foot (TR.quarry = [x, z, radius of the floor, its height]): a conveyor dropping gravel on a heap, an excavator at the face, a haul truck
-// and cut stone. Machines are lists of painted parts, facing +z. QC = paint: yellow, black, steel, dark steel, glass, lamp, and two stone colours
+// quarry machines are lists of painted parts, facing +z. QC = paint: yellow, black, steel, dark steel, glass, lamp, and two stone colours
 const QC={y:0xe0a020,y2:0xc48a18,k:0x222427,s:0x7a7e84,d:0x43474d,g:0x24343f,l:0xfff0c0,r1:0xb8623c,r2:0x9a4e30};
 const qBox=(w,h,d,c,x,y,z,rx=0)=>part(rx?box(w,h,d).rotateX(rx):box(w,h,d),c,x,y,z);
 // tyre with hub and tread blocks, axle along x, sd = the side that faces out
@@ -3382,19 +3388,47 @@ function qConveyor(A,B){const g=[],mix=(t,x=0,y=0)=>[lerp(A[0],B[0],t)+x*ux,lerp
  // hopper on legs over the tail, motor house beside it
  const [x,,z]=A,Y4=Math.PI/4+Math.atan2(ux,uz);g.push(part(new THREE.CylinderGeometry(2.5,.9,2.2,4,1,true).rotateY(Y4),QC.y,x,3.7,z),part(new THREE.CylinderGeometry(2.4,.85,2.15,4,1,true).rotateY(Y4).scale(.96,1,.96),QC.y2,x,3.72,z),part(new THREE.CylinderGeometry(2.62,2.62,.2,4).rotateY(Y4),QC.y2,x,4.7,z),part(new THREE.CylinderGeometry(2.2,2.2,.25,4).rotateY(Y4),QC.r2,x,4.75,z));
  for(const e of[-1,1])for(const f of[-1,1])g.push(beam([x+e*1.7,0,z+f*1.7],[x+e*1.2,3.6,z+f*1.2],.24,QC.d));for(let k=0;k<6;k++)g.push(part(DO(.5),k%2?QC.r1:QC.r2,x+(th(k,9,93)-.5)*2,5,z+(th(k,10,93)-.5)*2));return g}
-function quarryPlant(){const [qx,qz,r]=TR.quarry,m=TR.mir?-1:1,a=[],put=(gs,x,z,yaw=0)=>{const g=merge(gs);g.rotateY(yaw);g.translate(x,0,z);a.push(g)},sol=(x,z,r)=>solids.push({x:qx+x*m,z:qz+z,r});
- put(qConveyor([7,1.5,5],[-5.5,6.6,-3]),0,0);put(qStones(5.2,4.2,110),-7.2,-4);put(qStones(3.2,2.2,120),-11.4,-.8);put(qExcavator(),9.5,-7.5,.75);put(qTruck(),-2,-11,1.9);
- for(const [x,h,z,t] of[[1,.8,9,.2],[-2.6,.8,9.6,-.1],[-.8,2.4,9.3,.1],[-6,.8,8,.5]])put([qBox(3,1.6,1.9,h>1?0xd08a5c:0xc0744a,0,h,0),qBox(3.04,.06,1.94,0x8a4a30,0,h-.25,0),...[-1,0,1].map(k=>part(C7(.09,.09,1.62,6),0x5a3020,k*.9,h,.95))],x,z,t);
- const o=new THREE.Mesh(merge(a),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}));o.position.set(qx,H(qx,qz)-.05,qz);o.scale.x=m;o.castShadow=o.receiveShadow=true;world.add(o);
- {const w=gravelMesh([[-7.2,-4,5.2,4.2,110],[-11.4,-.8,3.2,2.2,120]]);w.position.copy(o.position);w.scale.x=m;world.add(w)}
- for(const [x,z,q] of[[7,5,2.3],[3,2.2,1],[-2,-1,1],[-7.2,-4,4.6],[-11.4,-.8,2.6],[9.5,-7.5,2.6],[13,-3.6,1.4],[-2,-11,2.2],[-4.4,-10.2,1.9],[.6,-11.8,1.9],[-.8,9.3,2.7],[-6,8,1.6]])sol(x,z,q);EX.push({x:qx,z:qz,r:r+3})}
-// gravel pile between a mesa and the trail (TR.pile = [metres up the trail, metres across to its middle, radius, height]) with a loader working its foot; the loader
+// site cabin, lighting mast, fuel tank on its stand, traffic cone
+function qCabin(){const g=[qBox(2.6,2.5,6,0xd8d4c8,0,1.75,0),qBox(2.8,.2,6.2,QC.d,0,3.1,0),qBox(2.7,.3,6.1,0x3a6a8a,0,.65,0),qBox(.08,1.9,.95,QC.d,1.32,1.6,1.7),qBox(.1,.2,.2,QC.y,1.38,1.6,1.4),qBox(.7,.25,1.3,QC.s,1.8,.25,1.7),qBox(.7,.9,1,0xb8bcc0,-1.6,2.2,-1.6)];
+ for(const z of[-1.9,-.2])g.push(qBox(.08,.9,1.2,QC.g,1.32,2,z),qBox(.1,.1,1.4,0xf0ece0,1.34,2.5,z),qBox(.1,.1,1.4,0xf0ece0,1.34,1.5,z));g.push(qBox(1.2,.9,.08,QC.g,0,2,3.02));for(const x of[-1,1])for(const z of[-2.4,2.4])g.push(qBox(.4,.5,.4,0x8a8478,x,.25,z));return g}
+function qMast(){const g=[qBox(2,.3,2,QC.d,0,.25,0),part(C7(.14,.2,8.6,8),QC.y,0,4.5,0),qBox(2.4,.14,.14,QC.d,0,8.6,0)];for(const e of[-1,1])g.push(beam([e*1.3,.15,1.3],[0,1.6,0],.12,QC.d),beam([e*1.3,.15,-1.3],[0,1.6,0],.12,QC.d));for(const x of[-.95,-.32,.32,.95])g.push(qBox(.5,.45,.25,QC.d,x,8.95,0,.35),qBox(.42,.36,.06,QC.l,x,8.9,.15,.35));return g}
+function qTank(){const g=[part(C7(1,1,3.6,14).rotateX(Math.PI/2),0xc03a28,0,2.1,0),qBox(.5,.05,1.6,0xf0ece0,0,3.1,0),part(C7(.2,.2,.25,8),QC.d,0,3.2,1.2),part(C7(.08,.08,1.6,6),QC.k,.95,1.1,1.5)];for(const z of[-1.2,1.2]){g.push(part(C7(1.03,1.03,.12,14).rotateX(Math.PI/2),QC.d,0,2.1,z));for(const x of[-.8,.8])g.push(qBox(.16,1.6,.16,QC.d,x,.8,z))}return g}
+const qCone=()=>[part(CO(.26,.8,8),0xe8641c,0,.46,0),part(C7(.15,.19,.16,8),0xf4f0e8,0,.52,0),qBox(.6,.07,.6,0xe8641c,0,.04,0)];
+const qBlock=(c=0xc0744a)=>[qBox(3,1.6,1.9,c,0,.8,0),qBox(3.04,.06,1.94,0x8a4a30,0,.55,0),...[-1,0,1].map(k=>part(C7(.09,.09,1.62,6),0x5a3020,k*.9,.8,.95))];
+// quarry on the shortcut (TR.pit): a horseshoe of benches cut into the foot of the mesa, and the works on the floor below them, either side of the trail: an excavator
+// at the face, a hopper and conveyor feeding the gravel pile (TR.pile), a haul truck, cut stone, a cabin, a fuel tank and lights
+// PIT.bench, step, n = height and depth of a bench and how many; line = foot of the pit wall, [metres up the trail, metres across]
+const PIT={bench:3.7,step:3.4,n:3,line:[[97,28],[101,30.5],[108,31.5],[118,30],[130,27.5],[141,23],[149,16],[153,8.6]]};
+function quarryYard(pt,L){const [s0,s1]=TR.pit,e=roadSide(TR.hill[0],TR.hill[1]),mm=TR.mir?-1:1,P=(d,u)=>pt(d/L,u*e),c=P((s0+s1)/2,0),a=[],y0=H(c.x,c.z),
+  // place a machine d metres up the trail and u across, facing turn radians to the right of straight on; circles = its solid parts [ahead, across, radius]
+  put=(gs,d,u,turn=0,circles=[],dy=0)=>{const q=P(d,u),g=merge(gs),yaw=Math.atan2(q.tx,q.tz)-turn*e,sn=Math.sin(yaw),cs=Math.cos(yaw);g.rotateY(yaw);g.translate(q.x-c.x,H(q.x,q.z)-y0+dy-.04,q.z-c.z);a.push(g);
+   for(const [f,x,r] of circles)solids.push({x:q.x+sn*f+cs*x,z:q.z+cs*f-sn*x,r})},R=Math.PI/2;
+ // pit wall: benches stepping up and away from the floor, plain at the back, sinking to nothing at both ends
+ {const W=new THREE.CatmullRomCurve3(PIT.line.map(([d,u])=>{const q=P(d,u);return new THREE.Vector3(q.x,0,q.z)}),false,'centripetal'),n=Math.round(W.getLength()/2.8),Q=[],F=[];
+  for(let i=0;i<=n;i++){const q=W.getPointAt(i/n),t=W.getTangentAt(i/n),nx=t.z*e,nz=-t.x*e,k=[.04,.42,.74,.93][Math.min(i,n-i)]??1,j=1.1*(th(i,1,170)-.5),o2=(o,y)=>[q.x+nx*(o+j),y,q.z+nz*(o+j)],yf=H(q.x,q.z)-.4,hb=PIT.bench*(1+.12*(th(i,2,170)-.5))*k,row=[o2(-.8,yf)];
+   for(let b=0;b<PIT.n;b++){const o=b*PIT.step,jg=.5*(th(i,b,172)-.5);row.push(o2(o+.1+jg,yf+b*hb+.3*k),o2(o+.6+jg,yf+(b+1)*hb),o2(o+PIT.step-.2,yf+(b+1)*hb+.15*k))}
+   const w=PIT.n*PIT.step+2.5,g=o2(w+3,0);row.push(o2(w,yf+PIT.n*hb),o2(w+2,yf+PIT.n*hb*.5),[g[0],H(g[0],g[2])-1,g[2]]);Q.push(row);F.push([q.x+nx*.9,q.z+nz*.9])}
+  const o=new THREE.Mesh(rockSkin(Q),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95}));o.castShadow=o.receiveShadow=true;world.add(o);
+  for(let i=0;i<n;i++)for(const f of[0,.5])solids.push({x:lerp(F[i][0],F[i+1][0],f),z:lerp(F[i][1],F[i+1][1],f),r:1.6});
+  for(let i=0;i<=n;i+=2){const q=W.getPointAt(i/n),t=W.getTangentAt(i/n);for(const o of[3,10])EX.push({x:q.x+t.z*e*o,z:q.z-t.x*e*o,r:6})}}
+ // works
+ put(qExcavator(),134,15.5,-R,[[0,0,2.5],[5.5,-.4,1.3]]);
+ {const T=P(123,13.5),B=P(107,17),g=qConveyor([T.x-c.x,1.5,T.z-c.z],[B.x-c.x,TR.pile[3]+1.6,B.z-c.z]),m=merge(g);m.translate(0,H(T.x,T.z)-y0,0);a.push(m);solids.push({x:T.x,z:T.z,r:2.3});for(const f of[.3,.55])solids.push({x:lerp(T.x,B.x,f),z:lerp(T.z,B.z,f),r:1})}
+ put(qTruck(),112,-9.5,.06,[[2.6,0,2.1],[0,0,2.1],[-2.6,0,2.1]]);
+ for(const [d,u,t,y,k] of[[128,-9,.1,0,0],[131.4,-9.4,-.05,0,0],[129.6,-9.2,.2,1.6,1],[134.8,-8.6,.4,0,1],[143.5,12,.9,0,0]])put(qBlock(k?0xd08a5c:0xc0744a),d,u,R+t,y?[]:[[0,0,1.8]],y);
+ put(qCabin(),95,-10.5,(e>0?0:Math.PI)+.1,[[-1.9,0,1.7],[0,0,1.7],[1.9,0,1.7]]);put(qTank(),103,-11,.1,[[-.9,0,1.2],[.9,0,1.2]]);
+ put(qMast(),90.5,9.5,-2.4,[[0,0,.9]]);put(qMast(),140,-9,2.6,[[0,0,.9]]);
+ for(const [d,u] of[[99,4.6],[100.6,3.4],[102.2,2.2],[114,2.4],[116,3.6],[118,4.8]])put(qCone(),d,u);
+ {const g=[];for(let k=0;k<46;k++){const q=P(lerp(s0-2,s1+3,th(k,1,171)),(th(k,2,171)<.62?1:-1)*(5+16*th(k,3,171)**1.4)),r=.12+.4*th(k,4,171)**2;g.push(part(DO(r),k%3?QC.r1:QC.r2,q.x-c.x,H(q.x,q.z)-y0+r*.4,q.z-c.z))}a.push(merge(g))}
+ const o=new THREE.Mesh(merge(a),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}));o.position.set(c.x,y0,c.z);o.castShadow=o.receiveShadow=true;world.add(o);
+ for(let d=s0-6;d<=s1+6;d+=7)for(let u=-13;u<=33;u+=7.5){const q=P(d,u);EX.push({x:q.x,z:q.z,r:6})}}
+// gravel pile (TR.pile = [metres up the trail, metres across to its middle, radius, height]) with a loader working its foot; the loader
 // stands on the uphill half of the trail, and the AI keeps to the other half
-function gravelPile(pt,L){const [d,u,r,h]=TR.pile,e=roadSide(TR.hill[0],TR.hill[1]),m=mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}),P=(s,o)=>pt(s/L,o*e),c=P(d,u),lo=Math.min(...[...Array(12)].map((_,k)=>H(c.x+Math.cos(k/12*TAU)*r*.9,c.z+Math.sin(k/12*TAU)*r*.9))),q=P(d,5.4),top=H(P(d,u-r).x,P(d,u-r).z)+h,
-  add=(g,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;world.add(o);return o};
- {const R=r*(top-lo)/h,w=gravelMesh([[0,0,R,top-lo,130]]);w.position.set(c.x,lo,c.z);world.add(w);add(merge(qStones(R,top-lo,130,5)),c.x,lo,c.z)}solids.push({x:c.x,z:c.z,r:r*.93});EX.push({x:c.x,z:c.z,r:r+3});
+function gravelPile(pt,L){const [d,u,r,h]=TR.pile,e=roadSide(TR.hill[0],TR.hill[1]),P=(s,o)=>pt(s/L,o*e),c=P(d,u),lo=Math.min(...[...Array(12)].map((_,k)=>H(c.x+Math.cos(k/12*TAU)*r*.9,c.z+Math.sin(k/12*TAU)*r*.9)))-.2,q=P(d,5.4),
+  add=(g,x,y,z)=>{const o=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;world.add(o);return o};
+ {const w=gravelMesh([[0,0,r,h,130]]);w.position.set(c.x,lo,c.z);world.add(w);add(merge(qStones(r,h,130,5)),c.x,lo,c.z)}solids.push({x:c.x,z:c.z,r:r*.9});EX.push({x:c.x,z:c.z,r:r+3});
  const o=add(merge(qLoader()),q.x,H(q.x,q.z)+.05,q.z),f=P(d,5.4+5),b=P(d,5.4-4);o.rotation.set(-Math.atan2(H(f.x,f.z)-H(b.x,b.z),9),Math.atan2(c.x-q.x,c.z-q.z),0,'YXZ');
- for(const [k,w] of[[-2.2,1.7],[0,1.7],[2.2,1.7]]){const p=P(d,5.4+k);solids.push({x:p.x,z:p.z,r:w});EX.push({x:p.x,z:p.z,r:4})}TR.scB.push({f:d/L,o:e,b:{on:1}})}
+ for(const [k,w] of[[-2.2,1.7],[0,1.7],[2.2,1.7]]){const p=P(d,5.4+k);solids.push({x:p.x,z:p.z,r:w})}TR.scB.push({f:d/L,o:e,b:{on:1}})}
 // glacier (TR.glacier): a river of ice coming down from the peaks to a broken blue front; dark moraine along both edges
 function glacier(){const [cx,cz,hw,len]=TR.glacier,m=TR.mir?-1:1,U=36,V=18,v=[],c=[],P=[],K=[],col=new THREE.Color(),ice=new THREE.Color(0xe4f0f5),blue=new THREE.Color(0x3f9fd0),rock=new THREE.Color(0x4a4e50),jag=(i,j)=>th(i,j,57)-.5;
  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const u=i/U*2-1,w=j/V,cr=th(j,i>>2,67)<.34?1:0,x=cx+u*hw*(1+.15*w)+jag(i,j)*2.5,z=cz-len*w+u*u*-26+jag(i+99,j)*5*(1-w),g=H(clamp(x*m,-328,328),clamp(z,-328,328)),top=(18+w*34)*(1-Math.pow(Math.abs(u),2.6));
