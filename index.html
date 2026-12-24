@@ -473,7 +473,7 @@ const TRACKS=[
   {k:'bush',n:80,min:11,max:80,cl:20,sp:8,road:[15,32],t:[0xc8d8a8,0xa8b890]},{k:'tuft',n:200,min:9,max:60,cl:34,sp:8,road:[13,26],t:[0xe0d890,0xc8d088]},{k:'flowers',n:70,min:9,max:50,cl:14,sp:6,road:[13,22],t:[0xffffff]},{k:'oak',n:12,min:18,max:60,cl:3,sp:7,road:[24,34],t:[0xe8f0b8,0xd0e0a0]},{k:'barrels',n:10,min:12,max:120,cl:5,t:[0xd8c8b0]}],trackside:{bar:'tires',stands:0xc0763a,signs:1},decals:[{k:'crack',n:40},{k:'scorch',n:20},{k:'sand',n:60}],landmarks:[{k:'rockarch',i:120,s:-1,d:50},{k:'wtower',i:20,s:1,d:30,c:0x8a9aa0},{k:'plane',i:280,s:1,d:50,c:0x8a8f6a},{k:'camp',i:64,s:-1,d:40,c:0xc8a070}],ambient:[{fx:'dust',r:5},{fx:'birds',n:8,c:0x2a1f1a}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-200],[140,-190],[220,-90],[170,10],[230,120],[120,210],[-20,170],[-120,220],[-220,120],[-180,-20],[-230,-130],[-120,-210]],
  sq:[['fast',384],['slow',309,-2.8,7],['slow',314,2.8,7],['slow',319,-2.8,7]],   // run to the line and the first ramp; a slalom into the corner
- hill:[215,4,120,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[295,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
+ sc:[58,128],trail:[[205,-128],[215,-109],[226,-84],[235,-56],[241,-25],[243,5],[241,35],[237,62],[233,88],[231,115]],gate:140,hill:[222,28,122,36],canyon:[174,236],arch:148,mesas:[[70,-105,27,34],[-95,-75,32,40],[95,95,22,28],[304,-40,28,40],[-292,10,30,42],[-30,-285,30,32],[272,232,34,46],[-262,-258,30,38]],red:1,ramps:[30,250],patch:[[150,3,8,'mud'],[300,-3,9,'sand']],rocks:[170,350]},
 {id:'snow',name:'Frostbite Pass',road:'snow',off:'snow',sky:0xcfdbe6,gc:0xe6edf2,amp:8,can:.22,deco:'pine',env:{horizon:{type:'peaks',c:0x6f8894,h:130},scatter:[
   {k:'spruce',n:420,min:13,max:44,cl:48,sp:6.5,road:[18,27],t:[0xffffff,0xd0e0d8,0xb8d0c4]},{k:'spruce',n:560,min:28,max:100,cl:64,sp:11,road:[36,66],t:[0xffffff,0xc8dcd4,0xa8c4bc]},{k:'pine',n:70,min:13,max:60,cl:14,sp:9,road:[16,34],t:[0xd8f0d8,0xb8d8b8]},
   {k:'fern',n:240,min:9,max:60,cl:34,sp:9,road:[14,30],z:'moss',t:[0xc0d0a8,0x9cb488]},{k:'bush',n:70,min:10,max:60,cl:18,sp:8,road:[15,30],z:'moss',t:[0xc8d8b0,0xa8c098]},
@@ -591,7 +591,7 @@ const TRACKS=[
    Records, ghosts and medals for a mirrored layout are saved under its own key (id + '_m'). */
 // terrain noise phase per track, fixed so adding a track never reshapes the others
 TRACKS.forEach((t,i)=>t.ph=(i-1)*1.7);
-const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;if(m.post)m.post[0]=-m.post[0];m.mesas?.forEach(q=>q[0]=-q[0]);if(m.hill)m.hill[0]=-m.hill[0];m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);for(const k of['cpu','gpu','ssd'])if(m[k])m[k][0]=-m[k][0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];m.caps?.forEach(q=>q[1]=-q[1]);if(m.cut){m.cut.sq[1]=-m.cut.sq[1];m.cut.bow=-m.cut.bow}if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
+const TRM=TRACKS.map(t=>{const m=structuredClone(t);m.mir=1;if(m.post)m.post[0]=-m.post[0];m.mesas?.forEach(q=>q[0]=-q[0]);if(m.hill)m.hill[0]=-m.hill[0];m.trail?.forEach(q=>q[0]=-q[0]);m.pts.forEach(p=>p[0]=-p[0]);m.patch.forEach(p=>p[1]=-p[1]);m.env.landmarks.forEach(l=>{if(l.s)l.s=-l.s});if(m.wind)m.wind.a=-m.wind.a;m.falls?.forEach(f=>f[1]=-f[1]);m.rail?.forEach(q=>q[0]=-q[0]);if(m.shrine)m.shrine[1]=-m.shrine[1];if(m.leap){m.leap.p.forEach(q=>q[0]=-q[0]);m.leap.g.forEach(g=>g[2]=-g[2])}m.sq?.forEach(q=>{if(q[2])q[2]=-q[2]});if(m.hb){m.hb.cx=-m.hb.cx;m.hb.dk=m.hb.dk.map(x=>-x).reverse()}m.cranes?.forEach(q=>q[0]=-q[0]);for(const k of['cpu','gpu','ssd'])if(m[k])m[k][0]=-m[k][0];for(const k of['ram','slots'])if(m[k])m[k][1]=-m[k][1];m.caps?.forEach(q=>q[1]=-q[1]);if(m.cut){m.cut.sq[1]=-m.cut.sq[1];m.cut.bow=-m.cut.bow}if(m.coal){const C=m.coal;for(const q of[C.pit,...C.belts,...C.heaps,...C.tips])q[0]=-q[0];for(const q of C.tips)q[5]=-q[5];C.pit[2]=-C.pit[2]}m.yard?.forEach(y=>{y[0]=-y[0];y[2]=-y[2]});return m});
 const trKey=(id,mir)=>id+(mir?'_m':''),trName=k=>TRACKS.find(t=>t.id==k.replace(/_m$/,'')).name+(k.endsWith('_m')?' (Mirror)':'');
 const ITEM={smoke:{n:'Smoke',i:'☁'},nitro:{n:'Nitro',i:'🔥'},repair:{n:'Repair',i:'🔧'},mine:{n:'Mine',i:'●'},emp:{n:'EMP',i:'⚡'},shield:{n:'Shield',i:'🛡'},homing:{n:'Homing',i:'🎯'},
  betty:{n:'Bouncing Betty',i:'✷'},harpoon:{n:'Harpoon',i:'⚓'},anvil:{n:'Anvil Drop',i:'🔨'},crate:{n:'Explosive Crate',i:'📦'}},PICK=Object.keys(ITEM);
@@ -1080,13 +1080,17 @@ function mossAt(x,z){const X=TR.mir?-x:x,d=distAt(x,z),n=.5+.3*Math.sin(X*.061+2
 function redAt(x,z){const X=TR.mir?-x:x,n=.56+.34*Math.sin(X*.031+1.6*Math.sin(z*.017))+.3*Math.sin(z*.037+1.4*Math.sin(X*.021)+2);return clamp(n*1.5-.2,0,1)*clamp((distAt(x,z)-RW-3)/7,0,1)}
 // hill (TR.hill = [x, z, radius, height]) filling a bend: a cliff stands at the road's edge and the ground climbs on from its top. hillAt = share of
 // the height at (x, z). HILL.verge = metres from the road to the cliff, face = depth of the cliff, rim = its share of the height, run = metres from
-// there to the full height, fade = metres over which the hill sinks away at its rim. The foot steps back round checkpoint gates
-const HILL={verge:2.4,face:3.6,rim:.36,run:46,fade:42,gate:2.6};
-function hillFoot(i){const g=Math.max(0,...CPI.map(k=>1-Math.abs(i-k*50)/5));return RW+HILL.verge+.7*th(Math.round(i),4,81)+HILL.gate*Math.min(1,g*2)}
+// the trail to the full height, fade = metres over which the hill sinks away at its rim.
+// The trail (TR.trail, the shortcut) climbs across it as a level bench, bed metres either side of its middle, from the road to top = the share at the
+// cliff edge where it ends; start = metres of trail before the climb, shelf = metres over which the ground below it evens out to the cliff top
+const HILL={verge:2.4,face:3.6,rim:.36,run:42,fade:42,bed:6.5,top:.4,start:24,shelf:16};
+const hillFoot=i=>RW+HILL.verge+.7*th(Math.round(i),4,81),ease01=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
 const roadSide=(x,z)=>{const s=SM[idxAt(x,z)];return(x-s.x)*s.nx+(z-s.z)*s.nz>0?1:-1};   // side of the road (x, z) is on, +1 = left
 // only on the side of the road the hill's centre is on; vis=1: ground mesh, kept below the rock face that covers it
-function hillAt(x,z,vis){const [a,b,r]=TR.hill,sm=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},e=sm((r-Math.hypot(x-a,z-b))/HILL.fade);if(!e||roadSide(x,z)!=roadSide(a,b))return 0;const o=distAt(x,z)-hillFoot(idxAt(x,z)),X=TR.mir?-x:x;
- if(o<2.6)return 0;return e*(HILL.rim+.07*Math.sin(X*.09+z*.13)+(.93-HILL.rim)*sm(o/HILL.run))*(vis?clamp((o-HILL.face-1)/5,0,1):1)}
+function hillAt(x,z,vis){const [a,b,r]=TR.hill,D=Math.hypot(x-a,z-b);if(D>r+40)return 0;const e=ease01((r-D)/HILL.fade),sd=roadSide(a,b);if(roadSide(x,z)!=sd)return 0;
+ const d=distAt(x,z),o=d-hillFoot(idxAt(x,z));if(o<2.6)return 0;const X=TR.mir?-x:x,{L}=TR.scF,q=TR.scF.loc(x,z),u=q.o*sd,g=clamp((r+40-D)/40,0,1),up=ease01((u-HILL.bed)/HILL.run),bed=HILL.top*ease01((q.s-HILL.start)/(L-HILL.start)*.5)*2*g,
+  h=u>HILL.bed?lerp(bed,e,up):lerp(bed,e*(HILL.rim+.07*Math.sin(X*.09+z*.13)),ease01((-u-HILL.bed)/HILL.shelf))-Math.max(0,d-28)*TR.can/TR.hill[3]*(1-up)*g*ease01(q.s/50);   // takes out the rise of the land (TR.can) along the trail, so it climbs evenly
+ return h*(vis?clamp((o-HILL.face-1)/5,0,1):1)}
 // canyon (TR.canyon = [first, last sample]): metres from the centre line to the foot of the wall on side e, its height and the width of its top.
 // The mouths flare open over CAN.ease samples. canyonIn = is (x, z) inside a wall?
 const CAN={foot:12.6,ease:9,flare:17,face:7.6,back:8};
@@ -1159,8 +1163,14 @@ function cutLine(a,b,bow){const C=Math.hypot(b.x-a.x,b.z-a.z),dx=(b.x-a.x)/C,dz=
  const g=Math.sign(bow),h=Math.abs(bow),R=(C*C/4+h*h)/(2*h),q=g*(R-h),cx=(a.x+b.x)/2-dz*q,cz=(a.z+b.z)/2+dx*q,w=2*Math.asin(C/2/R),L=R*w,ex=dz*g,ez=-dx*g;   // e = from the centre to the middle of the arc
  return{L,pt:(f,o=0)=>{const t=(f-.5)*w,c=Math.cos(t),n=Math.sin(t),r=R+o*g;return{x:cx+(ex*c+dx*n)*r,z:cz+(ez*c+dz*n)*r,tx:dx*c-ex*n,tz:dz*c-ez*n}},
   loc:(x,z)=>{const u=x-cx,v=z-cz;return{s:(Math.atan2(u*dx+v*dz,u*ex+v*ez)+w/2)*R,o:(Math.hypot(u,v)-R)*g}}}}
+// the same for a trail through points p: a smooth curve that ends at the cliff edge, end metres in from its foot
+function trailLine(p,end){const c=new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(q[0],0,q[1])),false,'centripetal').getSpacedPoints(300);let n=300;
+ for(let i=150;i<=300;i++)if(distAt(c[i].x,c[i].z)-hillFoot(idxAt(c[i].x,c[i].z))<end){n=i-1;break}
+ const K=72,P=Array.from({length:K+1},(_,i)=>{const f=i*n/K,j=Math.min(299,f|0);return c[j].clone().lerp(c[j+1],f-j)}),T=P.map((_,i)=>P[Math.min(K,i+1)].clone().sub(P[Math.max(0,i-1)]).normalize()),g=P[0].distanceTo(P[1]);
+ return{L:g*K,pt:(f,o=0)=>{const u=clamp(f,0,1)*K,i=Math.min(K-1,u|0),k=u-i,x=lerp(T[i].x,T[i+1].x,k),z=lerp(T[i].z,T[i+1].z,k),l=Math.hypot(x,z),tx=x/l,tz=z/l;return{x:lerp(P[i].x,P[i+1].x,k)+tz*o,z:lerp(P[i].z,P[i+1].z,k)-tx*o,tx,tz}},
+  loc:(x,z)=>{let m=1e9,i=0;for(let k=0;k<=K;k++){const d=(P[k].x-x)**2+(P[k].z-z)**2;if(d<m){m=d;i=k}}const t=T[i],u=x-P[i].x,v=z-P[i].z,a=u*t.x+v*t.z,w=u*t.z-v*t.x;return{s:i*g+a,o:i>0&&i<K?Math.sign(w)*Math.hypot(w,Math.max(0,Math.abs(a)-g)):w}}}}
 // distance to the shortcut's middle line
-function scD(x,z){const [a,b]=TR.scS;if(!TR.cut?.bow)return segD(x,z,a,b);const q=TR.scF.loc(x,z);return q.s<0?Math.hypot(x-a.x,z-a.z):q.s>TR.scF.L?Math.hypot(x-b.x,z-b.z):Math.abs(q.o)}
+function scD(x,z){const [a,b]=TR.scS;if(!TR.cut?.bow&&!TR.trail)return segD(x,z,a,b);const q=TR.scF.loc(x,z);return q.s<0?Math.hypot(x-a.x,z-a.z):q.s>TR.scF.L?Math.hypot(x-b.x,z-b.z):Math.abs(q.o)}
 function segD(x,z,a,b){const dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)}
 function inst(geo,mat,list){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{Q.setFromAxisAngle(UP,o.r||0);M4.compose(V.set(o.x,o.y,o.z),Q,SC.set(o.sx,o.sy,o.sz));m.setMatrixAt(i,M4)});m.castShadow=S.q>0;return m}
 
@@ -1738,6 +1748,7 @@ function buildWorld(ti,mir){const rnd=srn;
  for(const i of TR.spill||[]){const s=SM[i],a=Math.atan2(s.nz,s.nx);TR.pt.push({x:s.x+s.tx*SPILL.d,z:s.z+s.tz*SPILL.d,r:SPILL.r,t:'oil',sh:[[2,.36,Math.PI/2-2*a],[4,.04,-Math.PI/2-4*a],[5,.03,1],[7,.02,4]]})}
  if(TR.bridge!=null)for(let o=-54;o<=54;o+=10)TR.pt.push({...at(TR.bridge,o),r:8,t:'water'});
  TR.scS=TR.sc?[at(TR.sc[0]),at(TR.sc[1])]:null;TR.scF=TR.sc?cutLine(...TR.scS,TR.cut?.bow):null;
+ if(TR.trail){const F=TR.scF=trailLine(TR.trail,HILL.face+1.7);TR.scS=[F.pt(0),F.pt(1)]}
  if(TR.coal)sootSpots();
  // ground
  const g=new THREE.PlaneGeometry(660,660,165,165).rotateX(-Math.PI/2),pa=g.attributes.position,cols=new Float32Array(pa.count*3),gc=new THREE.Color(TR.gc);
@@ -1756,7 +1767,7 @@ function buildWorld(ti,mir){const rnd=srn;
  // a breakable fence, explosive barrels to weave past and a mud patch
  let rock=null;   // log and cliff; they join the ground once the road-level parts are laid
  if(TR.scS){const SCW=cutW(),{L,pt}=TR.scF,n=Math.ceil(L/1.5),{tx:dx,tz:dz}=pt(0),v=[],uv=[],ix=[],W=6;
-  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const {x,z}=pt(i/n,-SCW+2*SCW*j/W);v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:.14),z);uv.push(j/W,L*i/n/20)}
+  for(let i=0;i<=n;i++){for(let j=0;j<=W;j++){const {x,z}=pt(i/n,-SCW+2*SCW*j/W);v.push(x,H(x,z)+(distAt(x,z)<RW+1.5?-.4:TR.trail?.3:.14),z);uv.push(j/W,L*i/n/20)}
    if(i<n)for(let j=0;j<W;j++){const k=i*(W+1)+j;ix.push(k,k+1,k+W+1,k+1,k+W+2,k+W+1)}}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));sg.setIndex(ix);sg.computeVertexNormals();
   const sm=new THREE.Mesh(sg,mL(TR.cut?0x6f7f98:0xffffff,{map:roadTex(TR.cut?TR.cut.road:'dirt'),side:THREE.DoubleSide,flatShading:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-3}));sm.receiveShadow=true;world.add(sm);
@@ -1771,10 +1782,11 @@ function buildWorld(ti,mir){const rnd=srn;
   let mf=.07;if(TR.cut)while(mf<.4&&distAt(pt(mf,0).x,pt(mf,0).z)<TR.wall+1.5)mf+=.01;
   for(const sd of TR.cut?.sink?[Math.sign(TR.cut.bow)]:[-1,1]){const q=pt(mf,sd*(SCW+.9)),m=new THREE.Mesh(box(.35,2.4,.35),mL(0xffffff,{map:hazTex()}));m.position.set(q.x,H(q.x,q.z)+1.2,q.z);m.castShadow=S.q>0;world.add(m)}
   // breakable fence across the mouth, then two explosive barrels on alternate sides, mud between them
-  {const m=pt(mf+.05,0);for(const o of TR.cut?[-1.4,1.4]:[-2.4,0,2.4])addOb('fence',m.x+m.tz*o,m.z-m.tx*o,Math.atan2(m.tx,m.tz))}
-  const sm1=(TR.cut||TR.trunk)&&TR.mir?-1:1;TR.scB=(TR.trunk?[[.765,SCB*sm1]]:[[.36,SCB*sm1],[.74,-SCB*sm1]]).map(([f,o])=>{const q=pt(f,o);addOb('barrel',q.x,q.z,0);return{f,o,b:obst[obst.length-1]}});
+  if(!TR.trail){const m=pt(mf+.05,0);for(const o of TR.cut?[-1.4,1.4]:[-2.4,0,2.4])addOb('fence',m.x+m.tz*o,m.z-m.tx*o,Math.atan2(m.tx,m.tz))}
+  const sm1=(TR.cut||TR.trunk)&&TR.mir?-1:1;TR.scB=(TR.trail?[]:TR.trunk?[[.765,SCB*sm1]]:[[.36,SCB*sm1],[.74,-SCB*sm1]]).map(([f,o])=>{const q=pt(f,o);addOb('barrel',q.x,q.z,0);return{f,o,b:obst[obst.length-1]}});
   if(TR.cut){const [f,o,w]=TR.cut.sq,q=pt(f,o);TR.cut.at={k:'slow',x:q.x,z:q.z,c:q.tz,s:q.tx,w};TR.scB.push({f,o,b:{on:1}})}   // the AI steers round the slow square as it does round a barrel
-  else if(!TR.mine)TR.pt.push({...pt(.55,0),r:TR.mud??4,t:'mud'});
+  else if(!TR.mine&&!TR.trail)TR.pt.push({...pt(.55,0),r:TR.mud??4,t:'mud'});
+  if(TR.trail)trailTracks(pt,L);
   if(TR.trunk){const K=fallenTrunk(pt,L),C=cragWall(pt,L);trailRuts(pt,L);rock=[K,C]}}   // a mine tunnel is dry
  for(const p of TR.pt)mkPatch(p);
  if(rock)[TR.tk,TR.cg]=rock;
@@ -2297,7 +2309,8 @@ function aiThink(t,dt){const a=t.ai,sF=t.vx*Math.sin(t.h)+t.vz*Math.cos(t.h);
  if(TR.sc&&a.useSc&&!t.fin){const [sa,sb]=TR.sc,r=(t.idx-sa+N)%N;if(r>N-12||r<3)a.inSc=1;if(a.inSc){// follow the strip: aim 14 m ahead of our spot along it, then on past the exit along the road
   const e=TR.scS[1],{L,pt,loc}=TR.scF,k=Math.max(6,loc(t.x,t.z).s+14),d=Math.hypot(e.x-t.x,e.z-t.z);
   let lo=0;for(const q of TR.scB||[])if(q.b.on){const g=q.f*L-(k-14);if(g>-2&&g<24)lo=q.o>0?-SCB-.4:SCB+.4}
-  if(k<L)({x:tx,z:tz}=pt(k/L,lo));else{tx=e.x+SM[sb].tx*(k-L+4);tz=e.z+SM[sb].tz*(k-L+4)}if(d<6||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
+  if(k<L)({x:tx,z:tz}=pt(k/L,lo));else if(TR.trail)({x:tx,z:tz}=SM[sb]);   // off the cliff edge: straight for the landing spot
+  else{tx=e.x+SM[sb].tx*(k-L+4);tz=e.z+SM[sb].tz*(k-L+4)}if(TR.trail?k>L+14&&distAt(t.x,t.z)<RW:d<6||(t.idx-sb+N)%N<40&&(t.idx-sb+N)%N>0)a.inSc=0}}
  if(TR.dk&&TR.fb?.done&&a.useSc&&!t.fin&&aiLeap(t,a,dt))({x:tx,z:tz}=a.lp);
  if(a.pers=='opportunist'&&!t.item&&!a.inSc&&!a.inLp){for(const p of pickups){if(p.t>0)continue;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<30&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.6){tx=p.x;tz=p.z;break}}}
  if(amoOn()&&t.ammo<t.st.am*AMO.seek&&!a.inSc&&!a.inLp){for(const c of ammoC){if(c.t>0)continue;const dx=c.x-t.x,dz=c.z-t.z,d=Math.hypot(dx,dz);if(d<40&&(dx*Math.sin(t.h)+dz*Math.cos(t.h))/d>.8){tx=c.x;tz=c.z;break}}}
@@ -3187,11 +3200,19 @@ function cragWall(pt,L){const [a,b]=TR.crag,C={sd:TR.mir?1:-1,loc:TR.scF.loc},sd
    k=flat&&r<.86?0xe4ecf0:flat?0x7c8f5c:[0x7e817e,0x6b6f71,0x8d8a82,0x757874][(j+(r<.3?1:0))%4],s=flat&&r<.86?.95+.08*th(i,j,94):.86+.26*th(i,j,94);tri(A,D,B,k,s);tri(D,E,B,k,s*(flat?1:.94))}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
  const o=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95}));o.castShadow=o.receiveShadow=true;world.add(o);return C}
-// faint tread marks worn into the shortcut: one pair past the log, a fainter one peeling off up to its foot
-function trailRuts(pt,L){const T=TR.trunk,sd=TR.mir?1:-1,t=cvTex('tread',32,64,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#777';c.fillRect(4,0,24,h);c.fillStyle='#fff';for(let k=0;k<4;k++)c.fillRect(2,k*16+3,28,8)});t.wrapT=THREE.RepeatWrapping;
- const lay=(op,line,d0,d1)=>{const v=[],uv=[],ix=[],n=Math.ceil((d1-d0)/1.2);for(const e of[-1,1]){const o=v.length/3;for(let i=0;i<=n;i++){const d=d0+(d1-d0)*i/n,q=line(d)+e*1.05;for(const w of[-.28,.28]){const p=pt(d/L,sd*(q+w));v.push(p.x,H(p.x,p.z)+.17,p.z);uv.push(w<0?0:1,d/1.6)}if(i<n){const k=o+i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
-  world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x2c1c0e,alphaMap:t,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5})))},ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+// marks worn into a dirt shortcut along line(d) = metres to the left of its middle, from d0 to d1: a pair of bands gauge metres either side, w = half their
+// width; tyre = chevron tyre print in place of tank tread
+function layTracks(pt,L,op,line,d0,d1,{gauge=1.05,w=.28,tyre=0,lift=.17}={}){const t=tyre?cvTex('tyre',32,64,(c,W,h)=>{c.fillStyle='#000';c.fillRect(0,0,W,h);c.fillStyle='#888';c.fillRect(5,0,22,h);c.strokeStyle='#fff';c.lineWidth=4;for(let k=-1;k<5;k++){c.beginPath();c.moveTo(5,k*16);c.lineTo(16,k*16+9);c.lineTo(27,k*16);c.stroke()}}):
+  cvTex('tread',32,64,(c,W,h)=>{c.fillStyle='#000';c.fillRect(0,0,W,h);c.fillStyle='#777';c.fillRect(4,0,24,h);c.fillStyle='#fff';for(let k=0;k<4;k++)c.fillRect(2,k*16+3,28,8)}),v=[],uv=[],ix=[],n=Math.ceil((d1-d0)/1.2);t.wrapT=THREE.RepeatWrapping;
+ for(const e of[-1,1]){const o=v.length/3;for(let i=0;i<=n;i++){const d=d0+(d1-d0)*i/n,q=line(d)+e*gauge;for(const u of[-w,w]){const p=pt(d/L,q+u);v.push(p.x,H(p.x,p.z)+lift,p.z);uv.push(u<0?0:1,d/1.6)}if(i<n){const k=o+i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+ world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x2c1c0e,alphaMap:t,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5})))}
+// hill trail: two tank tracks and two sets of tyre tracks weaving across each other up to the edge
+function trailTracks(pt,L){const g=TR.mir?-1:1,tyre={gauge:.8,w:.17,tyre:1,lift:.35},tank={lift:.34};
+ layTracks(pt,L,.42,d=>g*(.5*Math.sin(d*.045)+.3),12,L,tank);layTracks(pt,L,.3,d=>g*(-.9+.8*Math.sin(d*.03+2)),12,L,tank);
+ layTracks(pt,L,.42,d=>g*(1.1*Math.sin(d*.038+4)+.4),12,L,tyre);layTracks(pt,L,.34,d=>g*(-1.4+.7*Math.sin(d*.052+1)),12,L,tyre)}
+// faint tread marks worn into the log shortcut: one pair past the log, a fainter one peeling off up to its foot
+function trailRuts(pt,L){const T=TR.trunk,sd=TR.mir?1:-1,lay=(op,line,d0,d1)=>layTracks(pt,L,op,d=>sd*line(d),d0,d1),ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
  lay(.24,d=>.35*Math.sin(d*.16)-1.9*ease((d-T.at+20)/16)*(1-ease((d-T.at-T.len)/14)),7,L*.8);
  lay(.15,d=>.35*Math.sin(d*.16)+(T.q-.35*Math.sin(T.at*.16))*ease((d-T.at+20)/19),T.at-20,T.at)}
 // frozen lake (TR.lake): a cracked ice sheet that thins out to snow at the shore, with red lines dyed into it to mark the road
@@ -3226,12 +3247,12 @@ function rockArch(half,h){const P=[],S=22,G=9;for(let i=0;i<=S;i++){const t=Math
   P.push(Array.from({length:G+1},(_,j)=>{const a=j%G/G*TAU,q=R*(1+.22*(th(i,j%G,66)-.5));return[x+nx*Math.cos(a)*q,y+ny*Math.cos(a)*q,Math.sin(a)*q*1.25]}))}return rockSkin(P,0,0xc0653c)}
 // cliff between the road and the hill: solid only from below, so a tank coming off the top drops over it
 function hillCliff(at,add,plant){const [a,b,r]=TR.hill,P=[],T=[0,2,5,8];let n=0;while(Math.hypot(SM[n].x-a,SM[n].z-b)>r)n++;let m=n;while(Math.hypot(SM[m].x-a,SM[m].z-b)<=r)m++;
- const e=roadSide(a,b);
- for(let i=n-4;i<=m+4;i++){const F=hillFoot(i),pt=(o,y)=>{const p=at(i,e*(F+o));return[p.x,y??H(p.x,p.z),p.z]},f=pt(0),y0=f[1]-.4,top=pt(HILL.face)[1],h=top-y0;
-  P.push([...ROCK.STEP.map(([u,k],j)=>pt(u/2+(j?.35*(th(i,j,82)-.5):0),y0+k*h+(j>1?Math.min(.5,h*.06)*(th(i,j,83)-.5):0))),...T.slice(1).map((o,j)=>pt(HILL.face+o,pt(HILL.face+o)[1]+(j<T.length-2?.12:-.6)))]);
+ const e=roadSide(a,b),top0=i=>{const f=hillFoot(i),p=at(i,e*f),q=at(i,e*(f+HILL.face));return H(q.x,q.z)-H(p.x,p.z)};while(top0(n)<.9)n++;while(top0(m)<.9)m--;
+ for(let i=n-1;i<=m+1;i++){const F=hillFoot(i),pt=(o,y)=>{const p=at(i,e*(F+o));return[p.x,y??H(p.x,p.z),p.z]},f=pt(0),y0=f[1]-.4,top=pt(HILL.face)[1],h=top-y0;
+  P.push([...ROCK.STEP.map(([u,k],j)=>pt(u/2+(j?.35*(th(i,j,82)-.5):0),y0+k*h+(j>1?Math.min(.5,h*.06)*(th(i,j,83)-.5):0))),...T.slice(1).map((o,j)=>pt(HILL.face+o,pt(HILL.face+o)[1]+(i<n||i>m?-.5:scD(pt(HILL.face+o)[0],pt(HILL.face+o)[2])<cutW()+2.5?-.35:j<T.length-2?.12:-.6)))]);
   const g=hillFoot(i+1);for(const u of[0,.5]){const p=at(i,e*(F+1.1)),q=at(i+1,e*(g+1.1)),x=lerp(p.x,q.x,u),z=lerp(p.z,q.z,u);if(h>1.6)solids.push({x,z,r:1.4,y:y0+h*.45})}
   if(h>1.6)for(const o of[2,7]){const p=at(i,e*(F+o));EX.push({x:p.x,z:p.z,r:4})}
-  if(h>5&&th(i,3,84)<.4){const p=pt(HILL.face+1.5);plant(...p,.7+.5*th(i,4,84))}}
+  if(h>5&&th(i,3,84)<.4&&scD(...(q=>[q[0],q[2]])(pt(HILL.face+1.5)))>6){const p=pt(HILL.face+1.5);plant(...p,.7+.5*th(i,4,84))}}
  add(rockSkin(P))}
 function redRock(at){const m=mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95}),add=g=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;world.add(o);return o},top=[],
   plant=(x,y,z,k)=>top.push({x,y,z,sx:k,sy:k*.9,sz:k,r:x});
@@ -3409,7 +3430,7 @@ function cpTexs(){if(cpTx)return cpTx;const mk=on=>{const c=document.createEleme
  return cpTx={on:mk(1),off:mk(0),glow:new THREE.CanvasTexture(g)}}
 function buildCheckpoints(){const T=cpTexs(),stl=mL(0x9aa0a6,{metalness:.5,roughness:.5}),dk=mL(0x3a3d42),red=new THREE.MeshBasicMaterial({color:0xff3a2a}),
   bar=(a,b,w)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(box(w,d.length(),w),stl);m.position.addVectors(a,b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m};
- for(const k of CPI){let i=k*50,out=null;if(TR.sc){const[sa,sb]=TR.sc;if((i-sa+N)%N<(sb-sa+N)%N){i=(sb+4)%N;out=TR.post}}
+ for(const k of CPI){let i=k*50,out=null;if(TR.sc){const[sa,sb]=TR.sc;if((i-sa+N)%N<(sb-sa+N)%N){i=TR.gate??(sb+4)%N;out=TR.post}}
   const s=SM[i],g=new THREE.Group(),off=RW+2.4,O=[-1,1].map(e=>e*(off+(out&&out[0]==e?out[1]:0))),P=O.map(o=>{const x=s.x+s.nx*o,z=s.z+s.nz*o;return{x,z,y:H(x,z)}}),top=Math.max(H(s.x,s.z),...P.map(q=>q.y))+7.5;
   for(const q of P){const tw=new THREE.Group(),h=top-q.y+.6,V=(x,y,z)=>new THREE.Vector3(x,y,z),c=[[-.6,-.6],[.6,-.6],[.6,.6],[-.6,.6]];
    for(const [a,b] of c)tw.add(bar(V(a,-.6,b),V(a,h,b),.14));                                       // four uprights
