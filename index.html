@@ -560,7 +560,7 @@ const TRACKS=[
  gpu:[30,92],ssd:[2,-9],caps:[[198,-1],[214,1],[249,-1],[284,1],[309,-1]],
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
-{id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,cap:10,pool:[48,27,14],boost:[23,4.4],lab:[280,30],run:[168,190,34],cone:[10,-20,108,140,17],flow:{i:104,p:[[72,8],[92,32],[122,56],[160,66],[190,55],[220,37],[250,19],[290,8],[345,14]],cl:[[1,-72,-32],[-1,-56,-15],[1,-160,-92],[-1,-146,-78],[1,26,66],[-1,16,74],[1,84,126],[-1,94,126]]},deco:'spire',
+{id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,cap:10,ash:1,burst:{i:307,p:[[-46,-41],[-74,-44],[-108,-34],[-146,-14]]},pool:[48,27,14],boost:[23,4.4],lab:[280,30],run:[168,190,34],cone:[10,-20,108,140,17],flow:{i:104,p:[[72,8],[92,32],[122,56],[160,66],[190,55],[220,37],[250,19],[290,8],[345,14]],cl:[[1,-72,-32],[-1,-56,-15],[1,-160,-92],[-1,-146,-78],[1,26,66],[-1,16,74],[1,84,126],[-1,94,126]]},deco:'spire',
  env:{horizon:{type:'peaks',c:0x2a1c1a,h:120},scatter:[{k:'basalt',n:26,min:32,max:260,cl:8,sp:13,t:[0xffffff,0xd8cccc]},{k:'rockpile',n:140,min:9,max:220,cl:16,t:[0x6a6460,0x5a5450]},
   {k:'charred',n:70,min:11,max:60,cl:18,sp:7,road:[13,28],t:[0xffffff,0xc8c0c0]},{k:'oldflow',n:40,min:14,max:24,cl:0,t:[0xffffff,0xd0c4c4]},{k:'rubble',n:60,min:10,max:160,cl:10,t:[0x7a706a,0x5a5450]},{k:'shrub',n:80,min:9,max:140,cl:12,t:[0x8a8a6a,0x7a7058]},{k:'crystal',n:70,min:10,max:220,cl:12,sp:12,t:[0xffffff]},{k:'cairn',n:20,min:12,max:180,cl:6,t:[0x5a5450]}],
   trackside:{bar:'tyres',stands:0x8a3a2a,signs:2},decals:[{k:'scorch',n:50},{k:'crack',n:40}],
@@ -1141,8 +1141,8 @@ function coneAt(x,z){const [a,b,R,h,cr]=TR.cone,dx=(TR.mir?-x:x)-a,dz=z-b,r=Math
 // lava river (TR.flow = {i: sample where the road crosses it, p: its course from the volcano outwards,
 // cl: cliffs along it, [bank, from, to], metres from the bridge, minus = towards the volcano}). LAVA.w = half width, drop = metres the lava
 // lies below the road, rise = climb from the bridge back to the source, bank = width of the banks (open = how fast they widen past the road), edge = half width kept level under the road,
-// dps = damage a second to a tank in it, wing = samples of wing wall before the bridge, flare = how far out they start. LV = its course while the track is up: points with distance along (s) and height of the surface (y)
-const LAVA={w:6.5,drop:4.2,rise:13,bank:10,open:.4,edge:RW+2.5,dps:14,flow:.05,tile:34,wing:7,flare:8};let LV=null;
+// dps = damage a second to a tank in it, wing = samples of wing wall before the bridge, flare = how far out they start, [inside, outside of the lap]. LV = its course while the track is up: points with distance along (s) and height of the surface (y)
+const LAVA={w:6.5,drop:4.2,rise:13,bank:10,open:.4,edge:RW+2.5,dps:14,flow:.05,tile:34,wing:[7,10],flare:[8,21]};let LV=null;
 function flowSet(){LV=LBP=null;if(!TR.flow)return;const m=TR.mir?-1:1,c=SM[TR.flow.i],y0=H(c.x,c.z)-LAVA.drop,C=new THREE.CatmullRomCurve3(TR.flow.p.map(q=>new THREE.Vector3(q[0]*m,0,q[1])),false,'centripetal'),L=C.getLength(),n=Math.round(L/10),
   P=C.getSpacedPoints(n).map((p,k)=>({x:p.x,z:p.z,s:k*L/n})),s0=P.reduce((a,b)=>Math.hypot(b.x-c.x,b.z-c.z)<Math.hypot(a.x-c.x,a.z-c.z)?b:a).s;
  for(const p of P)p.y=y0+(p.s<s0?LAVA.rise*(1-p.s/s0)**2:-.01*(p.s-s0));LV={P,s0,x0:Math.min(...P.map(p=>p.x))-40,x1:Math.max(...P.map(p=>p.x))+40,z0:Math.min(...P.map(p=>p.z))-40,z1:Math.max(...P.map(p=>p.z))+40}}
@@ -1192,7 +1192,7 @@ function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
  if(TR.lake&&lakeE(x,z)<1)s='lake';
  for(const p of TR.pt)if(inPatch(p,x,z))s=p.t;
  if(bridge&&!bridge.down&&d<RW&&Math.abs(idxAt(x,z)-TR.bridge)<5)s='asphalt';
- if(LV&&d>LAVA.edge&&flowAt(x,z)?.d<LAVA.w)s='lava';
+ if(LV&&d>LAVA.edge&&flowAt(x,z)?.d<LAVA.w||FLO?.on&&onFlow(x,z))s='lava';
  if(TR.creek!=null){const c=SM[TR.creek],a=Math.abs((x-c.x)*c.tx+(z-c.z)*c.tz);if(d<RW+1&&a<7&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<RW+2)return'wood';if(a<CRK.ww&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<CRK.l)s='water'}
  return s}
 // creek channel: half-width, depth, half-length; water half-width
@@ -1776,7 +1776,7 @@ function easeBank(a,b,k){const E=12,W=8;for(let i=a-E;i<=b+E;i++)TR.bk[(i+N)%N]*
  for(let n=0;n<3;n++){const q=TR.bk.slice();for(let i=0;i<N;i++){let t=0;for(let j=-W;j<=W;j++)t+=q[(i+j+N)%N];TR.bk[i]=t/(2*W+1)}}}
 function buildWorld(ti,mir){const rnd=srn;
  if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()})}
- world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];LV=LBP=LPY=null;TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.tk=TR.cg=null;TR.pt=[];solids=[];obst=[];pickups=[];ammoC=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;LED=null;BORE=null;RUNA=null;HARB=null;GATE=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
+ world=new THREE.Group();scene.add(world);TR=(mir?TRM:TRACKS)[ti];LV=LBP=LPY=FLO=null;TR.key=trKey(TR.id,mir);TR.rp=[];TR.dk=null;TR.tk=TR.cg=null;TR.pt=[];solids=[];obst=[];pickups=[];ammoC=[];hazR=[];CPG=[];bridge=null;TRAIN=null;COAL=null;SKYP=null;ARCH=null;CHIP=null;LED=null;BORE=null;RUNA=null;HARB=null;GATE=null;EX=[];RS=[...TR.id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)>>>0,7)||1;
  const E=ENV[TR.id],U=sky.material.uniforms;U.top.value.set(E.top);U.hor.value.set(E.hor);U.cl.value=E.cl??0;U.cc.value.set(E.cc??0xffffff);sunDir.set(...E.sun).normalize();U.sun.value.copy(sunDir);scene.background=new THREE.Color(E.hor);scene.fog=new THREE.Fog(E.hor,E.fn,E.ff);R.toneMappingExposure=E.ex;sun.intensity=E.si;hemi.color.set(E.hs);hemi.groundColor.set(E.hg);sun.color.set(E.sc);
  const cv=new THREE.CatmullRomCurve3(TR.pts.map(p=>new THREE.Vector3(p[0],p[2]||0,p[1])),true,'centripetal'),sp=cv.getSpacedPoints(N);
  SM=[];for(let i=0;i<N;i++){const a=sp[i],b=sp[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);SM.push({x:a.x,y:a.y,z:a.z,tx:dx/l,tz:dz/l,nx:dz/l,nz:-dx/l,a:Math.atan2(dx,dz)})}
@@ -1809,7 +1809,7 @@ function buildWorld(ti,mir){const rnd=srn;
  flowSet();poolSet();labSet();
  // ground
  const g=new THREE.PlaneGeometry(660,660,165,165).rotateX(-Math.PI/2),pa=g.attributes.position,cols=new Float32Array(pa.count*3),gc=new THREE.Color(TR.gc);
- for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.hill&&hillAt(x,z)){const k=y/TR.hill[3];if(k>.02){const q=clamp(.5+.9*Math.sin(k*TR.hill[3]*.42),0,1);tc.lerp(tc2.setRGB(lerp(1.02,.82,q)*n,lerp(.86,.47,q)*n,lerp(.7,.36,q)*n),.8*Math.min(1,k*6))}}if(TR.pit){const k=pitAt(x,z);if(k)tc.lerp(tc2.setRGB(.8*n,.68*n,.62*n),.9*k)}if(TR.cone)coneTint(x,z,n);if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
+ for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.hill&&hillAt(x,z)){const k=y/TR.hill[3];if(k>.02){const q=clamp(.5+.9*Math.sin(k*TR.hill[3]*.42),0,1);tc.lerp(tc2.setRGB(lerp(1.02,.82,q)*n,lerp(.86,.47,q)*n,lerp(.7,.36,q)*n),.8*Math.min(1,k*6))}}if(TR.pit){const k=pitAt(x,z);if(k)tc.lerp(tc2.setRGB(.8*n,.68*n,.62*n),.9*k)}if(TR.ash)ashTint(x,z,n,d);if(TR.cone)coneTint(x,z,n);if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();
  const gt=TR.pcb?pcbTex():groundTex(TR.id);gt.repeat.set(TR.pcb?9:60,TR.pcb?9:60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
  if(TR.sea!=null)buildSea();
@@ -1879,6 +1879,7 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.mesas)redRock(at);
  if(TR.cone)volcano();
  if(LV){lavaRiver(at);lavaCliffs()}
+ if(TR.burst)lavaFlow(at);
  if(LBP)researchLab();
  if(TR.town)miningTown();
  if(TR.ore)oreRailway(at);
@@ -2481,7 +2482,7 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  const cpn=Math.floor(bi/50);if(cpn==(t.cp+1)%8){t.cp=cpn;if(cpn==0)lapDone(t);else if(CPI.includes(cpn))cpHit(t,cpn)}
  t.score=t.lap*N+bi+(t.cp==7&&bi<50?N:0)-(t.cp==0&&bi>350?N:0);
  const dot=fx*SM[bi].tx+fz*SM[bi].tz;t.ww=dot<-.3&&sF>4?t.ww+dt:0}
-const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,lake:0xffffff,log:0x6a5a40,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,haul:0x9b7a52,grass:0x7a8a50,oil:0x333333,coal:0x232326,wetsand:0xa89070,wood:0x9b7a52,lava:0xff8a30,slab:0x777070})[s];
+const dustC=s=>TR.coal&&s=='dirt'?0x4a4641:TR.ash&&s=='dirt'?0x57504c:({asphalt:0x999999,snow:0xffffff,ice:0xffffff,lake:0xffffff,log:0x6a5a40,water:0xaaddff,mud:0x5a4630,sand:0xe0b878,dirt:0x9b7a52,haul:0x9b7a52,grass:0x7a8a50,oil:0x333333,coal:0x232326,wetsand:0xa89070,wood:0x9b7a52,lava:0xff8a30,slab:0x777070})[s];
 function lapDone(t){if(G.cfg.mode=='free'){t.lapS=G.t;return}t.lap++;if(t.lap==2&&!G.ev)evStart(t);if(t.lap==2&&!G.bty&&btyOn(G.cfg))G.bty={t:null,v:0,held:0,wait:0,hide:0,m:null};if(t.pi>=0&&G.t>1){const L=G.cfg.laps;sfx(t.lap>L?'fin':t.lap==L&&L>1?'final':t.lap>=2?'lap':'')}if(t.lap>=2){const lt=G.t-t.lapS;t.best=Math.min(t.best,lt);
   if(t.pi==0&&G.cfg.mode=='trial'){const b=S.best[TR.key];if(!b||lt<b.t){S.best[TR.key]={t:lt,g:G.rec};if(b)toast(t,'New best lap!');S.money+=PAY.rec;G.recB=(G.recB||0)+PAY.rec;save()}G.ttL=(G.ttL||0)+1;const c=ctAdd('tt');if(c)toast(t,'Contract complete: '+c)}}
  t.lapS=Math.max(0,G.t);if(t.pi==0){G.rec=[];G.recT=0}
@@ -2613,7 +2614,7 @@ function collide(dt){const T=G.tanks;G.bump??={};
   for(const m of G.mines){if(m.arm>0||m.o==a&&m.age<1)continue;if(Math.hypot(m.x-a.x,m.z-a.z)<2.2){m.dead=1;damage(a,32,m.o,0,0);igniteAt(m.x,m.z,m.o,4);a.vy=9;a.y+=.2;emit(m.x,a.y+.5,m.z,30,{c:0xff7733,v:6,up:8,l:.6,s:2});sfx('boomS',m.x,m.z)}}
   for(const p of pickups){if(p.t>0||a.item)continue;if(Math.hypot(p.x-a.x,p.z-a.z)<2.8){p.t=8;p.m.visible=false;p.f=0;a.item=G.tut||G.cfg.dly?.tw=='nitro'?'nitro':PICK[Math.floor(Math.random()*PICK.length)];if(a.pi>=0)sfx('pick')}}
   for(const h of hazR)if(h.b&&Math.hypot(h.b.x-a.x,h.b.z-a.z)<h.b.r+ra*.6&&!h.b.hit?.has(a)){(h.b.hit??=new Set).add(a);damage(a,28,null,h.b.vx,h.b.vz);a.vx+=h.b.vx*.5;a.vz+=h.b.vz*.5;sfx('crash',a.x,a.z)}}}
-function stepWorld(dt){stepFire(dt);evStep(dt);btyStep(dt);
+function stepWorld(dt){stepFire(dt);evStep(dt);if(FLO)eruptStep(dt);btyStep(dt);
  for(const q of BARS)if(!q.b.on&&(q.rt+=dt)>KEG.re&&G.tanks.every(t=>Math.hypot(t.x-q.b.x,t.z-q.b.z)>12)){q.rt=0;q.b.on=1;q.b.hp=10;world.add(q.b.m)}
  const Wd=TR.wind;if(Wd){WND.t+=dt;const ph=(WND.t%Wd.per)/Wd.per;WND.f=Wd.f*(ph<.5?.12:.12+.88*Math.sin((ph-.5)/.5*Math.PI)**2);WND.a=Wd.a+.5*Math.sin(WND.t*.05);WND.x=Math.sin(WND.a);WND.z=Math.cos(WND.a)}
  if(SEA){TR.seaL=TR.sea+TR.tide*Math.sin(G.t*.07);SEA.position.y=TR.seaL;SEA.material.uniforms.tm.value=AT}
@@ -3682,6 +3683,10 @@ function oreRailway(at){const {line,st,off}=TR.ore,g=TR.mir?1:-1,A=(i,o)=>{const
  for(const [k,t] of[['p',null],['b',boardTex],['s',sheetTex],['t',townSigns]])if(all[k].length){const m=new THREE.Mesh(t?skinMerge(all[k]):merge(all[k]),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.85,...(t?{map:t()}:{})}));m.position.set(c.x,y0,c.z);m.castShadow=m.receiveShadow=true;world.add(m)}}
 // dressing of the volcano: tint for the ground on it and beside the lava (baked light, tc = the ground's colour at x, z, n = its shade),
 // the lava in the crater with a glow over it, and a plume of a few slow sprites
+// volcanic ground (TR.ash): ragged patches of black lava rock, drifts of pale ash and streaks of rust, painted into the ground's vertex colours
+function ashTint(x,z,n,d){const X=TR.mir?-x:x,w=Math.sin(X*.035+2*Math.sin(z*.021)),q=.14*(th(Math.round(X),Math.round(z),77)-.5),e=clamp((d-RW-2)/6,0,1),
+  black=clamp((.5+.3*Math.sin(X*.047+1.8*Math.sin(z*.031+1))+.3*Math.sin(z*.058+1.6*Math.sin(X*.027))+q-.62)*7,0,1),ash=clamp((.5+.32*Math.sin(X*.029+z*.041+1.4*w)+.25*Math.sin(z*.067-X*.022+2)+q-.66)*4,0,1),rust=clamp((.5+.35*Math.sin(X*.052-z*.033+2.2*w)+.2*Math.sin(X*.09+4)+q-.7)*5,0,1);
+ tc.lerp(tc2.setRGB(1.62*n,1.02*n,.8*n),rust*.75*e).lerp(tc2.setRGB(1.5*n,1.62*n,1.78*n),ash*.8*e).lerp(tc2.setRGB(.42*n,.42*n,.47*n),black*.85*e)}
 function coneTint(x,z,n){const [a,b,R,,cr]=TR.cone,dx=(TR.mir?-x:x)-a,dz=z-b,r=Math.hypot(dx,dz);if(r<R){const k=1-r/R,t=Math.atan2(dz,dx),q=.5+.5*Math.sin(11*t+r*.06+1.5*Math.sin(r*.09)),e=clamp((.5+.5*Math.sin(5*t+2+.8*Math.sin(r*.07))-.62)*5,0,1)*clamp((r-22)/12,0,1),g=.86+.28*th(Math.round(x),Math.round(z),91);
   tc.lerp(tc2.setRGB(lerp(.62,1.08,q)*n*g,lerp(.56,.64,q)*n*g,lerp(.58,.52,q)*n*g),Math.min(1,k*3)).lerp(tc2.setRGB(.34*g,.31*g,.33*g),e*Math.min(1,k*3)*.85).lerp(tc2.setRGB(1.05*g,.98*g,.95*g),clamp((k-.6)*3,0,.55));   // rust, old black flows, pale ash near the top
 
@@ -3693,7 +3698,7 @@ const PLM={n:[4,6,7],per:34,up:120,w:[46,150],drift:80,c:0x2e2224};let VSMK=[];
 function volcano(){const c=craterAt(),cr=TR.cone[4],y=H(c.x,c.z);VSMK=[];
  const l=new THREE.Mesh(new THREE.CircleGeometry(cr*.9,18).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff7a22}));l.position.set(c.x,y+4,c.z);world.add(l);
  const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a18,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85,fog:false}));g.position.set(c.x,c.y+2,c.z);g.scale.set(cr*5,cr*3,1);world.add(g);
- for(let k=0;k<PLM.n[S.q];k++){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex(),color:PLM.c,transparent:true,depthWrite:false,fog:false}));world.add(q);VSMK.push(q)}VSMK.c=c;smokeStep();
+ for(let k=0;k<PLM.n[S.q];k++){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex(),color:PLM.c,transparent:true,depthWrite:false,fog:false}));world.add(q);VSMK.push(q)}VSMK.c=c;VSMK.glow=g;VSMK.w=[cr*5,cr*3];VSMK.k=0;smokeStep();
  solids.push({x:c.x,z:c.z,r:TR.cone[2]*.62});EX.push({x:c.x,z:c.z,r:TR.cone[2]*.8});coneRocks()}
 // boulders and crags on the volcano, thickest on the ledges and round the foot: one instanced mesh. BLD = [crags, boulders], CLF = cliffs along the river:
 // step = metres between their columns, w = depth from the lava to the back, h = [least, greatest] height above the lava, low = height share beside the road
@@ -3736,7 +3741,7 @@ function researchLab(){const o=tNew(),P=o.p,wh=0xc8c4bc,or=0xd0622a,dk=0x3a3c40,
  for(const [x,z,r] of[[-10.4,-3,2.7],[-8,-3,2.7],[-5.5,-3,2.7],[-3,-3,2.7],[-1.2,-3.2,2.5],[1.6,-3.4,1.6],[5,-3.6,3],[-13,-6,.5],[-1.6,4.6,.8],[1.8,-.9,.8],[2.7,3.7,1.1]])solid(x,z,r);
  const q=LBP;for(let a=-14;a<=14;a+=7)for(const b of[-6,3])EX.push({x:q.x+q.ux*a+q.fx*b,z:q.z+q.uz*a+q.fz*b,r:8});
  for(const [k,t] of[['p',null],['s',sheetTex],['t',townSigns]]){const g=new THREE.Mesh(t?skinMerge(o[k]):merge(o[k]),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.8,...(t?{map:t()}:{})}));g.position.set(q.x,q.y,q.z);g.rotation.y=Math.atan2(q.fx,q.fz);g.castShadow=k!='t';g.receiveShadow=true;world.add(g)}}
-function smokeStep(){const c=VSMK.c;VSMK.forEach((q,k)=>{const f=(AT/PLM.per+k/VSMK.length)%1,w=lerp(PLM.w[0],PLM.w[1],f);q.position.set(c.x+PLM.drift*f*f+4*Math.sin(k*3+f*5),c.y+PLM.up*f,c.z+PLM.drift*.5*f*f);q.scale.set(w,w*.8,1);q.material.opacity=.95*Math.min(1,f*6,(1-f)*2.2)})}
+function smokeStep(){const c=VSMK.c,u=1+.5*VSMK.k;VSMK.glow.scale.set(VSMK.w[0]*(u+VSMK.k*.12*Math.sin(AT*23)),VSMK.w[1]*(u+VSMK.k*.6),1);VSMK.forEach((q,k)=>{const f=(AT/PLM.per+k/VSMK.length)%1,w=lerp(PLM.w[0],PLM.w[1],f);q.position.set(c.x+PLM.drift*f*f+4*Math.sin(k*3+f*5),c.y+PLM.up*f,c.z+PLM.drift*.5*f*f);q.scale.set(w*u,w*.8*u,1);q.material.opacity=.95*Math.min(1,f*6,(1-f)*2.2)})}
 // flowing lava: bright melt with darker plates of crust drifting on it, cooler along the banks; repeats along v
 const lavaTex=()=>tex('lava',128,256,(u,v)=>{const a=fbm(u,v,4,9,31,4),b=fbm(u,v,9,20,32,3),e=Math.min(u,1-u)*2,m=clamp(1.15-Math.abs(a-.5)*11,0,1),h=clamp(.12+.85*m+.4*(b-.5),0,1)*clamp(e*3.2,0,1);return[60+195*Math.min(1,h*1.5),14+175*h*h*h+45*h,8+70*h**5]});
 // the river is one flat strip with a drifting texture, unlit; the road crosses it on a stone arch
@@ -3753,7 +3758,7 @@ function lavaRiver(at){const P=LV.P,v=[],uv=[],ix=[],W=LAVA.w+2;P.forEach((p,k)=
   for(let a=-ln;a<=ln;a+=1.25)solids.push({x:s.x+s.nx*e*(B-.35)+s.tx*a,z:s.z+s.nz*e*(B-.35)+s.tz*a,r:.65})}
  const bm=mL(0xffffff,{vertexColors:true,roughness:1}),m=new THREE.Mesh(merge(parts),bm);m.position.set(s.x,y,s.z);m.rotation.set(-Math.atan(sa),s.a,Math.atan(sl),'YXZ');m.castShadow=m.receiveShadow=true;world.add(m);
  // wing walls: funnel tanks that run wide out of the bend back onto the bridge
- for(const e of[-1,1])stoneWall(Array.from({length:LAVA.wing+1},(_,k)=>at(i-5-k,e*lerp(B-.1,B+LAVA.flare,(k/LAVA.wing)**1.4))))}
+ for(const e of[-1,1]){const j=e*(TR.mir?-1:1)>0?1:0,n=LAVA.wing[j];stoneWall(Array.from({length:n+1},(_,k)=>at(i-(k?4+k:3),e*lerp(B-.1,B+LAVA.flare[j],(k/n)**1.4))))}}
 // low solid stone wall through points p on the ground
 function stoneWall(p){const g=[],V3=p.map(q=>[q.x,H(q.x,q.z)+.35,q.z]),up=(v,h)=>[v[0],v[1]+h,v[2]];V3.forEach((b,k)=>{EX.push({x:b[0],z:b[2],r:2.5});if(!k)return;const a=V3[k-1],l=Math.hypot(b[0]-a[0],b[2]-a[2]);
   g.push(beam(a,b,1,k%2?0x6e635e:0x786c66),beam(up(a,.6),up(b,.6),.55,0x8c8078));for(let d=0;d<l;d+=1.1)solids.push({x:lerp(a[0],b[0],d/l),z:lerp(a[2],b[2],d/l),r:.75})});
@@ -3781,6 +3786,31 @@ function roadBreak(){const v=[],c=[],k=new THREE.Color(),mid=TR.scF.pt(.5,0),a0=
    k.multiplyScalar(.45);for(let g=0;g<4;g++){const X=T[g],Y=T[(g+1)%4],X0=[X[0],X[1]-.12,X[2]],Y0=[Y[0],Y[1]-.12,Y[2]];tri(X,X0,Y);tri(Y,X0,Y0)}}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
  const o=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.95,polygonOffset:true,polygonOffsetFactor:-5}));o.receiveShadow=true;world.add(o)}
+// eruption (TR.burst = {i: road sample the flow reaches, p: its course from the side vent}): on lap 2 the crater throws up a fountain and a flow breaks out,
+// runs down to the road and stops across the near half of it, where it lies cooling for the rest of the race. Built hidden with the track.
+// ERU.v = [slowest, fastest] speed of the front, ease = how early it slows, w = [least, greatest] half width, h = thickness, tip = metres past the
+// middle of the road its end reaches (minus = short of it), hot and cold = glow at first and in the end, cool = seconds between them, open = AI lane
+// crust of a cooling flow, for its glow: black plates, seams and hot spots between them
+const crustTex=()=>tex('lcrust',128,256,(u,v)=>{const a=fbm(u,v,5,11,35,4),b=fbm(u,v,10,22,36,3),e=Math.min(u,1-u)*2,m=clamp(1.1-Math.abs(a-.5)*15,0,1)**1.5,h=clamp(m+.9*clamp(b-.62,0,1),0,1)*clamp(e*2.6,0,1);return[4+251*Math.min(1,h*1.3)**1.5,1+120*h*h+18*h,30*h**4]});
+const ERU={v:[2.4,17],ease:.42,w:[3,5],h:.75,tip:-.9,row:3.2,hot:1.5,cold:.6,cool:40,open:3.9};let FLO=null;
+function lavaFlow(at){const {i,p}=TR.burst,m=TR.mir?-1:1,e=m>0?-1:1,pts=[...p.map(q=>[q[0]*m,q[1]]),...[34,19,8,-ERU.tip+1.8].map(o=>{const q=at(i,e*o);return[q.x,q.z]})],C=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(q[0],0,q[1])),false,'centripetal'),L=C.getLength(),n=Math.round(L/ERU.row),
+  R=C.getSpacedPoints(n).map((q,k)=>{const t=C.getTangentAt(k/n),f=k/n;return{x:q.x,z:q.z,nx:t.z,nz:-t.x,s:k*L/n,w:lerp(...ERU.w,ease01(f*1.2))*(1+.22*Math.sin(k*.9)+.14*(th(k,1,76)-.5))}}),v=[],uv=[],ix=[],O=[-1,-.62,0,.62,1],Y=[-.3,.62,1,.62,-.3];
+ R.forEach((q,k)=>{O.forEach((o,j)=>{const w=o*q.w*(1+.16*(th(k,j,75)-.5)),x=q.x+q.nx*w,z=q.z+q.nz*w;v.push(x,H(x,z)+.12+ERU.h*Y[j]*(j%4?.75+.5*th(k,j,74):1),z);uv.push(j/4,q.s/15)});if(k)for(let j=0;j<4;j++){const a=(k-1)*5+j;ix.push(a,a+1,a+5,a+1,a+6,a+5)}EX.push({x:q.x,z:q.z,r:q.w+2})});
+ const g=new THREE.BufferGeometry(),t=crustTex();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.offset.set(0,0);g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();g.setDrawRange(0,0);
+ const mt=new THREE.MeshStandardMaterial({color:0x3a3032,emissive:0xffffff,emissiveMap:t,emissiveIntensity:ERU.hot,roughness:1,side:THREE.DoubleSide}),o=new THREE.Mesh(g,mt),ng=new THREE.SphereGeometry(1,10,5,0,TAU,0,Math.PI/2),np=ng.attributes.position;for(let k=0;k<np.count;k++)ng.attributes.uv.setXY(k,.5+np.getX(k)*.48,np.getZ(k)*.3);const nose=new THREE.Mesh(ng,mt);o.frustumCulled=false;o.visible=nose.visible=false;world.add(o,nose);
+ FLO={on:0,s:0,t:0,L,R,o,nose,mt,tx:t,i,e,v:R[0],x0:Math.min(...R.map(q=>q.x))-7,x1:Math.max(...R.map(q=>q.x))+7,z0:Math.min(...R.map(q=>q.z))-7,z1:Math.max(...R.map(q=>q.z))+7}}
+const onFlow=(x,z)=>{const F=FLO;return x>F.x0&&x<F.x1&&z>F.z0&&z<F.z1&&F.R.some(q=>q.s<=F.s+1&&(x-q.x)**2+(z-q.z)**2<(q.w*.86)**2)};
+function eruptStep(dt){const F=FLO,up=G.ev?.on==1,c=VSMK.c;VSMK.k=appr(VSMK.k,up?1:0,dt*(up?.8:.12));if(!F.on)return;
+ if(up&&Math.random()<dt*22)emit(c.x+rnd(-5,5),c.y+2,c.z+rnd(-5,5),2,{c:Math.random()<.6?0xff7a20:0xffc050,v:9,up:44,l:2.4,s:5.5,g:20});
+ if(F.on==1){const left=F.L-F.s;F.o.visible=F.nose.visible=true;F.s=Math.min(F.L,F.s+clamp(left*ERU.ease,...ERU.v)*dt);F.tx.offset.y-=dt*.12*clamp(left/30,.15,1);
+  const k=Math.min(F.R.length-1,Math.floor(F.s/F.L*(F.R.length-1))),q=F.R[k],b=F.R[Math.min(F.R.length-1,k+1)],f=clamp((F.s-q.s)/Math.max(.01,b.s-q.s),0,1),x=lerp(q.x,b.x,f),z=lerp(q.z,b.z,f),w=lerp(q.w,b.w,f);
+  F.o.geometry.setDrawRange(0,k*24);F.nose.position.set(x,H(x,z)-.05,z);F.nose.scale.set(w*.96,ERU.h*1.25,w*.9);F.nose.rotation.y=Math.atan2(-q.nz,q.nx);
+  if(Math.random()<dt*26)emit(x+rnd(-w,w)*.8,H(x,z)+.6,z+rnd(-w,w)*.8,1,{c:Math.random()<.5?0xff8a2a:0x4a4040,v:1.6,up:5,l:1.1,s:2.2,gr:1.4});if(Math.random()<dt*8)emit(F.v.x+rnd(-3,3),H(F.v.x,F.v.z)+1,F.v.z+rnd(-3,3),2,{c:0xff8a2a,v:3,up:14,l:1.3,s:2.6,g:12});
+  for(const u of obst)if(u.on&&(u.x-x)**2+(u.z-z)**2<w*w)hitOb(u,999,null);
+  if(!F.ai&&left<14){F.ai=1;const a=-RW-1,h=-ERU.tip+.3;for(const j of[-10,-5,0])(TR.blk??=[]).push(F.e>0?{i:F.i+j,a:-h,b:-a,o:-ERU.open,f:1}:{i:F.i+j,a,b:h,o:ERU.open,f:1});   // the AI moves over well before it
+   toastAll('⚠ Lava across the road!');sfx('hiss',x,z)}
+  if(F.s>=F.L)F.on=2}
+ else if(F.t<ERU.cool){F.t+=dt;F.mt.emissiveIntensity=lerp(ERU.hot,ERU.cold,ease01(F.t/ERU.cool))}}
 // lava run: the shortcut paved with split rock slabs, glowing in the cracks where it crosses the pool; the pool itself is one flat sheet of drifting lava.
 // SLB.row = length of a slab, gap = share of it lost to the cracks, rim = metres between the boulders on the shore, wall = samples of road walled off on the inside
 const SLB={row:3.3,gap:.09,rim:8,wall:[196,207]};
@@ -3989,7 +4019,7 @@ function cpStep(dt){for(const c of CPG){if(!c.on)continue;c.fl=Math.max(0,c.fl-d
    sky   - fog, darkness and heavy weather for EV.dur s ---------- */
 const EVT={
  desert:{k:'bomb',n:'Rockslide',d:'Boulders are tumbling off the mesas and the hill trail is opening',fx:'rock'},
- caldera:{k:'bomb',n:'Eruption',d:'The volcano is raining lava bombs',fx:'lava'},
+ caldera:{k:'bomb',n:'Eruption',d:'Lava bombs are falling and a flow is running down to the road',fx:'lava'},
  grid:{k:'bomb',n:'Power surge',d:'Lightning is striking the grid',fx:'zap'},
  snow:{k:'block',n:'Avalanche',d:'Snow has buried the road ahead',fx:'drift'},
  city:{k:'block',n:'Building collapse',d:'Rubble is blocking the road ahead',fx:'rubble'},
@@ -4012,6 +4042,7 @@ function evStart(t){const d=EVT[TR.id];if(!d||!EV.modes.includes(G.cfg.mode)||G.
  G.ev={d,t0:G.t+EV.delay,on:0,acc:0,imp:[],tmp:[],i:t.idx};toastAll(`⚠ ${d.n}! ${d.d}`);sfx('rumble')}
 function evBegin(e){const d=e.d;e.on=1;
  if(GATE)gateGo();
+ if(FLO)FLO.on=1;
  if(d.k=='train')runBegin();
  else if(d.k=='block'){const a=evSpot(e.i,EV.gap*2+4),sd=Math.random()<.5?1:-1;
   for(const [k,g] of[[0,sd],[EV.gap,-sd]]){const i=(a+k)%N,s=SM[i];
