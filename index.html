@@ -1457,7 +1457,7 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
    Q.setFromUnitVectors(UP,nr).multiply(Q2.setFromAxisAngle(UP,sr()*TAU));const s=srn(.7,1.5);M4.compose(V.set(p.x,y,p.z),Q,SC.set(s,1,s));m.setMatrixAt(k++,M4)}
   m.count=k;m.receiveShadow=true;world.add(m)}
  const rm=new THREE.MeshBasicMaterial({color:E.rut[0],transparent:true,opacity:E.rut[1],depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});const dry=TR.lake&&(i=>!onLake(i));ribbon(-2.6,-1.4,.18,rm,9,dry);ribbon(1.4,2.6,.18,rm,9,dry);
- const e0=TR.road=='asphalt'?RW+1.3:RW,em=mL(dustC(TR.off),{alphaMap:fadeTex(),transparent:true,depthWrite:false,flatShading:false,polygonOffset:true,polygonOffsetFactor:-1});const vg=LV?i=>Math.abs(i-TR.flow.i)>5:dry;ribbon(e0,e0+3,.1,em,9,vg);ribbon(-e0,-e0-3,.1,em,9,vg);
+ const e0=TR.road=='asphalt'?RW+1.3:RW,em=mL(dustC(TR.off),{alphaMap:fadeTex(),transparent:true,depthWrite:false,flatShading:false,polygonOffset:true,polygonOffsetFactor:-1});const vg=e=>LV?i=>Math.abs(i-TR.flow.i)>5&&!(TR.pool&&cutMouth(i,e)):dry;ribbon(e0,e0+3,.1,em,9,vg(1));ribbon(-e0,-e0-3,.1,em,9,vg(-1));
  ambMeshes();
  // 6 ambient life (q>0)
  if(Ev.night)for(const a of AMB)if(a.fx=='lamp'){const p=new THREE.Mesh(new THREE.CircleGeometry(9,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTex,color:0xffc070,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));p.position.set(a.x,H(a.x,a.z)+.3,a.z);world.add(p)}
@@ -1816,8 +1816,11 @@ function buildWorld(ti,mir){const rnd=srn;
  // road ribbon (+start line stripes)
  {const rm=t=>mL(0xffffff,{map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false,roughness:TR.road=='asphalt'&&!TR.pave?.75:.95}),
    offLake=TR.lake&&(i=>!onLake(i)),bz=TR.badge!=null?i=>{const c=Math.abs(i-TR.badge);return Math.min(c,N-c)*TR.sp<BDG.r+8}:null;
-  ribbon(-RW,RW,.12,rm(roadTex(TR.pave||TR.road)),20,bz?i=>!bz(i):offLake);if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge(bz)}}
- if(TR.road=='asphalt'){const km=mL(0xffffff,{map:TR.pave=='slab'?hazKerbTex():kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});const kk=TR.town&&(i=>i<TR.town[0]||i>=TR.town[1]);ribbon(-RW-1.3,-RW,.16,km,4,kk);ribbon(RW,RW+1.3,.16,km,4,kk)}
+  ribbon(-RW,RW,.12,rm(roadTex(TR.pave||TR.road)),20,bz?i=>!bz(i):offLake);
+  // no edge line across the mouths of the shortcut: plain asphalt from further in is laid over it
+  if(TR.pool)for(const e of[-1,1]){const m=ribbon(...(e>0?[RW-1,RW+.05]:[-RW-.05,1-RW]),.14,rm(roadTex(TR.road)),20,i=>cutMouth(i,e)),u=m.geometry.attributes.uv;m.material.polygonOffsetFactor=-4;for(let i=0;i<u.count;i++)u.setX(i,.09+.07*u.getX(i))}
+  if(bz){ribbon(-RW,RW,.12,rm(roadTex(TR.road,1)),20,bz);roadBadge(bz)}}
+ if(TR.road=='asphalt'){const km=mL(0xffffff,{map:TR.pave=='slab'?hazKerbTex():kerbTex(),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,flatShading:false});const kk=TR.town&&(i=>i<TR.town[0]||i>=TR.town[1]);const kc=e=>TR.pool?i=>!cutMouth(i,e):kk;ribbon(-RW-1.3,-RW,.16,km,4,kc(-1));ribbon(RW,RW+1.3,.16,km,4,kc(1))}
  {const s=SM[0],ct=chkTex();ct.repeat.set(8,1.4);const g=new THREE.PlaneGeometry(RW*2,2.6,14,2).rotateX(-Math.PI/2).rotateY(s.a),pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(s.x+pa.getX(i),s.z+pa.getZ(i))+.16);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mL(0xffffff,{map:ct,polygonOffset:true,polygonOffsetFactor:-5,flatShading:false}));m.position.set(s.x,0,s.z);m.receiveShadow=true;world.add(m)}
  // shortcut strip: a narrow dirt cut lined with rocks (concrete blocks on city tracks), hazard posts at the mouth,
@@ -3755,12 +3758,14 @@ function lavaRiver(at){const P=LV.P,v=[],uv=[],ix=[],W=LAVA.w+2;P.forEach((p,k)=
 function stoneWall(p){const g=[],V3=p.map(q=>[q.x,H(q.x,q.z)+.35,q.z]),up=(v,h)=>[v[0],v[1]+h,v[2]];V3.forEach((b,k)=>{EX.push({x:b[0],z:b[2],r:2.5});if(!k)return;const a=V3[k-1],l=Math.hypot(b[0]-a[0],b[2]-a[2]);
   g.push(beam(a,b,1,k%2?0x6e635e:0x786c66),beam(up(a,.6),up(b,.6),.55,0x8c8078));for(let d=0;d<l;d+=1.1)solids.push({x:lerp(a[0],b[0],d/l),z:lerp(a[2],b[2],d/l),r:.75})});
  const m=new THREE.Mesh(merge(g),mL(0xffffff,{vertexColors:true,roughness:1}));m.castShadow=m.receiveShadow=true;world.add(m)}
+// does the shortcut open onto side e of the road between samples i and i+1? There the kerb and verge are left out
+const cutMouth=(i,e)=>[0,.25,.5,.75,1].some(f=>{const a=SM[i%N],b=SM[(i+1)%N],o=e*(RW+.7);return scD(lerp(a.x+a.nx*o,b.x+b.nx*o,f),lerp(a.z+a.nz*o,b.z+b.nz*o,f))<cutW()+.2});
 // lava run: the shortcut paved with split rock slabs, glowing in the cracks where it crosses the pool; the pool itself is one flat sheet of drifting lava.
 // SLB.row = length of a slab, gap = share of it lost to the cracks, rim = metres between the boulders on the shore, wall = samples of road walled off on the inside
 const SLB={row:3.3,gap:.09,rim:8,wall:[196,207]};
 function lavaRun(at,pt,L){const [c,a,w]=TR.pool,n=Math.round(L/SLB.row),O=[-1.05,-.36,.36,1.05],v=[],col=[],lv=[],lu=[],k=new THREE.Color(),tri=(A,B,C,h,m)=>{v.push(...A,...B,...C);k.set(h).multiplyScalar(m);for(let q=0;q<3;q++)col.push(k.r,k.g,k.b)},
   P=(i,j)=>{const q=pt((i*L/n+(j==1||j==2?2.2:1.1)*(th(i,j,95)-.5))/L,O[j]*SCW+.7*(th(i,j,96)-.5));return[q.x,H(q.x,q.z),q.z]};
- for(let i=0;i<n;i++)for(let j=0;j<3;j++){const N4=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],m=[0,1,2].map(q=>(N4[0][q]+N4[1][q]+N4[2][q]+N4[3][q])/4);if(distAt(m[0],m[2])<RW+2.4)continue;const t=.08+.12*th(i,j,97),
+ for(let i=0;i<n;i++)for(let j=0;j<3;j++){const N4=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],m=[0,1,2].map(q=>(N4[0][q]+N4[1][q]+N4[2][q]+N4[3][q])/4);if(distAt(m[0],m[2])<RW+.5)continue;const t=.08+.12*th(i,j,97),
    T=N4.map((p,e)=>[lerp(p[0],m[0],SLB.gap),p[1]+t+.06*(th(i*3+e,j,98)-.5),lerp(p[2],m[2],SLB.gap)]),h=[0x4a4244,0x3c3538,0x554b4a,0x443a3a][Math.floor(th(i,j,99)*4)];
    tri(T[0],T[1],T[2],h,1);tri(T[0],T[2],T[3],h,.94);for(let e=0;e<4;e++){const A=T[e],B=T[(e+1)%4],D=[A[0],A[1]-.45,A[2]],E=[B[0],B[1]-.45,B[2]];tri(A,D,B,h,.55);tri(B,D,E,h,.55)}}
  // rough sides of the causeway, hot at the foot
