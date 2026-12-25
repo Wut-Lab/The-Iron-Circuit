@@ -457,7 +457,7 @@ function statsHTML(ci,u,g){SMX=SMX||SK.map(([,f])=>Math.max(...TANKS.map(t=>f(ap
 const tkIdx=id=>Math.max(0,TANKS.findIndex(t=>t.id==id));
 if(!S.lo){S.lo={};for(const t of TANKS)S.lo[t.id]={p:S.paint||LOD.p,d:S.decal||LOD.d}}delete S.paint;delete S.decal;S.own=S.own||[];for(const id in S.lo)normEq(S.lo[id]);
 if(!S.lastTank||!S.tanks.includes(S.lastTank))S.lastTank=S.tanks[0];save();
-const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},haul:{g:.8,s:1,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},lake:{g:.3,s:1,c:0xbfe4f5},log:{g:.55,s:.66,c:0x587238},water:{g:.5,s:.5,c:0x3d7fa6},oil:{g:.15,s:.95,c:0x15151a},coal:{g:.55,s:.72,c:0x1b1b1f},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236},drift:{g:.45,s:.5,c:0xf4f8fc}};
+const SURF={asphalt:{g:1,s:1,c:0x48484b},puddle:{g:.42,s:.9,c:0x4a5a6a},dirt:{g:.8,s:.9,c:0x80603c},haul:{g:.8,s:1,c:0x80603c},mud:{g:.5,s:.56,c:0x4b3a24},sand:{g:.62,s:.72,c:0xd9a766},snow:{g:.55,s:.82,c:0xe9eff5},ice:{g:.12,s:1,c:0xbfe4f5},lake:{g:.3,s:1,c:0xbfe4f5},log:{g:.55,s:.66,c:0x587238},water:{g:.5,s:.5,c:0x3d7fa6},lava:{g:.5,s:.45,c:0xff6a1a},oil:{g:.15,s:.95,c:0x15151a},coal:{g:.55,s:.72,c:0x1b1b1f},grass:{g:.7,s:.8,c:0x4f7a35},wetsand:{g:1.05,s:.97,c:0x8f7a5a},wood:{g:.95,s:1,c:0x6e5236},drift:{g:.45,s:.5,c:0xf4f8fc}};
 const HSC={},HSURF=k=>HSC[k]??={g:SURF[k].g<.3?.5:.85,s:k=='log'?.72:Math.max(.95,SURF[k].s)};
 const TRACKS=[
 // bank = max banking slope in the turns; wall = concrete wall offset from the centreline (both sides, impassable)
@@ -560,11 +560,11 @@ const TRACKS=[
  gpu:[30,92],ssd:[2,-9],caps:[[198,-1],[214,1],[249,-1],[284,1],[309,-1]],
  ramps:[],patch:[],rocks:[]},
 // volcano: canyon walls (can) lift the infield into a central cone; tar pools and rolling boulders off the rim
-{id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,deco:'spire',
- env:{horizon:{type:'peaks',c:0x2a1c1a,h:120},scatter:[{k:'spire',n:30,min:35,max:280,cl:6,t:[0x5a4a48,0x4a3a38]},{k:'rockpile',n:140,min:9,max:220,cl:16,t:[0x6a6460,0x5a5450]},
-  {k:'deadtree',n:50,min:10,max:200,cl:8,t:[0x505050,0x3a3a3a]},{k:'rubble',n:60,min:10,max:160,cl:10,t:[0x7a706a,0x5a5450]},{k:'shrub',n:80,min:9,max:140,cl:12,t:[0x8a8a6a,0x7a7058]},{k:'crystal',n:70,min:10,max:220,cl:12,sp:12,t:[0xffffff]},{k:'cairn',n:20,min:12,max:180,cl:6,t:[0x5a5450]}],
-  trackside:{bar:'tires',stands:0x8a3a2a,signs:2},decals:[{k:'scorch',n:50},{k:'crack',n:40}],
-  landmarks:[{k:'arch',i:60,s:1,d:50,c:0x4a3a34},{k:'station',i:200,s:1,d:35,c:0xd8402e},{k:'mast',i:320,s:1,d:40,c:0x8a8e94}],
+{id:'caldera',name:'Cinder Caldera',sc:[188,214],road:'asphalt',off:'dirt',sky:0xd0784a,gc:0x4a3a34,amp:5,can:.3,cap:10,lab:[280,30],run:[168,190,34],cone:[10,-20,108,140,17],flow:{i:104,p:[[72,8],[92,32],[122,56],[160,66],[190,55],[220,37],[250,19],[290,8],[345,14]],cl:[[1,-72,-32],[-1,-56,-15],[1,-160,-92],[-1,-146,-78],[1,26,66],[-1,16,74],[1,84,126],[-1,94,126]]},deco:'spire',
+ env:{horizon:{type:'peaks',c:0x2a1c1a,h:120},scatter:[{k:'basalt',n:26,min:32,max:260,cl:8,sp:13,t:[0xffffff,0xd8cccc]},{k:'rockpile',n:140,min:9,max:220,cl:16,t:[0x6a6460,0x5a5450]},
+  {k:'charred',n:70,min:11,max:60,cl:18,sp:7,road:[13,28],t:[0xffffff,0xc8c0c0]},{k:'oldflow',n:40,min:14,max:24,cl:0,t:[0xffffff,0xd0c4c4]},{k:'rubble',n:60,min:10,max:160,cl:10,t:[0x7a706a,0x5a5450]},{k:'shrub',n:80,min:9,max:140,cl:12,t:[0x8a8a6a,0x7a7058]},{k:'crystal',n:70,min:10,max:220,cl:12,sp:12,t:[0xffffff]},{k:'cairn',n:20,min:12,max:180,cl:6,t:[0x5a5450]}],
+  trackside:{bar:'tyres',stands:0x8a3a2a,signs:2},decals:[{k:'scorch',n:50},{k:'crack',n:40}],
+  landmarks:[{k:'arch',i:60,s:1,d:50,c:0x4a3a34},{k:'mast',i:320,s:1,d:40,c:0x8a8e94}],
   ambient:[{fx:'dust',r:4,c:0xff7a30},{fx:'dust',r:2,c:0x555555}],weather:null,sound:{type:'wind',vol:.05},rut:[0,.12]},
  pts:[[0,-230],[150,-210],[235,-110],[200,-10],[240,90],[170,200],[40,225],[-40,150],[-120,215],[-225,150],[-240,20],[-170,-60],[-220,-160],[-120,-225]],
  sq:[['fast',360],['slow',331]],   // the run home after the oily corner; the corner itself
@@ -802,7 +802,7 @@ function groundTex(id){return tex('g'+id,256,256,(u,v)=>{const a=fbm(u,v,8,8,2,5
  if(id=='forest'){const g=fbm(u,v,16,16,14,4);return[46+42*g+16*b,62+54*g+10*b,30+22*g]}
  if(id=='grid'){const l=Math.min(u,1-u,v,1-v)<.012?1:0,s=24+14*a+4*b;return[s*.7+18*l,s+44*l,s*1.35+58*l]}
  if(id=='spire'){const l=Math.min(fr(u*4),fr(v*4))<.02?1:0,s=30+18*a+6*b;return[s*1.05+30*l,s*.85+6*l,s*1.25+50*l]}
- if(id=='caldera'){const c=Math.abs(fbm(u,v,4,4,9,4)-.5)<.01?1:0,s=46+30*a+10*b;return c?[190,70+30*a,20]:[s*1.05,s*.95,s*.9]}
+ if(id=='caldera'){const c=Math.abs(fbm(u,v,4,4,9,4)-.5)<.006?1:0,s=46+30*a+10*b;return c?[96+20*a,48+16*a,30]:[s*1.05,s*.95,s*.9]}
  const g=fbm(u,v,16,16,14,4);return[36+52*g,84+80*g+26*b,24+28*g]})}
 // concrete slabs, two lanes of 5 m panels: each its own shade, tarred joints, hairline cracks, soot in the wheel tracks, worn yellow lines
 const slabTex=()=>tex('rslab',256,512,(u,v)=>{const pu=u*2,pv=v*4,i=Math.floor(pu),j=Math.floor(pv),a=fbm(u,v,6,8,5,4),b=th(Math.floor(u*256),Math.floor(v*512),2),x=Math.min(fr(pu),1-fr(pu))*7,y=Math.min(fr(pv),1-fr(pv))*5,
@@ -1130,6 +1130,29 @@ function idxAt(x,z){return GI[clamp(Math.round((z-GO)/GS),0,GW-1)*GW+clamp(Math.
 // vis=1: ground mesh (gorges drop under decks, rock rises beside tunnels; the arch keeps the road opening clear)
 // TR.hump: this track's ramps are low road humps instead; up over HUMP.a metres to a crest HUMP.h high, down over HUMP.b
 const HUMP={a:4.4,b:1.3,h:.9},humpH=s=>s<=-HUMP.a||s>=HUMP.b?0:HUMP.h*(s<0?1+s/HUMP.a:1-s/HUMP.b);
+// volcano (TR.cone = [x, z, radius of the foot, height, radius of the crater]), shaped out of the ground itself so it adds nothing to draw.
+// Height above the land at (x, z): steeper towards the top, with uneven gullies and ridges, rock ledges, a slumped flank, an old side vent and a crater
+// in a ragged rim. VOL.pw = how hollow the slope is, slump and vent = [angle, distance from the middle, width, height]
+const VOL={pw:1.75,pit:16,rim:5,slump:[.9,50,26,-13],vent:[3.5,60,15,19]};
+function coneAt(x,z){const [a,b,R,h,cr]=TR.cone,dx=(TR.mir?-x:x)-a,dz=z-b,r=Math.hypot(dx,dz);if(r>=R)return 0;const t=Math.atan2(dz,dx),f=q=>h*Math.pow(1-q/R,VOL.pw),k=r/R,m=4*k*(1-k)*clamp(r/cr-.6,0,1),
+  lump=([g,o,w,y])=>y*Math.exp(-((dx-Math.cos(g)*o)**2+(dz-Math.sin(g)*o)**2)/(w*w)),v=VOL.vent,vd=Math.hypot(dx-Math.cos(v[0])*v[1],dz-Math.sin(v[0])*v[1]);
+ return f(Math.max(r,cr))+m*((3.4+2.6*Math.sin(2*t+.6))*Math.sin(9*t+Math.sin(r*.05)*1.5)+2.6*Math.sin(17*t+2+r*.04)+2.8*Math.sin(r*.3+2.2*Math.sin(3*t+1)+1.4*Math.sin(7*t)))+lump(VOL.slump)*Math.min(1,m*1.5)+lump(v)*Math.min(1,k*3)-6*clamp(1-vd/6,0,1)
+  +(VOL.rim*Math.sin(3*t+1)+2.2*Math.sin(8*t))*Math.exp(-((r-cr)**2)/160)-(r<cr?VOL.pit*ease01((cr-r)/8):0)}
+// lava river (TR.flow = {i: sample where the road crosses it, p: its course from the volcano outwards,
+// cl: cliffs along it, [bank, from, to], metres from the bridge, minus = towards the volcano}). LAVA.w = half width, drop = metres the lava
+// lies below the road, rise = climb from the bridge back to the source, bank = width of the banks (open = how fast they widen past the road), edge = half width kept level under the road,
+// dps = damage a second to a tank in it, wing = samples of wing wall before the bridge, flare = how far out they start. LV = its course while the track is up: points with distance along (s) and height of the surface (y)
+const LAVA={w:6.5,drop:4.2,rise:13,bank:10,open:.4,edge:RW+2.5,dps:14,flow:.05,tile:34,wing:7,flare:8};let LV=null;
+function flowSet(){LV=LBP=null;if(!TR.flow)return;const m=TR.mir?-1:1,c=SM[TR.flow.i],y0=H(c.x,c.z)-LAVA.drop,C=new THREE.CatmullRomCurve3(TR.flow.p.map(q=>new THREE.Vector3(q[0]*m,0,q[1])),false,'centripetal'),L=C.getLength(),n=Math.round(L/10),
+  P=C.getSpacedPoints(n).map((p,k)=>({x:p.x,z:p.z,s:k*L/n})),s0=P.reduce((a,b)=>Math.hypot(b.x-c.x,b.z-c.z)<Math.hypot(a.x-c.x,a.z-c.z)?b:a).s;
+ for(const p of P)p.y=y0+(p.s<s0?LAVA.rise*(1-p.s/s0)**2:-.01*(p.s-s0));LV={P,s0,x0:Math.min(...P.map(p=>p.x))-40,x1:Math.max(...P.map(p=>p.x))+40,z0:Math.min(...P.map(p=>p.z))-40,z1:Math.max(...P.map(p=>p.z))+40}}
+// distance d from the middle of the river, height y of the lava and width b of the bank there, null well away from it
+function flowAt(x,z){if(x<LV.x0||x>LV.x1||z<LV.z0||z>LV.z1)return null;let d=1e9,y=0,s=0;const P=LV.P;for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],ux=b.x-a.x,uz=b.z-a.z,f=clamp(((x-a.x)*ux+(z-a.z)*uz)/(ux*ux+uz*uz),0,1),q=(x-a.x-ux*f)**2+(z-a.z-uz*f)**2;if(q<d){d=q;y=a.y+(b.y-a.y)*f;s=a.s+(b.s-a.s)*f}}
+ d=Math.sqrt(d);const b=LAVA.bank+clamp((s-LV.s0-15)*LAVA.open,0,24);return d<LAVA.w+b?{d,y,b}:null}
+// research centre (TR.lab = [road sample, metres from the road to its middle, inside the lap]) on levelled ground. LAB.w, l = the yard along and away
+// from the road, ease = metres over which the ground returns to its own height; LBP = its place while the track is up
+const LAB={w:30,l:20,ease:12};let LBP=null;
+function labSet(){LBP=null;if(!TR.lab)return;const s=SM[TR.lab[0]],e=TR.mir?1:-1,o=TR.lab[1]*e;LBP={x:s.x+s.nx*o,z:s.z+s.nz*o,y:H(s.x,s.z)+.1,ux:s.tx,uz:s.tz,fx:-s.nx*e,fz:-s.nz*e}}
 function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.012+TR.ph)*Math.cos(z*.01)+.5*Math.sin((X-z)*.019));
  if(TR.el){const i=idxAt(x,z),s=SM[i],u=(x-s.x)*s.tx+(z-s.z)*s.tz,j=(u<0?i+N-1:i+1)%N,f=Math.min(1,Math.abs(u)/TR.sp),k=(x-s.x)*s.nx+(z-s.z)*s.nz>0?1:0,o=Math.max(0,d-RW-1.5);
   h=h*Math.min(1,.3+o*.05)+lerp(TR.el[i],TR.el[j],f)+o*lerp(TR.ls[i*2+k],TR.ls[j*2+k],f);
@@ -1142,6 +1165,9 @@ function H(x,z,vis){const d=distAt(x,z),X=TR.mir?-x:x;let h=TR.amp*(Math.sin(X*.
  if(TR.depot){const [a,b,w,l]=TR.depot,k=clamp(Math.max(Math.abs(x-a)-w/2-DEP.flat,Math.abs(z-b)-l/2-8,0)/25,0,1);h*=k*k*(3-2*k)}
  if(TR.hb){const b=TR.hb;h-=5.5*Math.max(clamp((z-b.q)/3,0,1),vis||d>RW+1.5?clamp((b.cw-Math.abs(x-b.cx))/3,0,1):0)}
  if(TR.creek!=null&&(vis||d>RW+1.5)){const s=SM[TR.creek],a=Math.abs((x-s.x)*s.tx+(z-s.z)*s.tz);if(a<CRK.w&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<CRK.l)h-=CRK.dp*(.5+.5*Math.cos(Math.PI*a/CRK.w))}
+ if(TR.cone)h+=coneAt(x,z);
+ if(LBP&&d>RW+1.5){const q=LBP,a=Math.abs((x-q.x)*q.ux+(z-q.z)*q.uz)-LAB.w/2,b=Math.abs((x-q.x)*q.fx+(z-q.z)*q.fz)-LAB.l/2,k=Math.max(a,b,0);if(k<LAB.ease)h=lerp(q.y,h,ease01(k/LAB.ease))}
+ if(LV&&(vis||d>LAVA.edge)){const q=flowAt(x,z);if(q)h=lerp(Math.min(h,q.y-.6),h,ease01((q.d-LAVA.w)/q.b))}
  // rooftop leap: the ground drops away around the deck (clear of the road) so it stands as a roof; the deck itself is physics-only
  if(TR.dk){const q=deckAt(x,z,10);if(q){const e=Math.abs(q.l)-q.hw;if(q.s<TR.dk.L-12)h-=4*clamp((10-e)/4,0,1)*clamp((d-RW-TR.guard-1)/4,0,1);if(!vis&&e<=0)h=Math.max(h,q.y)}}
  if(!vis){let rh=0;for(const r of TR.rp){const dx=x-r.x,dz=z-r.z,s=dx*r.dx+dz*r.dz,ls=dx*r.dz-dz*r.dx,l=Math.abs(ls);if(TR.hump){if(l<RW+1.3)rh=Math.max(rh,humpH(s))}else if(l<(r.hw??RW+1)&&s>-10&&s<0)rh=Math.max(rh,(s+10)*.24+(r.rl?r.rl*(r.rs*ls+r.hw):0))}h+=rh;if(TR.cg){const q=trunkAt(x,z);h+=Math.max(q?q.h:0,cragAt(x,z,TR.cg))}}
@@ -1159,6 +1185,7 @@ function surfAt(x,z,d){d??=distAt(x,z);let s=d<RW?TR.road:TR.off;
  if(TR.lake&&lakeE(x,z)<1)s='lake';
  for(const p of TR.pt)if(inPatch(p,x,z))s=p.t;
  if(bridge&&!bridge.down&&d<RW&&Math.abs(idxAt(x,z)-TR.bridge)<5)s='asphalt';
+ if(LV&&d>LAVA.edge&&flowAt(x,z)?.d<LAVA.w)s='lava';
  if(TR.creek!=null){const c=SM[TR.creek],a=Math.abs((x-c.x)*c.tx+(z-c.z)*c.tz);if(d<RW+1&&a<7&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<RW+2)return'wood';if(a<CRK.ww&&Math.abs((x-c.x)*c.nx+(z-c.z)*c.nz)<CRK.l)s='water'}
  return s}
 // creek channel: half-width, depth, half-length; water half-width
@@ -1207,6 +1234,14 @@ const PK={
   for(let k=0;k<7;k++){const r=3.1-k*.38,h=3.8-k*.2,y=5+k*1.9;a.push(part(cone(r,h,k>1).rotateY(k*.7),k%2?0x1f4638:0x28523f,0,y));if(k%2)a.push(part(cone(r*.72,h*.72,true).rotateY(k*.7),0xdfe8ea,0,y+h*.14+.1))}
   for(let k=0;k<4;k++)a.push(part(new THREE.ConeGeometry(.22,1.7,3,1,true).rotateX(Math.PI),0x9aa878,Math.cos(k*1.6)*2.1,2.6,Math.sin(k*1.6)*2.1));
   return{g:merge(a),s:()=>{const s=srn(.75,1.35);return[s,s*srn(.95,1.3),s]},sol:1.2}},
+ // outcrop of six-sided basalt columns, packed tight, leaning together, with slanted broken tops and a few stumps lying at the foot
+ basalt:()=>{const a=[];for(let k=0;k<14;k++){const q=k?(k<7?1:2):0,t=(k<7?k-1:(k-7)+.5)*Math.PI/3+(q>1?.15:0),r=q*1.78*(q>1?.9:1),x=Math.cos(t)*r*1.35,z=Math.sin(t)*r*.8,h=[8.6,7.6,4.6][q]*srn(.7,1.12)+x*.55,g=C7(1.02,1.06,h+4,6).toNonIndexed(),p=g.attributes.position,n=srn(-.5,.5),m=srn(-.5,.5);
+   for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setY(i,p.getY(i)+p.getX(i)*n+p.getZ(i)*m);g.computeVertexNormals();a.push(part(g,[0x3a3436,0x302a2e,0x463e3e][k%3],x,h/2-2,z))}
+  const g=merge(a).rotateZ(-.2),b=[g];for(const [x,z,r] of[[3.9,2,.5],[-3.6,2.3,2.2],[1,-3.1,1.2]])b.push(part(C7(.8,.8,2.6,6).rotateZ(Math.PI/2).rotateY(r).toNonIndexed(),0x3a3436,x,.45,z));return{g:merge(b),s:()=>{const s=srn(.9,1.8);return[s,s*srn(.8,1.3),s]},sol:3}},
+ // burnt tree: a bare black trunk snapped off at the top, stubs of branches, embers in a split at the foot
+ charred:()=>{const w=0x1e1a1a,a=[part(C7(.13,.42,5.2,5),w,0,2.4),part(spike(.22,1.5),0x2a2424,.05,5.5),part(box(.12,1,.1),0xff6a20,.2,.7,.33,.12)];for(const [h,t,l,e] of[[3.5,.4,2.4,.8],[2.7,2.7,1.9,.95],[4.2,4.4,1.7,.6]])a.push(part(spike(.15,l).translate(0,l/2,0).rotateZ(-e).rotateY(t),0x262020,0,h));return{g:merge(a),s:us(.8,1.6),sol:.5}},
+ // old lava flow: a low ridge of black rock, 10 m along the road, sunk into the ground
+ oldflow:()=>{const P=[];for(let k=0;k<=6;k++){const e=Math.sin(Math.PI*k/6)**.6,x=(k-3)*1.7;P.push([-2.3,-1.2,0,1.1,2.4].map((z,j)=>[z*(.35+.65*e)+srn(-.3,.3),j%4?e*[0,1.1,1.7,1,0][j]*srn(.7,1.25)-.25:-1.2,-x+srn(-.5,.5)]))}return{g:rockSkin(P,0,0x342c2e),s:us(.9,1.5),sl:[[0,-3,1.3],[0,0,1.9],[0,3,1.3]]}},
  deadtree:()=>{const w=0x6d5a48;return{g:merge([part(C7(.25,.4,5,6),w,0,2.5),part(C7(.12,.2,2.6,5),w,.9,4,0,-.7),part(C7(.1,.16,2,5),w,-.7,3.4,0,.8)]),s:us(.8,1.5),sol:.5}},
  spire:()=>({g:merge([part(C7(2.6,3.6,8,6),0xb4683e,0,4),part(C7(2.2,2.6,7,6),0xa45a34,0,11.5),part(C7(2.6,2.2,1,6),0x8e4c2c,0,15.5)]),s:()=>{const s=srn(.8,1.6);return[s,s*srn(.8,1.4),s]},sol:3}),
  boulder:()=>({g:merge([part(DO(2),0x8c949c,0,1),part(DO(1.3).scale(1.2,.5,1.2),0xf4f8fb,0,2.3)]),s:us(.7,1.6),sol:1.8}),
@@ -1397,8 +1432,9 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
   if(E.trackside.signs){const sl=[];for(const i of sIdx){const s=SM[i];for(const o of[-RW-3.5,RW+3.5]){const p=at(i,o);EX.push({x:p.x,z:p.z,r:1.8});for(const lx of[-1.2,1.2]){const q=loc(p,Math.atan2(-s.tx,-s.tz),lx,0);solids.push({x:q.x,z:q.z,r:.3})}sl.push({x:p.x,y:H(p.x,p.z),z:p.z,sx:1,sy:1,sz:1,r:Math.atan2(-s.tx,-s.tz)})}}
    world.add(inst(merge([part(box(3.2,1.4,.12),0x1c1c1e,0,2.4),part(box(3,1.2,.16),0xf2a541,0,2.4),...[-.8,0,.8].flatMap(x=>[part(box(.18,.6,.2),0x1c1c1e,x-.08,2.55,0,.7),part(box(.18,.6,.2),0x1c1c1e,x-.08,2.25,0,-.7)]),part(box(.15,2,.15),0x55504a,-1.2,1),part(box(.15,2,.15),0x55504a,1.2,1)]),vm,sl))}}
  // 2 mid-field scatter (clustered)
+ // TR.run = [from, to, metres]: run-off beside the road kept clear of scenery, where tanks slide off
  for(const e of E.scatter){const Pk=PK[e.k](),n=Math.round(e.n*[.35,.65,1][S.q]),L=[],cs=[];
-  const ok=(x,z)=>{if(Math.abs(x)>320||Math.abs(z)>320)return 0;if(e.z=='dock'&&!inDock(x,z)||e.z=='moss'&&mossAt(x,z)<.45)return 0;const d=distAt(x,z);if(d<e.min||d>e.max||e.road&&d<ROADSIDE.bend&&bendAt(idxAt(x,z)))return 0;if(TR.creek!=null&&surfAt(x,z,d)=='water'||TR.rl&&railD(x,z)<7)return 0;if(TR.scS&&scD(x,z)<9)return 0;if(TR.dk&&deckAt(x,z,4))return 0;if(TR.sea!=null){const hh=H(x,z),sl=TR.sea;if(e.z=='sea'?hh>sl-1.2:e.z=='shore'?hh<sl-.4||hh>sl+1.2:hh<sl+(e.z=='land'?1:.35))return 0}for(const o of EX)if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return 0;return d};
+  const ok=(x,z)=>{if(Math.abs(x)>320||Math.abs(z)>320)return 0;if(e.z=='dock'&&!inDock(x,z)||e.z=='moss'&&mossAt(x,z)<.45)return 0;const d=distAt(x,z);if(d<e.min||d>e.max||e.road&&d<ROADSIDE.bend&&bendAt(idxAt(x,z)))return 0;if(TR.creek!=null&&surfAt(x,z,d)=='water'||TR.rl&&railD(x,z)<7)return 0;if(TR.scS&&scD(x,z)<9)return 0;if(TR.run&&d<TR.run[2]){const i=idxAt(x,z);if(i>=TR.run[0]&&i<=TR.run[1])return 0}if(TR.dk&&deckAt(x,z,4))return 0;if(TR.sea!=null){const hh=H(x,z),sl=TR.sea;if(e.z=='sea'?hh>sl-1.2:e.z=='shore'?hh<sl-.4||hh>sl+1.2:hh<sl+(e.z=='land'?1:.35))return 0}for(const o of EX)if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return 0;return d};
   for(let k=0;k<(e.cl||0);k++)for(let t=0;t<60;t++){let x,z;if(e.road){const s=SM[Math.floor((k+sr())*N/e.cl)%N],o=(sr()<.5?-1:1)*srn(...e.road);x=s.x+s.nx*o;z=s.z+s.nz*o}else{x=srn(-300,300);z=srn(-300,300)}if(ok(x,z)){cs.push([x,z]);break}}
   let tries=0;while(L.length<n&&tries++<n*30){let x,z,r=sr()*TAU;
    if(e.cl===0){const j=Math.floor(sr()*N),s=SM[j],sg=sr()<.5?-1:1,o=sg*srn(e.min,e.max)*wk(j);x=s.x+s.nx*o;z=s.z+s.nz*o;r=Math.atan2(sg*s.nz,-sg*s.nx)}
@@ -1409,12 +1445,12 @@ function buildEnv(at){const E=TR.env,vm=mL(0xffffff,{vertexColors:true}),Ev=ENV[
  // 4 ground detail: decals (slope-aligned), ruts, edge blend
  for(const e of E.decals){const [c,op,sz,sh]=DK[e.k],n=Math.round(e.n*[.5,.8,1][S.q]),m=new THREE.InstancedMesh(new THREE.PlaneGeometry(sz,sz).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:c,alphaMap:dTex(sh),transparent:true,opacity:op,depthWrite:false,roughness:sh=='p'?.1:1,metalness:sh=='p'?.4:0,polygonOffset:true,polygonOffsetFactor:-6}),n);
   const Q2=new THREE.Quaternion(),nr=new THREE.Vector3();let k=0;
-  for(let t=0;t<n*6&&k<n;t++){const i=Math.floor(sr()*N);if(near(i,TR.ramps,5)||near(i,[0],4)||TR.gz&&TR.gz[i])continue;const onR=sr()<.45,o=(sr()<.5?-1:1)*(onR?srn(0,RW-1):srn(RW+1.5,RW+25)),p=at(i,o);
+  for(let t=0;t<n*6&&k<n;t++){const i=Math.floor(sr()*N);if(near(i,TR.ramps,5)||near(i,[0],4)||LV&&near(i,[TR.flow.i],6)||TR.gz&&TR.gz[i])continue;const onR=sr()<.45,o=(sr()<.5?-1:1)*(onR?srn(0,RW-1):srn(RW+1.5,RW+25)),p=at(i,o);
    if(!onR&&(distAt(p.x,p.z)<RW+1||TR.hill&&hillAt(p.x,p.z)))continue;const y=H(p.x,p.z)+(onR?.2:.08);nr.set(H(p.x-1,p.z)-H(p.x+1,p.z),2,H(p.x,p.z-1)-H(p.x,p.z+1)).normalize();
    Q.setFromUnitVectors(UP,nr).multiply(Q2.setFromAxisAngle(UP,sr()*TAU));const s=srn(.7,1.5);M4.compose(V.set(p.x,y,p.z),Q,SC.set(s,1,s));m.setMatrixAt(k++,M4)}
   m.count=k;m.receiveShadow=true;world.add(m)}
  const rm=new THREE.MeshBasicMaterial({color:E.rut[0],transparent:true,opacity:E.rut[1],depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});const dry=TR.lake&&(i=>!onLake(i));ribbon(-2.6,-1.4,.18,rm,9,dry);ribbon(1.4,2.6,.18,rm,9,dry);
- const e0=TR.road=='asphalt'?RW+1.3:RW,em=mL(dustC(TR.off),{alphaMap:fadeTex(),transparent:true,depthWrite:false,flatShading:false,polygonOffset:true,polygonOffsetFactor:-1});ribbon(e0,e0+3,.1,em,9,dry);ribbon(-e0,-e0-3,.1,em,9,dry);
+ const e0=TR.road=='asphalt'?RW+1.3:RW,em=mL(dustC(TR.off),{alphaMap:fadeTex(),transparent:true,depthWrite:false,flatShading:false,polygonOffset:true,polygonOffsetFactor:-1});const vg=LV?i=>Math.abs(i-TR.flow.i)>5:dry;ribbon(e0,e0+3,.1,em,9,vg);ribbon(-e0,-e0-3,.1,em,9,vg);
  ambMeshes();
  // 6 ambient life (q>0)
  if(Ev.night)for(const a of AMB)if(a.fx=='lamp'){const p=new THREE.Mesh(new THREE.CircleGeometry(9,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTex,color:0xffc070,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));p.position.set(a.x,H(a.x,a.z)+.3,a.z);world.add(p)}
@@ -1663,7 +1699,7 @@ function structs(at,loc,E){WND.a0=TR.wind?.a??0;const dm=mL(0xffffff,{vertexColo
 function ambMeshes(){for(const a of AMB){if(a.fx=='sock'){const C=(r0,r1,c,x)=>part(new THREE.CylinderGeometry(r1,r0,1,8,1,true).rotateZ(Math.PI/2),c,x);a.m=new THREE.Mesh(merge([C(.45,.32,0xff7a20,.5),C(.32,.2,0xf4f4f4,1.5),C(.2,.1,0xff7a20,2.5)]),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide}))}
  else if(a.fx=='beam'){const g=new THREE.ConeGeometry(7,110,14,1,true).rotateZ(Math.PI/2).translate(55,0,0);a.m=new THREE.Mesh(merge([part(g,0xffffff),part(g.clone().rotateY(Math.PI),0xffffff)]),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:ENV[TR.id].night?.1:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}))}
  else continue;a.m.position.set(a.x,a.y,a.z);world.add(a.m)}}
-function ambStep(dt){const E=TR?.env,c=cams[0]?.cam.position;if(!E||!c)return;AT+=dt;if(WTX)WTX.offset.y+=dt*1.4;
+function ambStep(dt){const E=TR?.env,c=cams[0]?.cam.position;if(!E||!c)return;AT+=dt;if(WTX)WTX.offset.y+=dt*1.4;if(LV)LV.tx.offset.y-=dt*LAVA.flow;if(TR.cone)smokeStep();
  const q=[.35,.7,1][S.q],W=G?.ev?.wx?G.ev.d.wx:E.weather,tick=(k,r)=>{ambAcc[k]=(ambAcc[k]||0)+r*dt;const n=Math.floor(ambAcc[k]);ambAcc[k]-=n;return n};
  if(W)for(let n=tick('w',W.r*q);n--;){const x=c.x+rnd(-35,35),z=c.z+rnd(-35,35);
   if(W.type=='snow')emit(x,c.y+rnd(4,20),z,1,{c:0xffffff,v:.8,up:.1,g:2.5,l:5,s:.55,gr:.01,a:.9});else emit(x,c.y+rnd(6,16),z,1,{c:0xb8c8d8,v:.2,up:.01,g:70,l:.5,s:.7,gr:.01,a:.5})}
@@ -1763,9 +1799,10 @@ function buildWorld(ti,mir){const rnd=srn;
  TR.scS=TR.sc?[at(TR.sc[0]),at(TR.sc[1])]:null;TR.scF=TR.sc?cutLine(...TR.scS,TR.cut?.bow):null;
  if(TR.trail){const F=TR.scF=trailLine(TR.trail,HILL.face+1.7);TR.scS=[F.pt(0),F.pt(1)]}
  if(TR.coal)sootSpots();
+ flowSet();labSet();
  // ground
  const g=new THREE.PlaneGeometry(660,660,165,165).rotateX(-Math.PI/2),pa=g.attributes.position,cols=new Float32Array(pa.count*3),gc=new THREE.Color(TR.gc);
- for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.hill&&hillAt(x,z)){const k=y/TR.hill[3];if(k>.02){const q=clamp(.5+.9*Math.sin(k*TR.hill[3]*.42),0,1);tc.lerp(tc2.setRGB(lerp(1.02,.82,q)*n,lerp(.86,.47,q)*n,lerp(.7,.36,q)*n),.8*Math.min(1,k*6))}}if(TR.pit){const k=pitAt(x,z);if(k)tc.lerp(tc2.setRGB(.8*n,.68*n,.62*n),.9*k)}if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
+ for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i);const y=H(x,z,1);pa.setY(i,y);const n=.8+.24*(Math.sin(x*.05)*Math.cos(z*.043)*.5+.5)+sr()*.04,d=distAt(x,z);tc.setRGB(n,n,n).multiplyScalar(d<RW+3?.78:1);if(TR.el)gTint(x,y,z,d);if(TR.red)tc.lerp(tc2.setRGB(.86*n,.53*n,.42*n),redAt(x,z));if(TR.hill&&hillAt(x,z)){const k=y/TR.hill[3];if(k>.02){const q=clamp(.5+.9*Math.sin(k*TR.hill[3]*.42),0,1);tc.lerp(tc2.setRGB(lerp(1.02,.82,q)*n,lerp(.86,.47,q)*n,lerp(.7,.36,q)*n),.8*Math.min(1,k*6))}}if(TR.pit){const k=pitAt(x,z);if(k)tc.lerp(tc2.setRGB(.8*n,.68*n,.62*n),.9*k)}if(TR.cone)coneTint(x,z,n);if(TR.moss)tc.lerp(tc2.setRGB(.23*n,.27*n,.13*n),.9*mossAt(x,z));if(TR.coal)tc.multiplyScalar(1-.62*sootAt(x,z)*(.75+.25*Math.sin(x*.21)*Math.cos(z*.17)));cols.set([tc.r,tc.g,tc.b],i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();
  const gt=TR.pcb?pcbTex():groundTex(TR.id);gt.repeat.set(TR.pcb?9:60,TR.pcb?9:60);const gm=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,map:gt,flatShading:false,roughness:TR.id=='snow'?.7:.95}));gm.receiveShadow=true;world.add(gm);
  if(TR.sea!=null)buildSea();
@@ -1830,6 +1867,9 @@ function buildWorld(ti,mir){const rnd=srn;
  if(TR.lake)frozenLake();
  if(TR.glacier)glacier();
  if(TR.mesas)redRock(at);
+ if(TR.cone)volcano();
+ if(LV){lavaRiver(at);lavaCliffs()}
+ if(LBP)researchLab();
  if(TR.town)miningTown();
  if(TR.ore)oreRailway(at);
  if(TR.mist)mistBanks(at);
@@ -2414,6 +2454,8 @@ function stepTank(t,dt){const st=t.st,I=t.inp;
  if(I.fire&&amo&&t.ammo<1&&t.pi>=0&&t.dry<=0){t.dry=.5;sfx('click')}
  if(I.item&&t.item&&G.t>=0)useItem(t);I.item=0;
  if(t.nitro>0&&t.nitro<=dt&&t.pi>=0)sfx('nitroEnd');t.nitro-=dt;t.shield-=dt;t.emp-=dt;
+ // lava: burns hard for as long as the tank is in it, a shield holds it off
+ if(LV&&t.surf=='lava'&&!t.air&&!(t.shield>0)){const d=LAVA.dps*dt;t.hp-=d;t.dmgT+=d;if(!(t.burn>0)){t.burnBy=null;if(t.pi>=0)toast(t,'Lava! Get out of the river!')}t.burn=Math.max(t.burn||0,.5)}
  // burning (Space Heater): damage over time until it runs out, the tank reaches water or a shield is up
  if(t.burn>0){t.burn-=dt;if(t.surf=='water'||t.shield>0)t.burn=0;else{const d=FL.bdps*dt*(1-(st.dr||0));t.hp-=d;t.dmgT+=d;t.last=t.burnBy;t.hitT=G.t;
   if(Math.random()<dt*20)emit(t.x+rnd(-1,1),t.y+1.2,t.z+rnd(-1,1),1,{c:Math.random()<.5?0xff7a20:0xffc040,v:.6,up:2.5,l:.45,s:.9,gr:1.5});if(t.hp<=0)kill(t,t.burnBy)}}
@@ -3470,7 +3512,7 @@ function gravelPile(pt,L){const [d,u,r,h]=TR.pile,e=roadSide(TR.hill[0],TR.hill[
 // old mining town (TR.town): a street of false-fronted timber buildings behind stone curbs and boardwalks, a timber gateway, a mine headframe behind it.
 // Every builder returns lists of parts by skin: p painted, b boards, s sheet metal, t lettered signs; the front wall stands at z = 0 and faces +z.
 // TOWN.front = metres from the centre line to the front walls, walk = the boardwalk in front of them, gap = metres between buildings
-const TOWN={front:12.8,walk:3.1,gap:1.7,floor:3.4,name:'DUSTFALL GULCH'},TSIGN=[TOWN.name,'SALOON','GENERAL STORE','ASSAY OFFICE','BLACKSMITH','LIVERY','BANK','HOTEL','SHERIFF','MINERS SUPPLY','MINE No. 7','RED MESA DEPOT'];
+const TOWN={front:12.8,walk:3.1,gap:1.7,floor:3.4,name:'DUSTFALL GULCH'},TSIGN=[TOWN.name,'SALOON','GENERAL STORE','ASSAY OFFICE','BLACKSMITH','LIVERY','BANK','HOTEL','SHERIFF','MINERS SUPPLY','MINE No. 7','RED MESA DEPOT','CALDERA RESEARCH'];
 const TWC={dk:0x4a3626,md:0x7a5a3e,lt:0xd8c8a8,st:0x8a8076,gl:0x2c3a40,ir:0x34363a};
 const townSigns=()=>cvTex('town',512,64*TSIGN.length,(c,W,h)=>TSIGN.forEach((t,k)=>{const y=k*64,L=k%3==1;c.fillStyle=L?'#e4d6b4':k%3?'#5a2a1c':'#3a2a1e';c.fillRect(0,y,W,64);for(let q=0;q<60;q++){c.fillStyle=`rgba(${L?'90,60,30':'0,0,0'},${.05+.12*th(q,k,200)})`;c.fillRect(W*th(q,k,201),y+62*th(q,k,202),40+90*th(q,k,203),1+2*th(q,k,204))}
  c.strokeStyle=L?'#6a3a20':'#d8b878';c.lineWidth=4;c.strokeRect(7,y+7,W-14,50);c.fillStyle=L?'#5a2414':'#ecd8a8';c.font='bold 38px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,W/2,y+34,W-50)}));
@@ -3628,6 +3670,81 @@ function oreRailway(at){const {line,st,off}=TR.ore,g=TR.mir?1:-1,A=(i,o)=>{const
   side(st[0]-1,off+2.6,{...tNew(),p:[qBox(.24,7,.24,TWC.lt,0,3.4,0),qBox(.2,.34,2,RC.rd,0,6.3,.95),qBox(.22,.34,.3,0xf4ecd8,0,6.3,1.6),part(C7(.16,.16,.2,8),0xff5030,0,6.3,-.25)]})}
  {const q=pos(9),w=S[Math.round(9/L*n)],yaw=Math.atan2(w.tx,w.tz),p=[],B=tNew();for(const x of[-2.1,2.1])for(const z of[-2.2,2.2])p.push(qBox(.36,7,.36,RC.w,x,2.6,z));for(const x of[-2.1,2.1])p.push(beam([x,.2,-2.2],[x,4.6,2.2],.18,TWC.dk),beam([x,.2,2.2],[x,4.6,-2.2],.18,TWC.dk));B.p=p;B.b.push(skinBox(5,3.2,5.4,0xb0906c,0,7,0));p.push(qBox(5.3,.24,5.7,RC.w,0,5.4,0),qBox(5.3,.24,5.7,RC.w,0,8.6,0),qBox(1.2,1.1,1.4,RC.st,0,4.9,0));for(let k=0;k<9;k++)p.push(part(DO(.7),k%2?RC.ore:0x8a4028,(k%3-1)*1.4,8.7,((k/3|0)-1)*1.5));put(B,q,yaw);for(const x of[-2.1,2.1])solids.push({x:q[0]+c.x+w.nx*x,z:q[2]+c.z+w.nz*x,r:1.4});EX.push({x:q[0]+c.x,z:q[2]+c.z,r:6})}
  for(const [k,t] of[['p',null],['b',boardTex],['s',sheetTex],['t',townSigns]])if(all[k].length){const m=new THREE.Mesh(t?skinMerge(all[k]):merge(all[k]),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.85,...(t?{map:t()}:{})}));m.position.set(c.x,y0,c.z);m.castShadow=m.receiveShadow=true;world.add(m)}}
+// dressing of the volcano: tint for the ground on it and beside the lava (baked light, tc = the ground's colour at x, z, n = its shade),
+// the lava in the crater with a glow over it, and a plume of a few slow sprites
+function coneTint(x,z,n){const [a,b,R,,cr]=TR.cone,dx=(TR.mir?-x:x)-a,dz=z-b,r=Math.hypot(dx,dz);if(r<R){const k=1-r/R,t=Math.atan2(dz,dx),q=.5+.5*Math.sin(11*t+r*.06+1.5*Math.sin(r*.09)),e=clamp((.5+.5*Math.sin(5*t+2+.8*Math.sin(r*.07))-.62)*5,0,1)*clamp((r-22)/12,0,1),g=.86+.28*th(Math.round(x),Math.round(z),91);
+  tc.lerp(tc2.setRGB(lerp(.62,1.08,q)*n*g,lerp(.56,.64,q)*n*g,lerp(.58,.52,q)*n*g),Math.min(1,k*3)).lerp(tc2.setRGB(.34*g,.31*g,.33*g),e*Math.min(1,k*3)*.85).lerp(tc2.setRGB(1.05*g,.98*g,.95*g),clamp((k-.6)*3,0,.55));   // rust, old black flows, pale ash near the top
+
+  tc.lerp(tc2.setRGB(5,1.5,.4),clamp((cr+7-r)/9,0,1)*.8)}
+ const f=LV&&flowAt(x,z);if(f){const k=clamp(1-(f.d-LAVA.w+1)/7,0,1);tc.lerp(tc2.setRGB(3.4,1.05,.35),k*k*.75)}}
+const craterAt=()=>{const [a,b,,,cr]=TR.cone,x=TR.mir?-a:a;return{x,z:b,y:H(x+cr,b)}};
+const PLM={n:[4,6,7],per:34,up:120,w:[46,150],drift:80,c:0x2e2224};let VSMK=[];
+function volcano(){const c=craterAt(),cr=TR.cone[4],y=H(c.x,c.z);VSMK=[];
+ const l=new THREE.Mesh(new THREE.CircleGeometry(cr*.9,18).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff7a22}));l.position.set(c.x,y+4,c.z);world.add(l);
+ const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a18,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85,fog:false}));g.position.set(c.x,c.y+2,c.z);g.scale.set(cr*5,cr*3,1);world.add(g);
+ for(let k=0;k<PLM.n[S.q];k++){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex(),color:PLM.c,transparent:true,depthWrite:false,fog:false}));world.add(q);VSMK.push(q)}VSMK.c=c;smokeStep();
+ solids.push({x:c.x,z:c.z,r:TR.cone[2]*.62});EX.push({x:c.x,z:c.z,r:TR.cone[2]*.8});coneRocks()}
+// boulders and crags on the volcano, thickest on the ledges and round the foot: one instanced mesh. BLD = [crags, boulders], CLF = cliffs along the river:
+// step = metres between their columns, w = depth from the lava to the back, h = [least, greatest] height above the lava, low = height share beside the road
+const BLD=[16,74],CLF={step:3.4,w:7.5,h:[5.5,13],low:.45,c:0x5c4a44};
+function coneRocks(){const c=craterAt(),R=TR.cone[2],m=TR.mir?-1:1,g=IC(1),L=[],E=new THREE.Euler();
+ for(let k=0;k<BLD[0]+BLD[1];k++){const cg=k<BLD[0],t=(cg?k/BLD[0]*TAU+th(k,1,92):th(k,1,92)*TAU),r=cg?R*(.3+.42*th(k,2,92)):R*(.34+.72*Math.sqrt(th(k,2,92))),x=c.x+Math.cos(t)*r*m,z=c.z+Math.sin(t)*r;if(LV&&flowAt(x,z)?.d<LAVA.w+7||distAt(x,z)<RW+16)continue;
+  const s=cg?5+5*th(k,3,92):.9+3.2*th(k,3,92)**2.2;L.push([x,H(x,z)-s*(cg?.42:-.2),z,s*(.8+.5*th(k,4,92)),s*(cg?.75+.5*th(k,5,92):.6+.4*th(k,5,92)),s*(cg?1.3+.8*th(k,6,92):.8+.5*th(k,6,92)),k,cg?Math.PI/2-t*m:th(k,8,92)*TAU]);if(r>R*.6)solids.push({x,z,r:s*.95})}
+ const o=new THREE.InstancedMesh(g,mL(0xffffff,{roughness:1}),L.length);L.forEach(([x,y,z,a,b,d,k,w],i)=>{Q.setFromEuler(E.set(.5*(th(k,7,92)-.5)+(k<BLD[0]?.5:0),w,.5*(th(k,9,92)-.5)));M4.compose(V.set(x,y,z),Q,SC.set(a,b,d));o.setMatrixAt(i,M4);o.setColorAt(i,tc.set(k<BLD[0]?0x54362e:k%3?0x4c403c:0x6e4a3a).multiplyScalar(.8+.4*th(k,10,92)))});o.receiveShadow=true;world.add(o)}   // no shadows: the cone casts none, so theirs would land loose on the plain
+// cliffs: a ledged face over the lava, a broken top and a slope down behind; solid from both sides, with gaps left between them as ways out
+function lavaCliffs(){const G=[],m=TR.mir?-1:1,at=s=>{const P=LV.P,k=clamp(P.findIndex(p=>p.s>=s),1,P.length-1),a=P[k-1],b=P[k],f=clamp((s-a.s)/(b.s-a.s),0,1),l=Math.hypot(b.x-a.x,b.z-a.z);return{x:lerp(a.x,b.x,f),z:lerp(a.z,b.z,f),y:lerp(a.y,b.y,f),nx:(b.z-a.z)/l,nz:-(b.x-a.x)/l}};
+ for(const [sd,u0,u1] of TR.flow.cl){const e=sd*m,n=Math.max(2,Math.round((u1-u0)/CLF.step)),P=[];for(let k=0;k<=n;k++){const u=lerp(u0,u1,k/n),q=at(LV.s0+u),K=j=>th(Math.round(u*3),j+sd*9,93)-.5,O=(o,y)=>[q.x+q.nx*e*o,y,q.z+q.nz*e*o],W=LAVA.w,b=O(W+CLF.w,0),gh=H(b[0],b[2]),end=k==0||k==n?.45:1,
+   h=(clamp(gh-q.y+2,...CLF.h)+5*K(1)+(k%4<2?1.2:-1.2))*end*lerp(CLF.low,1,ease01((Math.abs(u)-14)/34)),i=K(2)*2+(k%3==1?1.3:0)+(end<1?1.5:0);
+   P.push([O(W-1+i,q.y-1.5),O(W-.4+i+K(3),q.y+h*.38),O(W+1.2+i+K(4),q.y+h*.45),O(W+1.7+i+K(5),q.y+h*.92),O(W+2.6+i,q.y+h),O(W+4.6+K(6)*1.6,lerp(q.y+h,gh,.25)+K(7)*2.4),O(W+CLF.w+2,gh-1.5)]);
+   for(const f of k<n?[0,.5]:[0]){const c=at(LV.s0+lerp(u0,u1,(k+f)/n));solids.push({x:c.x+c.nx*e*(W+3),z:c.z+c.nz*e*(W+3),r:2.4})}}
+  // the bank flips which way the rows run: keep the faces outwards; both ends close onto their middle
+  for(const E of[P[0],P[P.length-1]]){const c=E[3].slice();c[1]=E[0][1];(E==P[0]?P.unshift.bind(P):P.push.bind(P))(E.map(q=>q.map((v,j)=>j==1?Math.min(v,c[1]):lerp(v,c[j],.5))))}
+  G.push(rockSkin(e>0?P:P.reverse(),0,CLF.c))}
+ const g=merge(G),p=g.attributes.position,c=g.attributes.color;for(let k=0;k<p.count;k++){const f=flowAt(p.getX(k),p.getZ(k));if(f){const q=clamp(1-(p.getY(k)-f.y)/3.2,0,1)*clamp((LAVA.w+3-f.d)/2,0,1)*.55;tc.setRGB(c.getX(k),c.getY(k),c.getZ(k)).lerp(tc2.setRGB(1.5,.42,.12),q);c.setXYZ(k,tc.r,tc.g,tc.b)}}
+ const o=new THREE.Mesh(g,mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:1}));o.castShadow=o.receiveShadow=true;world.add(o)}
+// research centre: a corrugated lab hut and a side module, an observation dome, a scaffold lookout tower, a few instruments. Local frame: x along the
+// road, +z towards it
+function researchLab(){const o=tNew(),P=o.p,wh=0xc8c4bc,or=0xd0622a,dk=0x3a3c40,st=0x9a9ca0,solid=(x,z,r)=>{const q=LBP,s=q.ux*q.fz-q.uz*q.fx>0?1:-1;solids.push({x:q.x+q.ux*x*s+q.fx*z,z:q.z+q.uz*x*s+q.fz*z,r})};
+ P.push(qBox(LAB.w-3,.5,LAB.l-4,0x5c5654,0,-.1,0));
+ // lab: raised hut, stripe, flat roof with plant on it, windows lit from inside, door with steps
+ const lit=(g,k)=>{g.attributes.color.array.forEach((v,i,a)=>a[i]=v*k);return g},win=(x,y,z,w,ry=0)=>P.push(...tMv([qBox(w+.24,1.24,.1,dk,0,0,0),lit(qBox(w,1,.16,0xffc878,0,0,.01),3.2),qBox(.08,1,.2,dk,0,0,.01)],x,y,z,ry));
+ o.s.push(skinBox(12,3.3,5.4,wh,-6,2.25,-3));P.push(qBox(12.08,.4,5.48,or,-6,1.05,-3),qBox(12.7,.28,6.1,dk,-6,4,-3),qBox(1.8,.9,1.5,st,-9,4.55,-3.6),qBox(1.2,.7,1.2,wh,-3.4,4.45,-4));for(const x of[-10.4,-8,-3.2,-1.4])win(x,2.6,-.28,x<-7?1.7:1.1);win(-12.02,2.6,-3,2,-Math.PI/2);
+ P.push(qBox(1.5,2.5,.14,dk,-5.6,1.7,-.26),qBox(1.2,2.3,.18,or,-5.6,1.65,-.25),qBox(2.2,.3,1.4,st,-5.6,.4,.4),qBox(2.4,.12,1.5,dk,-5.6,3.15,.4),...tLamp(-4.4,2.9,.0));o.t.push(lit(tMv([tSign(5.6,.8,'CALDERA RESEARCH')],-5.7,4.62,.1)[0],2));P.push(qBox(5.9,1.05,.12,dk,-5.7,4.62,.02));
+ // dome on a drum, joined to the lab by a low passage
+ P.push(qBox(3,2.2,2.2,wh,1.2,1.4,-3.4),part(C7(2.9,2.9,2.4,14),wh,5,1.4,-3.6),part(C7(3,3,.3,14),or,5,2.7,-3.6),part(new THREE.SphereGeometry(2.8,14,5,0,TAU,0,Math.PI/2),st,5,2.85,-3.6),...tMv([qBox(.9,2.6,.3,dk,0,0,0)],5,4.3,-1.45),qBox(.5,.5,2.2,wh,5,4.3,-.9));
+ // lookout tower: scaffold of poles and braces, ladder, railed deck with a canopy and a spotting scope
+ {const X=10.6,Z=1.5,h=12,b=1.7,n=4,c=0xb8862c,pole=(a,e,w=.13,k=c)=>P.push(beam([X+a[0],a[1],Z+a[2]],[X+e[0],e[1],Z+e[2]],w,k)),R=[[-b,-b],[b,-b],[b,b],[-b,b]];
+  for(let q=0;q<4;q++){const [x0,z0]=R[q],[x1,z1]=R[(q+1)%4];pole([x0,0,z0],[x0,h+3.1,z0],.17);P.push(qBox(.6,.12,.6,dk,X+x0,.2,Z+z0));for(let k=1;k<=n;k++)pole([x0,k*h/n,z0],[x1,k*h/n,z1]);for(let k=0;k<n;k++)(k+q)%2?pole([x0,k*h/n+.2,z0],[x1,(k+1)*h/n,z1],.09,st):pole([x1,k*h/n+.2,z1],[x0,(k+1)*h/n,z0],.09,st);
+   pole([x0*1.25,h+1.15,z0*1.25],[x1*1.25,h+1.15,z1*1.25],.09);pole([x0*1.25,h+.65,z0*1.25],[x1*1.25,h+.65,z1*1.25],.07);pole([x0*1.25,h,z0*1.25],[x0*1.25,h+1.2,z0*1.25],.1)}
+  P.push(qBox(b*2.6,.16,b*2.6,0x6a5a48,X,h+.1,Z),qBox(b*1.9,.12,b*1.9,0x6a5a48,X,h/2+.1,Z));o.s.push(skinBox(b*2.9,.12,b*2.9,or,X,h+3.2,Z,.08));for(const e of[-.28,.28])pole([e,0,b+.1],[e,h+.9,b+.1],.07,st);for(let y=.5;y<h;y+=.8)P.push(qBox(.56,.06,.06,st,X,y,Z+b+.1));
+  P.push(qBox(.12,1.3,.12,dk,X-.8,h+.8,Z-1),part(C7(.14,.2,1,7).rotateX(1.3),wh,X-.8,h+1.5,Z-1),...tLamp(X+1,h+2.7,Z+1));for(const [x,z] of R)solid(X+x,Z+z,.35);solid(X,Z,1.9)}
+ // yard: aerial, dish, sensors on tripods, drums and crates
+ P.push(beam([-13,0,-6],[-13,11,-6],.16,st),qBox(1.6,.08,.08,st,-13,9.6,-6),qBox(1,.08,.08,st,-13,10.4,-6),qBox(.2,.2,.2,0xff4030,-13,11.1,-6),qBox(.3,2,.3,dk,-1.6,1.1,4.6),part(CO(1.3,.7,10).rotateX(2.2),wh,-1.6,2.6,4.8),beam([-1.6,2.6,4.9],[-1.6,3.3,5.8],.08,dk));
+ for(const x of[-11,-8.6]){for(let k=0;k<3;k++){const t=k*TAU/3;P.push(beam([x+Math.cos(t)*.6,.1,4.6+Math.sin(t)*.6],[x,1.4,4.6],.07,st))}P.push(qBox(.5,.45,.5,or,x,1.6,4.6))}
+ P.push(...tBarrel(1.4,-1,.15),...tBarrel(2.2,-.7,.15),...tCrate(2.2,3.6,1.1,.15),...tCrate(3.4,3.9,.8,.15));
+ for(const [x,z,r] of[[-10.4,-3,2.7],[-8,-3,2.7],[-5.5,-3,2.7],[-3,-3,2.7],[-1.2,-3.2,2.5],[1.6,-3.4,1.6],[5,-3.6,3],[-13,-6,.5],[-1.6,4.6,.8],[1.8,-.9,.8],[2.7,3.7,1.1]])solid(x,z,r);
+ const q=LBP;for(let a=-14;a<=14;a+=7)for(const b of[-6,3])EX.push({x:q.x+q.ux*a+q.fx*b,z:q.z+q.uz*a+q.fz*b,r:8});
+ for(const [k,t] of[['p',null],['s',sheetTex],['t',townSigns]]){const g=new THREE.Mesh(t?skinMerge(o[k]):merge(o[k]),mL(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.8,...(t?{map:t()}:{})}));g.position.set(q.x,q.y,q.z);g.rotation.y=Math.atan2(q.fx,q.fz);g.castShadow=k!='t';g.receiveShadow=true;world.add(g)}}
+function smokeStep(){const c=VSMK.c;VSMK.forEach((q,k)=>{const f=(AT/PLM.per+k/VSMK.length)%1,w=lerp(PLM.w[0],PLM.w[1],f);q.position.set(c.x+PLM.drift*f*f+4*Math.sin(k*3+f*5),c.y+PLM.up*f,c.z+PLM.drift*.5*f*f);q.scale.set(w,w*.8,1);q.material.opacity=.95*Math.min(1,f*6,(1-f)*2.2)})}
+// flowing lava: bright melt with darker plates of crust drifting on it, cooler along the banks; repeats along v
+const lavaTex=()=>tex('lava',128,256,(u,v)=>{const a=fbm(u,v,4,9,31,4),b=fbm(u,v,9,20,32,3),e=Math.min(u,1-u)*2,m=clamp(1.15-Math.abs(a-.5)*11,0,1),h=clamp(.12+.85*m+.4*(b-.5),0,1)*clamp(e*3.2,0,1);return[60+195*Math.min(1,h*1.5),14+175*h*h*h+45*h,8+70*h**5]});
+// the river is one flat strip with a drifting texture, unlit; the road crosses it on a stone arch
+function lavaRiver(at){const P=LV.P,v=[],uv=[],ix=[],W=LAVA.w+2;P.forEach((p,k)=>{const a=P[Math.max(0,k-1)],b=P[Math.min(P.length-1,k+1)],l=Math.hypot(b.x-a.x,b.z-a.z),nx=(b.z-a.z)/l,nz=-(b.x-a.x)/l;for(const e of[-1,1]){v.push(p.x+nx*e*W,p.y,p.z+nz*e*W);uv.push((e+1)/2,p.s/LAVA.tile)}if(k){const q=k*2;ix.push(q-2,q-1,q,q-1,q+1,q)}
+   EX.push({x:p.x,z:p.z,r:LAVA.w+6})});
+ const g=new THREE.BufferGeometry(),t=LV.tx=lavaTex();t.wrapS=t.wrapT=THREE.RepeatWrapping;g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
+ world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})));
+ // bridge: one block with an arch through it, a ring of dressed stones, parapets that stop a tank
+ const i=TR.flow.i,s=SM[i],y=H(s.x,s.z),q=(o,a)=>H(s.x+s.nx*o+s.tx*a,s.z+s.nz*o+s.tz*a),sl=(q(6,0)-q(-6,0))/12,sa=(q(0,9)-q(0,-9))/18,B=LAVA.edge,R=LAVA.w+1.4,ln=15,parts=[],arc=k=>{const a=Math.PI*k;return[-Math.cos(a)*R,-LAVA.drop-.4+Math.sin(a)*(LAVA.drop-.7)]};
+ {const f=new THREE.Shape();f.moveTo(-ln,-.12);f.lineTo(ln,-.12);f.lineTo(ln,-LAVA.drop-2.5);f.lineTo(R,-LAVA.drop-2.5);for(let k=10;k>=0;k--)f.lineTo(...arc(k/10));f.lineTo(-R,-LAVA.drop-2.5);f.lineTo(-ln,-LAVA.drop-2.5);
+  parts.push(part(new THREE.ExtrudeGeometry(f,{depth:B*2,bevelEnabled:false}).translate(0,0,-B).rotateY(-Math.PI/2),0x5e5450))}
+ for(const e of[-1,1]){for(let k=0;k<11;k++){const [a,b]=arc((k+.5)/11),[c,d]=arc((k+.4)/11);parts.push(part(box(.4,.95,1.5).rotateX(-Math.atan2(b-d,a-c)),k%2?0x7c706a:0x8c8078,e*(B+.05),b+.35,a))}
+  for(let k=0;k<8;k++)parts.push(part(box(.8,1.15,3.7),k%2?0x6e635e:0x786c66,e*(B-.45),.45,(k-3.5)*3.75));parts.push(part(box(1,.22,30),0x8c8078,e*(B-.45),1.12,0));for(const a of[-ln,ln])parts.push(part(box(1.3,2.2,1.3),0x7c706a,e*(B-.45),.7,a),part(box(1.6,.3,1.6),0x8c8078,e*(B-.45),1.95,a));
+  for(let a=-ln;a<=ln;a+=1.25)solids.push({x:s.x+s.nx*e*(B-.35)+s.tx*a,z:s.z+s.nz*e*(B-.35)+s.tz*a,r:.65})}
+ const bm=mL(0xffffff,{vertexColors:true,roughness:1}),m=new THREE.Mesh(merge(parts),bm);m.position.set(s.x,y,s.z);m.rotation.set(-Math.atan(sa),s.a,Math.atan(sl),'YXZ');m.castShadow=m.receiveShadow=true;world.add(m);
+ // wing walls: funnel tanks that run wide out of the bend back onto the bridge
+ const wing=[];for(const e of[-1,1]){let a=null;for(let k=0;k<=LAVA.wing;k++){const f=k/LAVA.wing,q=at(i-5-k,e*lerp(B-.1,B+LAVA.flare,f**1.4)),b=[q.x,H(q.x,q.z)+.35,q.z];
+   if(a){const up=(v,h)=>[v[0],v[1]+h,v[2]],l=Math.hypot(b[0]-a[0],b[2]-a[2]);wing.push(beam(a,b,1,k%2?0x6e635e:0x786c66),beam(up(a,.6),up(b,.6),.55,0x8c8078));for(let d=0;d<l;d+=1.1)solids.push({x:lerp(a[0],b[0],d/l),z:lerp(a[2],b[2],d/l),r:.75});EX.push({x:b[0],z:b[2],r:2.5})}a=b}}
+ const wm=new THREE.Mesh(merge(wing),bm);wm.castShadow=wm.receiveShadow=true;world.add(wm)}
 // glacier (TR.glacier): a river of ice coming down from the peaks to a broken blue front; dark moraine along both edges
 function glacier(){const [cx,cz,hw,len]=TR.glacier,m=TR.mir?-1:1,U=36,V=18,v=[],c=[],P=[],K=[],col=new THREE.Color(),ice=new THREE.Color(0xe4f0f5),blue=new THREE.Color(0x3f9fd0),rock=new THREE.Color(0x4a4e50),jag=(i,j)=>th(i,j,57)-.5;
  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const u=i/U*2-1,w=j/V,cr=th(j,i>>2,67)<.34?1:0,x=cx+u*hw*(1+.15*w)+jag(i,j)*2.5,z=cz-len*w+u*u*-26+jag(i+99,j)*5*(1-w),g=H(clamp(x*m,-328,328),clamp(z,-328,328)),top=(18+w*34)*(1-Math.pow(Math.abs(u),2.6));
@@ -3859,9 +3976,10 @@ function evStep(dt){const e=G?.ev;if(!e)return;const d=e.d,el=G.t-e.t0;if(e.on==
   x=t.x+t.vx*EV.warn+rnd(-5,5),z=t.z+t.vz*EV.warn+rnd(-5,5),y=H(x,z),c=EV.bc[d.fx],
   ring=new THREE.Mesh(new THREE.RingGeometry(EV.rad*.8,EV.rad,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,depthWrite:false}));ring.position.set(x,y+.25,z);world.add(ring);
   let m=null;if(d.fx!='zap'){m=new THREE.Mesh(d.fx=='lava'?IC(.9):DO(1.1),d.fx=='lava'?new THREE.MeshBasicMaterial({color:0xff7a2a}):mL(0x8a6a50,{roughness:1}));m.position.set(x,y+40,z);world.add(m)}
-  e.imp.push({x,z,y,t:0,ring,m,fx:d.fx,c})}}}
+  const from=d.fx=='lava'&&TR.cone?craterAt():null;if(from){m.position.set(from.x,from.y,from.z);emit(from.x,from.y+4,from.z,10,{c:0xff8a2a,v:14,up:26,l:1.6,s:4,g:16})}   // thrown out of the volcano
+  e.imp.push({x,z,y,t:0,ring,m,fx:d.fx,c,from})}}}
 function evImpact(m,dt){m.t+=dt;const f=m.t/EV.warn;m.ring.material.opacity=.25+.35*Math.abs(Math.sin(m.t*9));m.ring.scale.setScalar(1.15-.15*f);
- if(m.m){m.m.position.y=m.y+40*(1-f*f);m.m.rotation.x+=dt*5;if(m.fx=='lava'&&Math.random()<.5)emit(m.m.position.x,m.m.position.y,m.m.position.z,1,{c:0xff8a2a,v:.5,l:.4,s:1})}
+ if(m.m){if(m.from){const a=m.from;m.m.position.set(lerp(a.x,m.x,f),lerp(a.y,m.y,f)+150*f*(1-f),lerp(a.z,m.z,f))}else m.m.position.y=m.y+40*(1-f*f);m.m.rotation.x+=dt*5;if(m.fx=='lava'&&Math.random()<.5)emit(m.m.position.x,m.m.position.y,m.m.position.z,1,{c:0xff8a2a,v:.5,l:.4,s:1})}
  if(f<1)return;m.done=1;world.remove(m.ring);if(m.m)world.remove(m.m);
  if(m.fx=='zap'){for(let y=0;y<30;y+=1.5)emit(m.x+rnd(-.6,.6),m.y+y,m.z+rnd(-.6,.6),1,{c:0xaaddff,v:.5,l:.25,s:1.4});sfx('emp',m.x,m.z)}else sfx('boomS',m.x,m.z);
  emit(m.x,m.y+1,m.z,26,{c:m.c,v:7,up:8,l:.8,s:2});blastShake(m.x,m.z,SHK.impact,20);if(m.fx=='lava')igniteAt(m.x,m.z,null,4);
